@@ -605,7 +605,7 @@
         renderGuides();
       });
 
-      fetch('guides.json')
+      fetch('guides.json?v=' + Date.now(), { cache: 'no-store' })
         .then(function (res) {
           if (!res.ok) throw new Error('HTTP ' + res.status);
           return res.json();

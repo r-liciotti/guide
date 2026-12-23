@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Guida Visuale a Docker: Container, Immagini e Artifact</title>
+  <link rel="stylesheet" href="../assets/theme.css" />
+  <script src="../assets/guide-shell.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Animazioni CSS personalizzate per illustrare il funzionamento di Docker */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+
+    @keyframes pulseRing {
+      0% { transform: scale(0.92); opacity: 0.85; }
+      70% { transform: scale(1.35); opacity: 0; }
+      100% { transform: scale(1.35); opacity: 0; }
+    }
+
+    @keyframes travelPacket {
+      0% { left: 0%; opacity: 0; transform: translateY(-50%) scale(0.7); }
+      12% { opacity: 1; transform: translateY(-50%) scale(1); }
+      88% { opacity: 1; transform: translateY(-50%) scale(1); }
+      100% { left: calc(100% - 14px); opacity: 0; transform: translateY(-50%) scale(0.7); }
+    }
+
+    @keyframes layerDrop {
+      0% { opacity: 0; transform: translateY(-18px) scale(0.96); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes spawnPop {
+      0% { opacity: 0; transform: scale(0.88) translateY(10px); }
+      70% { transform: scale(1.02) translateY(0); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes shimmerFlow {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+
+    .anim-float {
+      animation: floatSlow 3.2s ease-in-out infinite;
+    }
+
+    .anim-pulse-ring {
+      animation: pulseRing 1.8s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+    }
+
+    .anim-packet {
+      animation: travelPacket 2.6s linear infinite;
+    }
+
+    .anim-packet-delay {
+      animation: travelPacket 2.6s linear 1.3s infinite;
+    }
+
+    .anim-layer-drop {
+      animation: layerDrop 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .anim-spawn {
+      animation: spawnPop 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .anim-spin {
+      animation: spinSlow 6s linear infinite;
+    }
+
+    .paused-anims * {
+      animation-play-state: paused !important;
+    }
+
+    .shimmer-bar {
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        color-mix(in srgb, var(--primary) 28%, transparent) 50%,
+        transparent 100%
+      );
+      background-size: 200% 100%;
+      animation: shimmerFlow 2.2s linear infinite;
+    }
+
+    .surface-tint-primary {
+      background-color: color-mix(in srgb, var(--primary) 12%, transparent);
+    }
+    .surface-tint-success {
+      background-color: color-mix(in srgb, var(--success) 13%, transparent);
+    }
+    .surface-tint-warning {
+      background-color: color-mix(in srgb, var(--warning) 14%, transparent);
+    }
+    .surface-tint-chart1 {
+      background-color: color-mix(in srgb, var(--chart-1) 14%, transparent);
+    }
+    .surface-tint-chart2 {
+      background-color: color-mix(in srgb, var(--chart-2) 14%, transparent);
+    }
+    .surface-tint-chart3 {
+      background-color: color-mix(in srgb, var(--chart-3) 14%, transparent);
+    }
+    .surface-tint-chart4 {
+      background-color: color-mix(in srgb, var(--chart-4) 14%, transparent);
+    }
+
+    .tab-btn {
+      transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 py-5 space-y-5">
+
+    <!-- Intestazione -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 sm:p-6">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div class="flex items-start gap-3.5 min-w-0">
+          <!-- Icona nave/container SVG inline -->
+          <div class="w-12 h-12 rounded-xl surface-tint-primary border border-[var(--border)] flex items-center justify-center shrink-0 anim-float">
+            <svg class="w-7 h-7 text-[var(--primary)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="8" width="4" height="4" rx="0.5"></rect>
+              <rect x="8" y="8" width="4" height="4" rx="0.5"></rect>
+              <rect x="13" y="8" width="4" height="4" rx="0.5"></rect>
+              <rect x="8" y="3" width="4" height="4" rx="0.5"></rect>
+              <rect x="13" y="3" width="4" height="4" rx="0.5"></rect>
+              <path d="M2 14h18.5a1.5 1.5 0 0 1 1.4 2c-.9 2.5-3.4 4.5-7.4 4.5H7.5C4.2 20.5 2 18 2 14z"></path>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-xl sm:text-2xl font-bold tracking-tight">Come funziona Docker</h1>
+              <span class="text-xs px-2 py-0.5 rounded-full surface-tint-primary text-[var(--primary)] border border-[var(--border)] font-medium">
+                Guida interattiva
+              </span>
+            </div>
+            <p class="text-sm text-[var(--muted-foreground)] mt-1">
+              Nota: probabilmente intendevi <strong class="text-[var(--foreground)]">Docker</strong> (spesso scritto per errore <em>docket</em>). Qui esploriamo con animazioni CSS e simulazioni cosa sono <strong class="text-[var(--foreground)]">Immagini</strong>, <strong class="text-[var(--foreground)]">Container</strong> e <strong class="text-[var(--foreground)]">Artifact</strong>.
+            </p>
+          </div>
+        </div>
+        <button id="toggleAnimBtn" type="button" class="self-start sm:self-center shrink-0 px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] text-xs font-medium hover:opacity-90 cursor-pointer">
+          Pausa animazioni
+        </button>
+      </div>
+
+      <!-- Barra di navigazione a schede -->
+      <nav aria-label="Sezioni della guida" class="mt-5 pt-4 border-t border-[var(--card-border)] flex items-center gap-2 overflow-x-auto whitespace-nowrap pb-1">
+        <button data-tab="overview" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold cursor-pointer bg-[var(--primary)] text-[var(--primary-foreground)]">
+          1. Cos'è &amp; VM vs Container
+        </button>
+        <button data-tab="images" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold cursor-pointer bg-[var(--secondary)] text-[var(--secondary-foreground)]">
+          2. Immagini &amp; Layer
+        </button>
+        <button data-tab="containers" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold cursor-pointer bg-[var(--secondary)] text-[var(--secondary-foreground)]">
+          3. Container in esecuzione
+        </button>
+        <button data-tab="artifacts" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold cursor-pointer bg-[var(--secondary)] text-[var(--secondary-foreground)]">
+          4. Artifact &amp; Registry
+        </button>
+        <button data-tab="compare" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold cursor-pointer bg-[var(--secondary)] text-[var(--secondary-foreground)]">
+          5. Immagine vs Artifact vs Container
+        </button>
+        <button data-tab="lab" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold cursor-pointer bg-[var(--secondary)] text-[var(--secondary-foreground)]">
+          6. Laboratorio Comandi
+        </button>
+      </nav>
+    </header>
+
+    <!-- SEZIONE 1: COS'È DOCKER & VM VS CONTAINER -->
+    <section id="tab-overview" class="tab-panel space-y-5">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 sm:p-6 space-y-4">
+        <h2 class="text-lg font-bold">Il problema che risolve Docker</h2>
+        <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
+          Quante volte hai sentito la frase <em class="text-[var(--foreground)]">"Sul mio computer funziona, sul server no!"</em>? Succede perché ogni computer ha versioni diverse di librerie, runtime (Node, Python, Java), file di configurazione e sistema operativo.
+        </p>
+        <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
+          <strong class="text-[var(--foreground)]">Docker</strong> impacchetta la tua applicazione insieme a tutte le sue dipendenze dentro un'unità standardizzata e isolata chiamata <strong class="text-[var(--foreground)]">Container</strong>. Proprio come un container navale reale può essere spostato da una nave a un camion senza aprire la merce dentro, un container Docker gira uguale sul tuo portatile, sul server di test e sul cloud.
+        </p>
+
+        <!-- Flusso animato ad alto livello -->
+        <div class="mt-4 p-4 rounded-xl bg-[var(--content)] border border-[var(--card-border)]">
+          <div class="text-xs font-semibold text-[var(--muted-foreground)] uppercase tracking-wider mb-3">
+            Il ciclo vitale in 4 tappe (animazione continua)
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-7 gap-3 items-center">
+            <!-- Step 1 -->
+            <div class="md:col-span-1 p-3 rounded-lg bg-[var(--card)] border border-[var(--border)] text-center">
+              <div class="text-xs font-bold text-[var(--chart-1)]">Dockerfile</div>
+              <div class="text-xs text-[var(--muted-foreground)] mt-1">La ricetta testuale</div>
+            </div>
+            <!-- Freccia animata -->
+            <div class="hidden md:flex items-center justify-center relative h-6">
+              <div class="w-full h-0.5 bg-[var(--border)] relative overflow-hidden">
+                <div class="w-3 h-3 rounded-full bg-[var(--primary)] absolute top-1/2 anim-packet"></div>
+              </div>
+            </div>
+            <!-- Step 2 -->
+            <div class="md:col-span-1 p-3 rounded-lg bg-[var(--card)] border border-[var(--border)] text-center">
+              <div class="text-xs font-bold text-[var(--chart-2)]">Immagine</div>
+              <div class="text-xs text-[var(--muted-foreground)] mt-1">Stampo immutabile</div>
+            </div>
+            <!-- Freccia animata -->
+            <div class="hidden md:flex items-center justify-center relative h-6">
+              <div class="w-full h-0.5 bg-[var(--border)] relative overflow-hidden">
+                <div class="w-3 h-3 rounded-full bg-[var(--chart-2)] absolute top-1/2 anim-packet-delay"></div>
+              </div>
+            </div>
+            <!-- Step 3 -->
+            <div class="md:col-span-1 p-3 rounded-lg bg-[var(--card)] border border-[var(--border)] text-center">
+              <div class="text-xs font-bold text-[var(--chart-3)]">Artifact / Registry</div>
+              <div class="text-xs text-[var(--muted-foreground)] mt-1">Archivio condiviso</div>
+            </div>
+            <!-- Freccia animata -->
+            <div class="hidden md:flex items-center justify-center relative h-6">
+              <div class="w-full h-0.5 bg-[var(--border)] relative overflow-hidden">
+                <div class="w-3 h-3 rounded-full bg-[var(--success)] absolute top-1/2 anim-packet"></div>
+              </div>
+            </div>
+            <!-- Step 4 -->
+            <div class="md:col-span-1 p-3 rounded-lg bg-[var(--card)] border border-[var(--border)] text-center relative">
+              <span class="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--success)]">
+                <span class="relative flex h-2.5 w-2.5">
+                  <span class="anim-pulse-ring absolute inline-flex h-full w-full rounded-full bg-[var(--success)]"></span>
+                  <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-[var(--success)]"></span>
+                </span>
+                Container
+              </span>
+              <div class="text-xs text-[var(--muted-foreground)] mt-1">App in esecuzione</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Confronto animato VM vs Container -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="text-base font-bold">Macchina Virtuale (VM) vs Container Docker</h3>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
+              Premi il pulsante per simulare l'avvio e confrontare peso, velocità e architettura.
+            </p>
+          </div>
+          <button id="bootRaceBtn" type="button" class="px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer hover:opacity-90">
+            Avvia gara di boot
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Colonna VM -->
+          <div class="p-4 rounded-xl bg-[var(--content)] border border-[var(--card-border)] space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-bold">Macchina Virtuale (VM)</span>
+              <span id="vmStatus" class="text-xs px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--muted-foreground)]">Pronta</span>
+            </div>
+            <!-- Barra boot -->
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs text-[var(--muted-foreground)]">
+                <span>Tempo di avvio</span>
+                <span id="vmTime" class="font-mono">0.0s</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-[var(--border)] overflow-hidden">
+                <div id="vmBar" class="h-full bg-[var(--warning)] transition-all duration-150" style="width: 0%"></div>
+              </div>
+            </div>
+            <!-- Stack VM -->
+            <div class="space-y-1.5 text-xs">
+              <div class="grid grid-cols-2 gap-1.5">
+                <div class="p-2 rounded bg-[var(--card)] border border-[var(--border)] text-center font-medium">App A</div>
+                <div class="p-2 rounded bg-[var(--card)] border border-[var(--border)] text-center font-medium">App B</div>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <div class="p-2 rounded surface-tint-warning border border-[var(--border)] text-center">Guest OS (2 GB)</div>
+                <div class="p-2 rounded surface-tint-warning border border-[var(--border)] text-center">Guest OS (2 GB)</div>
+              </div>
+              <div class="p-2 rounded bg-[var(--secondary)] text-center text-[var(--muted-foreground)]">Hypervisor (VirtualBox / VMware)</div>
+              <div class="p-2 rounded bg-[var(--card)] border border-[var(--border)] text-center">Sistema Operativo Host + Hardware</div>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)]">
+              Ogni VM replica un intero Sistema Operativo: occupa gigabyte di RAM e disco e impiega decine di secondi ad avviarsi.
+            </p>
+          </div>
+
+          <!-- Colonna Docker Container -->
+          <div class="p-4 rounded-xl bg-[var(--content)] border border-[var(--card-border)] space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-bold">Container Docker</span>
+              <span id="dockerStatus" class="text-xs px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--muted-foreground)]">Pronto</span>
+            </div>
+            <!-- Barra boot -->
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs text-[var(--muted-foreground)]">
+                <span>Tempo di avvio</span>
+                <span id="dockerTime" class="font-mono">0.0s</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-[var(--border)] overflow-hidden">
+                <div id="dockerBar" class="h-full bg-[var(--success)] transition-all duration-150" style="width: 0%"></div>
+              </div>
+            </div>
+            <!-- Stack Container -->
+            <div class="space-y-1.5 text-xs">
+              <div class="grid grid-cols-2 gap-1.5">
+                <div class="p-2 rounded surface-tint-success border border-[var(--border)] text-center font-medium">Container A (App + Libs)</div>
+                <div class="p-2 rounded surface-tint-success border border-[var(--border)] text-center font-medium">Container B (App + Libs)</div>
+              </div>
+              <div class="p-2 rounded surface-tint-primary border border-[var(--border)] text-center font-semibold text-[var(--primary)]">
+                Docker Engine (condivide il Kernel dell'Host)
+              </div>
+              <div class="p-2 rounded bg-[var(--card)] border border-[var(--border)] text-center">Sistema Operativo Host + Hardware</div>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)]">
+              I container condividono il kernel del sistema ospite: pesano pochi megabyte, restano isolati e partono in millisecondi.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEZIONE 2: IMMAGINI & LAYER -->
+    <section id="tab-images" class="tab-panel hidden space-y-5">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-bold">Cos'è un'Immagine Docker (e come funzionano i Layer)</h2>
+            <p class="text-sm text-[var(--muted-foreground)] mt-1">
+              Un'<strong class="text-[var(--foreground)]">Immagine</strong> è un pacchetto di sola lettura (<em>read-only</em>) costruito a strati sovrapposti, come i fogli trasparenti di una pila. Ogni istruzione nel <code class="font-mono text-xs px-1.5 py-0.5 rounded bg-[var(--secondary)]">Dockerfile</code> genera un nuovo layer immutabile.
+            </p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start">
+          <!-- Sinistra: Dockerfile interattivo -->
+          <div class="p-4 rounded-xl bg-[var(--content)] border border-[var(--card-border)] space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">Dockerfile (Ricetta)</span>
+              <div class="flex gap-2">
+                <button id="buildStepBtn" type="button" class="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer">
+                  Esegui prossimo step
+                </button>
+                <button id="resetBuildBtn" type="button" class="px-3 py-1.5 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] text-xs font-medium cursor-pointer">
+                  Reset
+                </button>
+              </div>
+            </div>
+
+            <div id="dockerfileLines" class="space-y-2 font-mono text-xs">
+              <div data-step="0" class="p-2.5 rounded-lg border border-[var(--border)] bg-[var(--card)] cursor-pointer transition-colors">
+                <span class="text-[var(--chart-1)] font-bold">FROM</span> node:20-alpine
+                <div class="font-sans text-[var(--muted-foreground)] mt-0.5">Scarica la base leggera Linux + Node.js (~45 MB)</div>
+              </div>
+              <div data-step="1" class="p-2.5 rounded-lg border border-[var(--border)] bg-[var(--card)] cursor-pointer transition-colors">
+                <span class="text-[var(--chart-2)] font-bold">WORKDIR</span> /app
+                <div class="font-sans text-[var(--muted-foreground)] mt-0.5">Imposta la cartella di lavoro dentro l'immagine</div>
+              </div>
+              <div data-step="2" class="p-2.5 rounded-lg border border-[var(--border)] bg-[var(--card)] cursor-pointer transition-colors">
+                <span class="text-[var(--chart-3)] font-bold">COPY</span> package.json . &amp;&amp; <span class="text-[var(--chart-3)] font-bold">RUN</span> npm install
+                <div class="font-sans text-[var(--muted-foreground)] mt-0.5">Installa le librerie (questo layer resta in cache!)</div>
+              </div>
+              <div data-step="3" class="p-2.5 rounded-lg border border-[var(--border)] bg-[var(--card)] cursor-pointer transition-colors">
+                <span class="text-[var(--chart-4)] font-bold">COPY</span> src/ ./src/
+                <div class="font-sans text-[var(--muted-foreground)] mt-0.5">Copia il tuo codice sorgente (cambia spesso)</div>
+              </div>
+              <div data-step="4" class="p-2.5 rounded-lg border border-[var(--border)] bg-[var(--card)] cursor-pointer transition-colors">
+                <span class="text-[var(--success)] font-bold">CMD</span> ["node", "src/server.js"]
+                <div class="font-sans text-[var(--muted-foreground)] mt-0.5">Comando predefinito all'avvio del container</div>
+              </div>
+            </div>
+
+            <div class="p-3 rounded-lg surface-tint-primary border border-[var(--border)] text-xs">
+              <strong>Perché i layer sono geniali?</strong> Se modifichi una riga in <code class="font-mono">src/</code>, Docker riutilizza dalla <strong>cache</strong> i primi 3 strati senza riscaricare Node o reinstallare <code class="font-mono">npm</code>!
+            </div>
+          </div>
+
+          <!-- Destra: Pila visuale dei layer -->
+          <div class="p-4 rounded-xl bg-[var(--content)] border border-[var(--card-border)] space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">Pila dell'Immagine (Read-Only)</span>
+              <span id="imageSizeBadge" class="text-xs font-mono px-2 py-0.5 rounded bg-[var(--secondary)]">0 MB</span>
+            </div>
+
+            <div id="layerStack" class="min-h-[270px] flex flex-col-reverse justify-start gap-2 p-3 rounded-lg border border-dashed border-[var(--border)] bg-[var(--card)]">
+              <div id="emptyLayerHint" class="text-center text-xs text-[var(--muted-foreground)] my-auto py-8">
+                Premi <strong>"Esegui prossimo step"</strong> o clicca una riga del Dockerfile per vedere i layer impilarsi dal basso verso l'alto.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEZIONE 3: CONTAINER & COPY-ON-WRITE -->
+    <section id="tab-containers" class="tab-panel hidden space-y-5">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-bold">Immagine vs Container: Stampo e Torta</h2>
+            <p class="text-sm text-[var(--muted-foreground)] mt-1">
+              L'<strong class="text-[var(--foreground)]">Immagine</strong> è ferma sul disco (come una classe in programmazione o lo stampo di una torta). Il <strong class="text-[var(--foreground)]">Container</strong> è un'istanza viva in esecuzione: puoi avviare molti container dalla stessa immagine, ciascuno isolato con il proprio strato scrivibile (<strong class="text-[var(--foreground)]">Read/Write Layer</strong>).
+            </p>
+          </div>
+          <div class="flex gap-2">
+            <button id="spawnContainerBtn" type="button" class="px-3.5 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer">
+              + Avvia Container (docker run)
+            </button>
+            <button id="clearContainersBtn" type="button" class="px-3 py-2 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] text-xs font-medium cursor-pointer">
+              Elimina tutti
+            </button>
+          </div>
+        </div>
+
+        <!-- Visualizzazione Copy-on-Write -->
+        <div class="p-4 rounded-xl bg-[var(--content)] border border-[var(--card-border)] space-y-4">
+          <!-- Container attivi sopra -->
+          <div>
+            <div class="text-xs font-semibold text-[var(--muted-foreground)] uppercase tracking-wider mb-2">
+              Container in esecuzione (ognuno ha il proprio layer R/W effimero + rete/PID isolati)
+            </div>
+            <div id="containersGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-3 min-h-[130px]">
+              <!-- Popolato da JS -->
+            </div>
+          </div>
+
+          <!-- Freccia di condivisione -->
+          <div class="flex items-center justify-center gap-2 text-xs text-[var(--muted-foreground)]">
+            <span class="h-px flex-1 bg-[var(--border)]"></span>
+            <span>Tutti i container sopra leggono in modo condiviso la stessa Immagine sotto</span>
+            <span class="h-px flex-1 bg-[var(--border)]"></span>
+          </div>
+
+          <!-- Immagine condivisa sotto -->
+          <div class="p-3.5 rounded-xl bg-[var(--card)] border-2 border-[var(--primary)] flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <svg class="w-5 h-5 text-[var(--primary)] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <rect x="3" y="11" width="18" height="11" rx="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+              </svg>
+              <div>
+                <div class="text-xs font-bold font-mono">mia-webapp:1.0 (Immagine Read-Only)</div>
+                <div class="text-xs text-[var(--muted-foreground)]">Immutabile: se 3 container la usano, occupa spazio sul disco UNA sola volta!</div>
+              </div>
+            </div>
+            <span class="text-xs px-2.5 py-1 rounded-full surface-tint-primary text-[var(--primary)] font-mono">sha256:9f82...a1c</span>
+          </div>
+        </div>
+
+        <!-- I 3 pilastri dell'isolamento -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="p-3.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)]">
+            <div class="text-xs font-bold text-[var(--chart-1)]">1. Namespaces (Visibilità)</div>
+            <p class="text-xs text-[var(--muted-foreground)] mt-1">
+              Ogni container vede solo i propri processi (PID), il proprio filesystem e la propria scheda di rete virtuale.
+            </p>
+          </div>
+          <div class="p-3.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)]">
+            <div class="text-xs font-bold text-[var(--chart-2)]">2. Cgroups (Risorse)</div>
+            <p class="text-xs text-[var(--muted-foreground)] mt-1">
+              Limita quanta CPU e quanta RAM può usare un container, evitando che un'app blocchi l'intero server.
+            </p>
+          </div>
+          <div class="p-3.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)]">
+            <div class="text-xs font-bold text-[var(--chart-3)]">3. Copy-on-Write (CoW)</div>
+            <p class="text-xs text-[var(--muted-foreground)] mt-1">
+              Se un container modifica un file, quel file viene copiato nel suo layer R/W personale senza toccare l'immagine base.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEZIONE 4: ARTIFACT & REGISTRY -->
+    <section id="tab-artifacts" class="tab-panel hidden space-y-5">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 sm:p-6 space-y-5">
+        <div>
+          <h2 class="text-lg font-bold">4. Cos'è un Artifact (e come funziona il Registry)?</h2>
+          <p class="text-sm text-[var(--muted-foreground)] leading-relaxed mt-1">
+            Immagina la differenza tra la <strong class="text-[var(--foreground)]">ricetta scritta su un foglio</strong> (il tuo codice + <code class="font-mono text-xs px-1 py-0.5 rounded bg-[var(--secondary)]">Dockerfile</code>) e una <strong class="text-[var(--foreground)]">scatola sigillata e pronta da spedire</strong>: quella scatola è l'<strong class="text-[var(--foreground)]">Artifact</strong>. Quando lanci <code class="font-mono text-xs px-1 py-0.5 rounded bg-[var(--secondary)]">docker build</code>, Docker trasforma il codice sorgente in un pacchetto binario, immutabile e trasportabile (standard <strong>OCI</strong>).
+          </p>
+        </div>
+
+        <!-- Analogia veloce: Sorgente vs Artifact vs Container -->
+        <div class="p-3.5 rounded-xl surface-tint-primary border border-[var(--border)] grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+          <div>
+            <span class="font-bold text-[var(--chart-1)]">Codice sorgente</span>
+            <p class="text-[var(--muted-foreground)] mt-0.5">File modificabili su Git. Non ancora pronto per girare sui server.</p>
+          </div>
+          <div>
+            <span class="font-bold text-[var(--chart-3)]">Artifact (Immagine impacchettata)</span>
+            <p class="text-[var(--muted-foreground)] mt-0.5">Risultato finale della build, sigillato e archiviato in un Registry per essere distribuito.</p>
+          </div>
+          <div>
+            <span class="font-bold text-[var(--success)]">Container</span>
+            <p class="text-[var(--muted-foreground)] mt-0.5">L'artifact scaricato ed eseguito come processo vivo su un server.</p>
+          </div>
+        </div>
+
+        <!-- Composizione interna di un Artifact OCI + Ispettore interattivo -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="p-4 rounded-xl bg-[var(--content)] border border-[var(--card-border)] space-y-3">
+            <div class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">
+              Cosa c'è dentro un Artifact Docker? (clicca per ispezionare)
+            </div>
+            <div class="space-y-2">
+              <button type="button" data-art-part="manifest" class="art-part-btn w-full text-left p-3 rounded-lg border border-[var(--primary)] surface-tint-primary cursor-pointer transition-all">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-[var(--chart-1)]">1. Manifest JSON (L'indice)</span>
+                  <span class="text-xs font-mono text-[var(--muted-foreground)]">~2 KB</span>
+                </div>
+                <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Elenca architettura (amd64/arm64) e tutti gli hash dei layer che compongono l'artifact.</p>
+              </button>
+              <button type="button" data-art-part="layers" class="art-part-btn w-full text-left p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] cursor-pointer transition-all">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-[var(--chart-2)]">2. Layer Compressi (Blob .tar.gz)</span>
+                  <span class="text-xs font-mono text-[var(--muted-foreground)]">~49 MB</span>
+                </div>
+                <p class="text-xs text-[var(--muted-foreground)] mt-0.5">I pacchetti binari dei singoli strati. Il Registry salva ogni layer una sola volta per hash.</p>
+              </button>
+              <button type="button" data-art-part="tagdigest" class="art-part-btn w-full text-left p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] cursor-pointer transition-all">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-[var(--chart-3)]">3. Tag vs Digest (Etichetta vs Sigillo)</span>
+                  <span class="text-xs font-mono text-[var(--muted-foreground)]">sha256:...</span>
+                </div>
+                <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Il Tag (:v2.1) può essere spostato; il Digest (sha256) garantisce che i bit siano identici.</p>
+              </button>
+              <button type="button" data-art-part="extras" class="art-part-btn w-full text-left p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] cursor-pointer transition-all">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-[var(--success)]">4. Artifact moderni (Firme, SBOM, Chart)</span>
+                  <span class="text-xs font-mono text-[var(--muted-foreground)]">OCI v1.1</span>
+                </div>
+                <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Oggi un Registry salva anche firme di sicurezza, lista dipendenze (SBOM) e pacchetti Kubernetes.</p>
+              </button>
+            </div>
+          </div>
+
+          <!-- Pannello dettaglio ispezione -->
+          <div class="p-4 rounded-xl bg-[var(--content)] border border-[var(--card-border)] flex flex-col justify-between space-y-3">
+            <div>
+              <div id="artInspectorTitle" class="text-xs font-bold uppercase tracking-wider text-[var(--primary)]">
+                Dettaglio: Manifest JSON
+              </div>
+              <p id="artInspectorDesc" class="text-xs text-[var(--muted-foreground)] mt-1 leading-relaxed">
+                Quando scarichi un'immagine, Docker legge prima il Manifest: è un piccolo file JSON che dice "per avviare questa app ti servono questi 3 layer esatti e questa configurazione".
+              </p>
+            </div>
+            <pre id="artInspectorCode" class="p-3 rounded-lg bg-[var(--card)] border border-[var(--border)] font-mono text-xs overflow-x-auto leading-relaxed text-[var(--code-foreground)]">{
+  "schemaVersion": 2,
+  "architecture": "amd64",
+  "os": "linux",
+  "layers": [
+    { "digest": "sha256:a1b2...base", "size": 45120000 },
+    { "digest": "sha256:7g8h...deps", "size": 4100000 },
+    { "digest": "sha256:j0k1...app",  "size": 320000 }
+  ]
+}</pre>
+          </div>
+        </div>
+
+        <!-- Animazione pipeline Artifact: Build -> Push differenziale -> Registry -> Pull -->
+        <div class="p-4 rounded-xl bg-[var(--content)] border border-[var(--card-border)] space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">
+                Flusso pratico: dal PC alla Produzione (con upload differenziale)
+              </div>
+              <div id="artifactStepLabel" class="text-xs text-[var(--primary)] font-medium mt-0.5">
+                Clicca "Simula distribuzione Artifact" per vedere cosa viaggia davvero in rete
+              </div>
+            </div>
+            <button id="runArtifactFlowBtn" type="button" class="px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer">
+              Simula distribuzione Artifact
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch">
+            <!-- Nodo 1: Sviluppatore / CI -->
+            <div id="artNode1" class="p-4 rounded-xl bg-[var(--card)] border border-[var(--border)] flex flex-col justify-between gap-2 transition-all">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold">1. Build / CI</span>
+                <span class="text-xs font-mono text-[var(--muted-foreground)]">docker build</span>
+              </div>
+              <div class="p-2.5 rounded bg-[var(--secondary)] font-mono text-xs space-y-1">
+                <div>Modifica al codice → +320 KB</div>
+                <div id="artBox1" class="text-[var(--chart-1)] font-semibold opacity-60">Pronto a impacchettare...</div>
+              </div>
+            </div>
+
+            <!-- Nodo 2: Container Registry -->
+            <div id="artNode2" class="p-4 rounded-xl bg-[var(--card)] border border-[var(--border)] flex flex-col justify-between gap-2 transition-all relative overflow-hidden">
+              <div id="artShimmer" class="hidden shimmer-bar absolute inset-0 pointer-events-none"></div>
+              <div class="flex items-center justify-between relative">
+                <span class="text-xs font-bold">2. Registry (Docker Hub / GHCR)</span>
+                <span class="text-xs font-mono text-[var(--muted-foreground)]">docker push</span>
+              </div>
+              <div class="p-2.5 rounded bg-[var(--secondary)] font-mono text-xs space-y-1 relative">
+                <div>Layer base già presente (0 MB inviati!)</div>
+                <div id="artBox2" class="text-[var(--chart-3)] font-semibold opacity-60">In attesa di push...</div>
+              </div>
+            </div>
+
+            <!-- Nodo 3: Server Produzione -->
+            <div id="artNode3" class="p-4 rounded-xl bg-[var(--card)] border border-[var(--border)] flex flex-col justify-between gap-2 transition-all">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold">3. Server Produzione</span>
+                <span class="text-xs font-mono text-[var(--muted-foreground)]">docker pull &amp; run</span>
+              </div>
+              <div class="p-2.5 rounded bg-[var(--secondary)] font-mono text-xs space-y-1">
+                <div>Verifica sha256 prima di avviare</div>
+                <div id="artBox3" class="text-[var(--success)] font-semibold opacity-60">In attesa dell'artifact...</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEZIONE 5: CONFRONTO IMMAGINE VS ARTIFACT VS CONTAINER -->
+    <section id="tab-compare" class="tab-panel hidden space-y-5">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 sm:p-6 space-y-5">
+        <div>
+          <h2 class="text-lg font-bold">5. Differenze tra Immagine, Artifact e Container</h2>
+          <p class="text-sm text-[var(--muted-foreground)] mt-1 leading-relaxed">
+            Spesso si fa confusione perché <strong class="text-[var(--foreground)]">Immagine</strong> e <strong class="text-[var(--foreground)]">Artifact</strong> possono riferirsi allo stesso pacchetto visto da due prospettive diverse (locale vs distribuzione), mentre il <strong class="text-[var(--foreground)]">Container</strong> è l'unico dei tre a essere davvero in esecuzione.
+          </p>
+        </div>
+
+        <!-- Selettore interattivo di scenari -->
+        <div class="p-4 rounded-xl bg-[var(--content)] border border-[var(--card-border)] space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">
+              Esplora cosa succede nei diversi scenari (clicca un pulsante):
+            </span>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <button type="button" data-cmp-scene="overview" class="cmp-scene-btn px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer">
+              Panoramica ruoli
+            </button>
+            <button type="button" data-cmp-scene="edit" class="cmp-scene-btn px-3 py-1.5 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-semibold cursor-pointer">
+              Se modifichi un file a runtime
+            </button>
+            <button type="button" data-cmp-scene="deploy" class="cmp-scene-btn px-3 py-1.5 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-semibold cursor-pointer">
+              Se spedisci l'app su un altro server
+            </button>
+            <button type="button" data-cmp-scene="scale" class="cmp-scene-btn px-3 py-1.5 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-semibold cursor-pointer">
+              Se avvii 5 copie dell'app
+            </button>
+          </div>
+
+          <!-- 3 Card comparative dinamiche -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+            <!-- Card Immagine -->
+            <div id="cmpCardImage" class="p-4 rounded-xl bg-[var(--card)] border-2 border-[var(--chart-2)] space-y-2 transition-all">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-[var(--chart-2)] uppercase">Immagine</span>
+                <span class="text-xs px-2 py-0.5 rounded bg-[var(--secondary)] font-mono">Read-Only</span>
+              </div>
+              <div class="text-sm font-semibold">Lo stampo statico sul disco</div>
+              <p id="cmpDescImage" class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+                Creata da <code class="font-mono">docker build</code>. Contiene codice, runtime e librerie in strati bloccati. Non consuma CPU né RAM.
+              </p>
+            </div>
+
+            <!-- Card Artifact -->
+            <div id="cmpCardArtifact" class="p-4 rounded-xl bg-[var(--card)] border-2 border-[var(--chart-3)] space-y-2 transition-all">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-[var(--chart-3)] uppercase">Artifact</span>
+                <span class="text-xs px-2 py-0.5 rounded bg-[var(--secondary)] font-mono">Versionato</span>
+              </div>
+              <div class="text-sm font-semibold">Il pacco sigillato da consegnare</div>
+              <p id="cmpDescArtifact" class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+                L'immagine (o file extra come firme e SBOM) pubblicata su un Registry con <code class="font-mono">tag</code> e <code class="font-mono">sha256</code> per garantire consegne identiche.
+              </p>
+            </div>
+
+            <!-- Card Container -->
+            <div id="cmpCardContainer" class="p-4 rounded-xl bg-[var(--card)] border-2 border-[var(--success)] space-y-2 transition-all">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-[var(--success)] uppercase">Container</span>
+                <span class="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded surface-tint-success text-[var(--success)] font-mono">
+                  <span class="w-1.5 h-1.5 rounded-full bg-[var(--success)]"></span>Vivo
+                </span>
+              </div>
+              <div class="text-sm font-semibold">Il processo attivo in esecuzione</div>
+              <p id="cmpDescContainer" class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+                Avviato da <code class="font-mono">docker run</code>. Usa CPU/RAM e aggiunge un layer temporaneo scrivibile (R/W) isolato dal resto del sistema.
+              </p>
+            </div>
+          </div>
+
+          <div id="cmpSceneSummary" class="p-3 rounded-lg surface-tint-primary border border-[var(--border)] text-xs">
+            <strong>Regola d'oro:</strong> Il <code class="font-mono">Dockerfile</code> è la ricetta → l'<strong>Immagine</strong> è lo stampo locale → l'<strong>Artifact</strong> è lo stampo sigillato e spedito nel Registry → il <strong>Container</strong> è l'istanza accesa.
+          </div>
+        </div>
+
+        <!-- Tabella comparativa completa -->
+        <div class="overflow-x-auto rounded-xl border border-[var(--card-border)]">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-[var(--content)] border-b border-[var(--card-border)]">
+                <th class="p-3 font-bold text-[var(--muted-foreground)]">Caratteristica</th>
+                <th class="p-3 font-bold text-[var(--chart-2)]">Immagine</th>
+                <th class="p-3 font-bold text-[var(--chart-3)]">Artifact</th>
+                <th class="p-3 font-bold text-[var(--success)]">Container</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[var(--card-border)] bg-[var(--card)]">
+              <tr>
+                <td class="p-3 font-semibold">È in esecuzione?</td>
+                <td class="p-3 text-[var(--muted-foreground)]">No (ferma su disco)</td>
+                <td class="p-3 text-[var(--muted-foreground)]">No (archiviato/spedito)</td>
+                <td class="p-3 font-medium text-[var(--success)]">Sì (processo attivo in RAM/CPU)</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-semibold">Si può modificare?</td>
+                <td class="p-3 text-[var(--muted-foreground)]">No (layer read-only)</td>
+                <td class="p-3 text-[var(--muted-foreground)]">No (immutabile con sha256)</td>
+                <td class="p-3 text-[var(--foreground)]">Sì (layer R/W effimero)</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-semibold">Dove vive?</td>
+                <td class="p-3 text-[var(--muted-foreground)]">Motore Docker locale</td>
+                <td class="p-3 text-[var(--muted-foreground)]">Registry (Docker Hub, GHCR) / CI</td>
+                <td class="p-3 text-[var(--muted-foreground)]">Host / Server di esecuzione</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-semibold">Scopo principale</td>
+                <td class="p-3 text-[var(--muted-foreground)]">Definire l'ambiente dell'app</td>
+                <td class="p-3 text-[var(--muted-foreground)]">Distribuire e versionare in sicurezza</td>
+                <td class="p-3 text-[var(--muted-foreground)]">Eseguire l'app in modo isolato</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-semibold">Esiste fuori da Docker?</td>
+                <td class="p-3 text-[var(--muted-foreground)]">Tipico dei container (OCI)</td>
+                <td class="p-3 text-[var(--foreground)]">Sì (.jar, .zip, binari, Helm, SBOM)</td>
+                <td class="p-3 text-[var(--muted-foreground)]">Tipico dei runtime container</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEZIONE 6: LABORATORIO INTERATTIVO -->
+    <section id="tab-lab" class="tab-panel hidden space-y-5">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 sm:p-6 space-y-4">
+        <div>
+          <h2 class="text-lg font-bold">Laboratorio Interattivo Docker</h2>
+          <p class="text-sm text-[var(--muted-foreground)] mt-1">
+            Clicca i comandi in sequenza (o sperimenta liberamente) per vedere come interagiscono <strong class="text-[var(--foreground)]">Immagini locali</strong>, <strong class="text-[var(--foreground)]">Container</strong> e <strong class="text-[var(--foreground)]">Registry</strong>.
+          </p>
+        </div>
+
+        <!-- Pulsanti comandi -->
+        <div class="flex flex-wrap gap-2">
+          <button data-cmd="build" class="lab-cmd px-3 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-mono text-xs font-semibold cursor-pointer">
+            docker build -t sito:1.0 .
+          </button>
+          <button data-cmd="run" class="lab-cmd px-3 py-2 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] font-mono text-xs font-semibold cursor-pointer">
+            docker run -d -p 8080:80 sito:1.0
+          </button>
+          <button data-cmd="push" class="lab-cmd px-3 py-2 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] font-mono text-xs font-semibold cursor-pointer">
+            docker push utente/sito:1.0
+          </button>
+          <button data-cmd="stop" class="lab-cmd px-3 py-2 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] font-mono text-xs font-semibold cursor-pointer">
+            docker stop &lt;id&gt;
+          </button>
+          <button data-cmd="reset" class="lab-cmd px-3 py-2 rounded-lg bg-[var(--secondary)] text-[var(--muted-foreground)] border border-[var(--border)] text-xs cursor-pointer">
+            Pulisci laboratorio
+          </button>
+        </div>
+
+        <!-- Stato visivo dei 3 ambienti -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="p-4 rounded-xl bg-[var(--content)] border border-[var(--card-border)] space-y-2">
+            <div class="text-xs font-bold uppercase text-[var(--chart-2)]">Immagini Locali (docker images)</div>
+            <div id="labImages" class="text-xs text-[var(--muted-foreground)] space-y-1.5 min-h-[90px]">
+              Nessuna immagine locale. Esegui <code class="font-mono">docker build</code>.
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-[var(--content)] border border-[var(--card-border)] space-y-2">
+            <div class="text-xs font-bold uppercase text-[var(--success)]">Container (docker ps -a)</div>
+            <div id="labContainers" class="text-xs text-[var(--muted-foreground)] space-y-1.5 min-h-[90px]">
+              Nessun container creato.
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-[var(--content)] border border-[var(--card-border)] space-y-2">
+            <div class="text-xs font-bold uppercase text-[var(--chart-3)]">Registry Remoto (Artifact)</div>
+            <div id="labRegistry" class="text-xs text-[var(--muted-foreground)] space-y-1.5 min-h-[90px]">
+              Nessun artifact pubblicato.
+            </div>
+          </div>
+        </div>
+
+        <!-- Mini terminale log -->
+        <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--card-border)] font-mono text-xs space-y-1">
+          <div class="text-[var(--muted-foreground)] pb-1 border-b border-[var(--card-border)]">Output terminale simulato</div>
+          <div id="labTerminal" class="space-y-1 pt-1 max-h-40 overflow-y-auto text-[var(--foreground)]">
+            <div class="text-[var(--muted-foreground)]">$ Pronto. Scegli un comando qui sopra...</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Glossario rapido sempre visibile -->
+    <footer class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5">
+      <div class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)] mb-3">
+        Riassunto lampo da ricordare
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+        <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--card-border)]">
+          <strong class="text-[var(--chart-1)]">Dockerfile</strong>
+          <p class="text-[var(--muted-foreground)] mt-1">Il file con le istruzioni passo-passo per costruire l'immagine.</p>
+        </div>
+        <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--card-border)]">
+          <strong class="text-[var(--chart-2)]">Immagine</strong>
+          <p class="text-[var(--muted-foreground)] mt-1">Lo stampo statico a strati (read-only) che contiene app e dipendenze.</p>
+        </div>
+        <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--card-border)]">
+          <strong class="text-[var(--success)]">Container</strong>
+          <p class="text-[var(--muted-foreground)] mt-1">L'istanza viva e isolata avviata da un'immagine, con un proprio layer R/W.</p>
+        </div>
+        <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--card-border)]">
+          <strong class="text-[var(--chart-3)]">Artifact</strong>
+          <p class="text-[var(--muted-foreground)] mt-1">L'immagine/pacchetto versionato (tag + sha256) salvato in un Registry per il deploy.</p>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    // Gestione Pausa/Riprendi animazioni CSS
+    const toggleAnimBtn = document.getElementById('toggleAnimBtn');
+    let animPaused = false;
+    toggleAnimBtn.addEventListener('click', () => {
+      animPaused = !animPaused;
+      document.body.classList.toggle('paused-anims', animPaused);
+      toggleAnimBtn.textContent = animPaused ? 'Riprendi animazioni' : 'Pausa animazioni';
+    });
+
+    // Navigazione a schede
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const tabPanels = document.querySelectorAll('.tab-panel');
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-tab');
+        tabBtns.forEach(b => {
+          const active = b.getAttribute('data-tab') === target;
+          b.className = active
+            ? 'tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold cursor-pointer bg-[var(--primary)] text-[var(--primary-foreground)]'
+            : 'tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold cursor-pointer bg-[var(--secondary)] text-[var(--secondary-foreground)]';
+        });
+        tabPanels.forEach(p => {
+          p.classList.toggle('hidden', p.id !== 'tab-' + target);
+        });
+      });
+    });
+
+    // Sezione 1: Gara di boot VM vs Container
+    const bootRaceBtn = document.getElementById('bootRaceBtn');
+    let raceInterval = null;
+    bootRaceBtn.addEventListener('click', () => {
+      if (raceInterval) clearInterval(raceInterval);
+      const vmBar = document.getElementById('vmBar');
+      const dockerBar = document.getElementById('dockerBar');
+      const vmTime = document.getElementById('vmTime');
+      const dockerTime = document.getElementById('dockerTime');
+      const vmStatus = document.getElementById('vmStatus');
+      const dockerStatus = document.getElementById('dockerStatus');
+
+      let elapsed = 0;
+      vmBar.style.width = '0%';
+      dockerBar.style.width = '0%';
+      vmStatus.textContent = 'Avvio Guest OS...';
+      dockerStatus.textContent = 'Avvio processo...';
+      bootRaceBtn.disabled = true;
+      bootRaceBtn.style.opacity = '0.6';
+
+      raceInterval = setInterval(() => {
+        elapsed += 0.1;
+        const dockerPct = Math.min(100, (elapsed / 0.6) * 100);
+        const vmPct = Math.min(100, (elapsed / 4.2) * 100);
+
+        dockerBar.style.width = dockerPct + '%';
+        vmBar.style.width = vmPct + '%';
+
+        if (dockerPct < 100) {
+          dockerTime.textContent = elapsed.toFixed(1) + 's';
+        } else {
+          dockerTime.textContent = '0.6s';
+          dockerStatus.textContent = 'Attivo!';
+        }
+
+        if (vmPct < 100) {
+          vmTime.textContent = elapsed.toFixed(1) + 's';
+          if (vmPct > 45) vmStatus.textContent = 'Caricamento servizi...';
+        } else {
+          vmTime.textContent = '4.2s (simulato)';
+          vmStatus.textContent = 'Attiva';
+          clearInterval(raceInterval);
+          bootRaceBtn.disabled = false;
+          bootRaceBtn.style.opacity = '1';
+        }
+      }, 100);
+    });
+
+    // Sezione 2: Layer dell'Immagine
+    const layersData = [
+      { title: 'Layer 1: Base Alpine + Node 20', hash: 'sha256:a1b2c3', size: 45, tint: 'surface-tint-chart1', note: 'Condivisibile tra molti progetti' },
+      { title: 'Layer 2: WORKDIR /app', hash: 'sha256:d4e5f6', size: 1, tint: 'surface-tint-chart2', note: 'Metadato cartella' },
+      { title: 'Layer 3: Dipendenze npm install', hash: 'sha256:7g8h9i', size: 82, tint: 'surface-tint-chart3', note: 'In CACHE finché package.json non cambia' },
+      { title: 'Layer 4: Codice sorgente (src/)', hash: 'sha256:j0k1l2', size: 4, tint: 'surface-tint-chart4', note: 'Ricostruito ad ogni modifica al codice' },
+      { title: 'Layer 5: Config CMD di avvio', hash: 'sha256:m3n4o5', size: 0, tint: 'surface-tint-success', note: 'Solo configurazione JSON' }
+    ];
+
+    let builtSteps = 0;
+    const layerStack = document.getElementById('layerStack');
+    const emptyLayerHint = document.getElementById('emptyLayerHint');
+    const imageSizeBadge = document.getElementById('imageSizeBadge');
+    const dockerfileLines = document.querySelectorAll('#dockerfileLines > div');
+
+    function renderLayers(targetCount) {
+      builtSteps = targetCount;
+      layerStack.innerHTML = '';
+      if (builtSteps === 0) {
+        layerStack.appendChild(emptyLayerHint);
+        imageSizeBadge.textContent = '0 MB';
+        dockerfileLines.forEach(el => el.classList.remove('border-[var(--primary)]', 'surface-tint-primary'));
+        return;
+      }
+      let totalSize = 0;
+      for (let i = 0; i < builtSteps; i++) {
+        const l = layersData[i];
+        totalSize += l.size;
+        const card = document.createElement('div');
+        card.className = `p-2.5 rounded-lg border border-[var(--border)] ${l.tint} anim-layer-drop flex items-center justify-between gap-2`;
+        card.innerHTML = `
+          <div class="min-w-0">
+            <div class="text-xs font-bold truncate">${l.title}</div>
+            <div class="text-xs text-[var(--muted-foreground)]">${l.note}</div>
+          </div>
+          <div class="text-right shrink-0 font-mono text-xs">
+            <div>${l.size} MB</div>
+            <div class="text-[var(--muted-foreground)]">${l.hash}</div>
+          </div>
+        `;
+        layerStack.appendChild(card);
+      }
+      imageSizeBadge.textContent = totalSize + ' MB totali';
+      dockerfileLines.forEach((el, idx) => {
+        const active = idx < builtSteps;
+        el.classList.toggle('border-[var(--primary)]', active);
+        el.classList.toggle('surface-tint-primary', active);
+      });
+    }
+
+    document.getElementById('buildStepBtn').addEventListener('click', () => {
+      if (builtSteps < layersData.length) renderLayers(builtSteps + 1);
+    });
+    document.getElementById('resetBuildBtn').addEventListener('click', () => renderLayers(0));
+    dockerfileLines.forEach(el => {
+      el.addEventListener('click', () => {
+        const step = Number(el.getAttribute('data-step')) + 1;
+        renderLayers(step);
+      });
+    });
+
+    // Sezione 3: Container multipli dalla stessa immagine
+    const containersGrid = document.getElementById('containersGrid');
+    let containerList = [];
+    const ports = [8081, 8082, 8083];
+
+    function renderContainers() {
+      containersGrid.innerHTML = '';
+      if (containerList.length === 0) {
+        containersGrid.innerHTML = `
+          <div class="sm:col-span-3 p-6 rounded-lg border border-dashed border-[var(--border)] text-center text-xs text-[var(--muted-foreground)] flex items-center justify-center">
+            Nessun container attivo. Clicca "+ Avvia Container" per creare un'istanza viva dall'immagine sottostante.
+          </div>`;
+        return;
+      }
+      containerList.forEach(c => {
+        const card = document.createElement('div');
+        card.className = 'p-3 rounded-xl bg-[var(--card)] border border-[var(--border)] anim-spawn space-y-2';
+        card.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-xs font-bold">${c.name}</span>
+            <span class="inline-flex items-center gap-1 text-xs text-[var(--success)] font-medium">
+              <span class="w-2 h-2 rounded-full bg-[var(--success)]"></span>
+              running
+            </span>
+          </div>
+          <div class="p-2 rounded surface-tint-warning border border-[var(--border)] text-xs">
+            <div class="font-semibold">Layer R/W (${c.rwKb} KB scritti)</div>
+            <div class="text-[var(--muted-foreground)]">Dati temporanei locali</div>
+          </div>
+          <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)] font-mono">
+            <span>Porta :${c.port}</span>
+            <button data-remove="${c.id}" class="text-[var(--error)] hover:underline font-sans cursor-pointer">Ferma</button>
+          </div>
+        `;
+        containersGrid.appendChild(card);
+      });
+
+      containersGrid.querySelectorAll('[data-remove]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = Number(btn.getAttribute('data-remove'));
+          containerList = containerList.filter(x => x.id !== id);
+          renderContainers();
+        });
+      });
+    }
+
+    document.getElementById('spawnContainerBtn').addEventListener('click', () => {
+      if (containerList.length >= 3) return;
+      const idx = containerList.length;
+      const usedPorts = containerList.map(c => c.port);
+      const nextPort = ports.find(p => !usedPorts.includes(p)) || (8081 + idx);
+      containerList.push({
+        id: Date.now() + Math.random(),
+        name: 'web-' + Math.random().toString(16).slice(2, 6),
+        port: nextPort,
+        rwKb: Math.floor(Math.random() * 180) + 24
+      });
+      renderContainers();
+    });
+
+    document.getElementById('clearContainersBtn').addEventListener('click', () => {
+      containerList = [];
+      renderContainers();
+    });
+
+    // Avvia 2 container di esempio all'apertura
+    containerList = [
+      { id: 1, name: 'web-a4f1', port: 8081, rwKb: 48 },
+      { id: 2, name: 'web-c902', port: 8082, rwKb: 112 }
+    ];
+    renderContainers();
+
+    // Sezione 4: Ispettore interno Artifact + Animazione flusso
+    const artPartsData = {
+      manifest: {
+        title: 'Dettaglio: Manifest JSON',
+        desc: "Quando scarichi un'immagine, Docker legge prima il Manifest: è un piccolo file JSON che dice 'per avviare questa app ti servono questi 3 layer esatti e questa configurazione'.",
+        code: `{
+  "schemaVersion": 2,
+  "architecture": "amd64",
+  "os": "linux",
+  "layers": [
+    { "digest": "sha256:a1b2...base", "size": 45120000 },
+    { "digest": "sha256:7g8h...deps", "size": 4100000 },
+    { "digest": "sha256:j0k1...app",  "size": 320000 }
+  ]
+}`
+      },
+      layers: {
+        title: 'Dettaglio: Layer Compressi (Blob)',
+        desc: "I dati veri e propri non sono un unico file enorme, ma archivi .tar.gz separati per ogni strato. Se pubblichi una nuova versione cambiando solo il codice, il Registry riceve SOLO l'ultimo blob!",
+        code: `Blob 1 (Base Node 20): 45.1 MB  [GIÀ PRESENTE → 0 KB inviati]
+Blob 2 (npm modules):   4.1 MB  [GIÀ PRESENTE → 0 KB inviati]
+Blob 3 (Tuo codice):   320 KB   [NUOVO → caricato via HTTPS]`
+      },
+      tagdigest: {
+        title: 'Dettaglio: Tag vs Digest',
+        desc: "Il Tag (:latest o :v2.1) è un'etichetta comoda ma mutabile (qualcuno può sovrascriverla). Il Digest (@sha256:88fa...) è un sigillo crittografico: garantisce che in produzione giri esattamente quella build.",
+        code: `# Tag (comodo, ma può cambiare nel tempo)
+docker pull ghcr.io/team/app:v2.1
+
+# Digest (immutabile e verificato bit-per-bit)
+docker pull ghcr.io/team/app@sha256:88fa91c3e4...`
+      },
+      extras: {
+        title: 'Dettaglio: Artifact OCI oltre i Container',
+        desc: "Un Registry moderno non contiene più solo immagini Docker. Grazie allo standard OCI, può conservare artifact di sicurezza (firme digitali Cosign, SBOM con tutte le librerie usate) e chart Helm legati alla tua immagine.",
+        code: `ghcr.io/team/app:v2.1
+ ├── Immagine Container (linux/amd64, linux/arm64)
+ ├── app:v2.1.sig   (Firma digitale del CI)
+ └── app:v2.1.sbom  (Lista pacchetti per audit sicurezza)`
+      }
+    };
+
+    const artPartBtns = document.querySelectorAll('.art-part-btn');
+    const artInspectorTitle = document.getElementById('artInspectorTitle');
+    const artInspectorDesc = document.getElementById('artInspectorDesc');
+    const artInspectorCode = document.getElementById('artInspectorCode');
+
+    artPartBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.getAttribute('data-art-part');
+        const info = artPartsData[key];
+        artPartBtns.forEach(b => {
+          const active = b === btn;
+          b.className = active
+            ? 'art-part-btn w-full text-left p-3 rounded-lg border border-[var(--primary)] surface-tint-primary cursor-pointer transition-all'
+            : 'art-part-btn w-full text-left p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] cursor-pointer transition-all';
+        });
+        artInspectorTitle.textContent = info.title;
+        artInspectorDesc.textContent = info.desc;
+        artInspectorCode.textContent = info.code;
+      });
+    });
+
+    const runArtifactFlowBtn = document.getElementById('runArtifactFlowBtn');
+    const artifactStepLabel = document.getElementById('artifactStepLabel');
+    let artTimers = [];
+
+    runArtifactFlowBtn.addEventListener('click', () => {
+      artTimers.forEach(clearTimeout);
+      artTimers = [];
+
+      const n1 = document.getElementById('artNode1');
+      const n2 = document.getElementById('artNode2');
+      const n3 = document.getElementById('artNode3');
+      const b1 = document.getElementById('artBox1');
+      const b2 = document.getElementById('artBox2');
+      const b3 = document.getElementById('artBox3');
+      const shimmer = document.getElementById('artShimmer');
+
+      [n1, n2, n3].forEach(n => n.classList.remove('border-[var(--primary)]'));
+      [b1, b2, b3].forEach(b => b.classList.add('opacity-60'));
+      shimmer.classList.add('hidden');
+
+      artifactStepLabel.textContent = 'Step 1/4: Build locale genera il Manifest e calcola sha256...';
+      n1.classList.add('border-[var(--primary)]');
+      b1.classList.remove('opacity-60');
+      b1.textContent = 'Artifact app:v2.1 (sha256:88fa...) pronto!';
+
+      artTimers.push(setTimeout(() => {
+        artifactStepLabel.textContent = 'Step 2/4: Check con il Registry: i primi 2 layer esistono già! Invio solo 320 KB...';
+        n1.classList.remove('border-[var(--primary)]');
+        n2.classList.add('border-[var(--primary)]');
+        shimmer.classList.remove('hidden');
+        b2.classList.remove('opacity-60');
+        b2.textContent = 'Upload differenziale: 320 KB / 49 MB';
+      }, 1100));
+
+      artTimers.push(setTimeout(() => {
+        artifactStepLabel.textContent = 'Step 3/4: Artifact salvato e sigillato nel Registry.';
+        shimmer.classList.add('hidden');
+        b2.textContent = 'Pubblicato: ghcr.io/team/app:v2.1';
+      }, 2200));
+
+      artTimers.push(setTimeout(() => {
+        artifactStepLabel.textContent = 'Step 4/4: Produzione scarica il solo delta, verifica sha256 e avvia il container!';
+        n2.classList.remove('border-[var(--primary)]');
+        n3.classList.add('border-[var(--primary)]');
+        b3.classList.remove('opacity-60');
+        b3.textContent = 'Verifica OK → Container avviato!';
+      }, 3300));
+    });
+
+    // Sezione 5: Confronto interattivo Immagine vs Artifact vs Container
+    const cmpScenes = {
+      overview: {
+        active: ['image', 'artifact', 'container'],
+        img: "Creata da docker build. Contiene codice, runtime e librerie in strati bloccati. Non consuma CPU né RAM.",
+        art: "L'immagine (o file extra come firme e SBOM) pubblicata su un Registry con tag e sha256 per garantire consegne identiche.",
+        ctr: "Avviato da docker run. Usa CPU/RAM e aggiunge un layer temporaneo scrivibile (R/W) isolato dal resto del sistema.",
+        summary: "<strong>Regola d'oro:</strong> Il <code class='font-mono'>Dockerfile</code> è la ricetta → l'<strong>Immagine</strong> è lo stampo locale → l'<strong>Artifact</strong> è lo stampo sigillato e spedito nel Registry → il <strong>Container</strong> è l'istanza accesa."
+      },
+      edit: {
+        active: ['container'],
+        img: "Resta INTATTA al 100%: nessun processo in esecuzione può alterare i suoi layer read-only.",
+        art: "Resta INTATTO nel Registry: il suo hash sha256 non cambia mai dopo la pubblicazione.",
+        ctr: "Assorbe la modifica nel proprio strato R/W personale (Copy-on-Write). Se elimini il container, quella modifica sparisce!",
+        summary: "<strong>Scenario modifica file:</strong> solo il <strong>Container</strong> ha un layer scrivibile. Ecco perché i dati importanti si salvano in Volumi esterni, mai dentro al container."
+      },
+      deploy: {
+        active: ['artifact'],
+        img: "Sul tuo PC è locale; per farla arrivare in produzione va prima impacchettata e spinta online.",
+        art: "È IL PROTAGONISTA: con docker push carichi l'artifact sul Registry; i server di produzione fanno docker pull dello stesso identico sha256.",
+        ctr: "Non si sposta un container vivo da un PC a un server: si sposta l'Artifact e sul server si avvia un nuovo Container pulito.",
+        summary: "<strong>Scenario distribuzione:</strong> non si copia un Container acceso! Si invia l'<strong>Artifact</strong> al Registry e ogni server ne avvia un proprio Container."
+      },
+      scale: {
+        active: ['image', 'container'],
+        img: "Occupa spazio sul disco UNA SOLA VOLTA: tutte e 5 le copie leggono in modo condiviso la stessa immagine base.",
+        art: "Viene scaricato dal Registry una sola volta sul server ospite prima di creare le 5 istanze.",
+        ctr: "Nascono 5 Container indipendenti, ognuno con il proprio PID, la propria porta/rete e il proprio piccolo layer R/W.",
+        summary: "<strong>Scenario scalabilità:</strong> <strong>1 Immagine → 5 Container</strong>. Grande risparmio di spazio e avvio istantaneo in parallelo."
+      }
+    };
+
+    const cmpSceneBtns = document.querySelectorAll('.cmp-scene-btn');
+    const cmpCardImage = document.getElementById('cmpCardImage');
+    const cmpCardArtifact = document.getElementById('cmpCardArtifact');
+    const cmpCardContainer = document.getElementById('cmpCardContainer');
+    const cmpDescImage = document.getElementById('cmpDescImage');
+    const cmpDescArtifact = document.getElementById('cmpDescArtifact');
+    const cmpDescContainer = document.getElementById('cmpDescContainer');
+    const cmpSceneSummary = document.getElementById('cmpSceneSummary');
+
+    cmpSceneBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.getAttribute('data-cmp-scene');
+        const data = cmpScenes[key];
+        cmpSceneBtns.forEach(b => {
+          const active = b === btn;
+          b.className = active
+            ? 'cmp-scene-btn px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer'
+            : 'cmp-scene-btn px-3 py-1.5 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-semibold cursor-pointer';
+        });
+        cmpDescImage.textContent = data.img;
+        cmpDescArtifact.textContent = data.art;
+        cmpDescContainer.textContent = data.ctr;
+        cmpSceneSummary.innerHTML = data.summary;
+
+        cmpCardImage.style.opacity = data.active.includes('image') ? '1' : '0.45';
+        cmpCardArtifact.style.opacity = data.active.includes('artifact') ? '1' : '0.45';
+        cmpCardContainer.style.opacity = data.active.includes('container') ? '1' : '0.45';
+      });
+    });
+
+    // Sezione 6: Laboratorio Comandi
+    const labState = {
+      hasImage: false,
+      pushed: false,
+      containers: []
+    };
+
+    const labImages = document.getElementById('labImages');
+    const labContainers = document.getElementById('labContainers');
+    const labRegistry = document.getElementById('labRegistry');
+    const labTerminal = document.getElementById('labTerminal');
+
+    function appendLog(cmd, msg, isErr = false) {
+      const line = document.createElement('div');
+      line.innerHTML = `<span class="text-[var(--primary)]">$ ${cmd}</span><br><span class="${isErr ? 'text-[var(--error)]' : 'text-[var(--muted-foreground)]'}">${msg}</span>`;
+      labTerminal.appendChild(line);
+      labTerminal.scrollTop = labTerminal.scrollHeight;
+    }
+
+    function renderLab() {
+      labImages.innerHTML = labState.hasImage
+        ? `<div class="p-2 rounded bg-[var(--card)] border border-[var(--border)] font-mono text-[var(--foreground)]">sito:1.0 <span class="text-[var(--muted-foreground)]">(49 MB, sha256:4e1c)</span></div>`
+        : `Nessuna immagine locale. Esegui <code class="font-mono">docker build</code>.`;
+
+      labRegistry.innerHTML = labState.pushed
+        ? `<div class="p-2 rounded bg-[var(--card)] border border-[var(--border)] font-mono text-[var(--foreground)]">hub.docker.com/utente/sito:1.0 <span class="text-[var(--success)]">✓ Artifact</span></div>`
+        : `Nessun artifact pubblicato.`;
+
+      if (labState.containers.length === 0) {
+        labContainers.innerHTML = `Nessun container creato.`;
+      } else {
+        labContainers.innerHTML = labState.containers.map(c => `
+          <div class="p-2 rounded bg-[var(--card)] border border-[var(--border)] font-mono flex items-center justify-between">
+            <span>${c.id} (:${c.port})</span>
+            <span class="${c.running ? 'text-[var(--success)]' : 'text-[var(--muted-foreground)]'}">${c.running ? 'Up' : 'Exited'}</span>
+          </div>
+        `).join('');
+      }
+    }
+
+    document.querySelectorAll('.lab-cmd').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const cmd = btn.getAttribute('data-cmd');
+        if (cmd === 'build') {
+          labState.hasImage = true;
+          appendLog('docker build -t sito:1.0 .', 'Step 1/3 FROM nginx:alpine → Step 3/3 COPY html → Immagine sito:1.0 creata!');
+        } else if (cmd === 'run') {
+          if (!labState.hasImage) {
+            appendLog('docker run -d -p 8080:80 sito:1.0', 'Immagine sito:1.0 non trovata localmente. Esegui prima docker build!', true);
+          } else {
+            const id = Math.random().toString(16).slice(2, 8);
+            const port = 8080 + labState.containers.length;
+            labState.containers.push({ id, port, running: true });
+            appendLog('docker run -d -p ' + port + ':80 sito:1.0', 'Container ' + id + ' avviato in background sulla porta ' + port + '.');
+          }
+        } else if (cmd === 'push') {
+          if (!labState.hasImage) {
+            appendLog('docker push utente/sito:1.0', 'Nessuna immagine locale da caricare. Esegui prima docker build!', true);
+          } else {
+            labState.pushed = true;
+            appendLog('docker push utente/sito:1.0', 'Layer inviati al Registry! Artifact disponibile per tutto il team e i server.');
+          }
+        } else if (cmd === 'stop') {
+          const active = labState.containers.find(c => c.running);
+          if (!active) {
+            appendLog('docker stop', 'Nessun container in esecuzione da fermare.', true);
+          } else {
+            active.running = false;
+            appendLog('docker stop ' + active.id, 'Container ' + active.id + ' fermato (stato: Exited).');
+          }
+        } else if (cmd === 'reset') {
+          labState.hasImage = false;
+          labState.pushed = false;
+          labState.containers = [];
+          labTerminal.innerHTML = `<div class="text-[var(--muted-foreground)]">$ Laboratorio azzerato. Pronto...</div>`;
+        }
+        renderLab();
+      });
+    });
+  </script>
+</body>
+</html>

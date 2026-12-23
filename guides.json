@@ -1,0 +1,46 @@
+[
+  {
+    "slug": "guida-microgpt-karpathy",
+    "file": "guide/guida-microgpt-karpathy.html",
+    "title": "microgpt: un GPT intero ridotto all'osso",
+    "description": "Guida divulgativa ispirata all'articolo di Andrej Karpathy (2026): codice Python commentato e mini-laboratori interattivi su tokenizer BOS, autograd SVG, 4.192 parametri, cross-entropy loss, temperatura e progressione train0→train5.",
+    "category": "AI & LLM",
+    "color": "chart-2",
+    "updated": "2026-12-23",
+    "tags": ["GPT", "Karpathy", "Autograd", "Python", "Transformer"],
+    "featured": true
+  },
+  {
+    "slug": "guida-llm-interattiva",
+    "file": "guide/guida-llm-interattiva.html",
+    "title": "Come funziona un LLM: Training, Inferenza e Glossario",
+    "description": "Pipeline in 5 step, simulatore di inferenza (Temperature / Top-P), Training vs Inferenza, guida ai modelli locali con decodificatore nomi file, sezione DwarfStar (ds4) con calcolatore RAM, Agent & Evaluation Harness e glossario da 29 termini.",
+    "category": "AI & LLM",
+    "color": "chart-1",
+    "updated": "2026-12-23",
+    "tags": ["LLM", "Inferenza", "Training", "Harness", "Glossario"],
+    "featured": true
+  },
+  {
+    "slug": "docker-guida-interattiva",
+    "file": "guide/docker-guida-interattiva.html",
+    "title": "Come funziona Docker: Container, Immagini e Artifact",
+    "description": "Guida visuale animata a Docker: architettura container vs VM, layer delle immagini, networking, ciclo di vita e sezione dedicata al confronto tra Immagine, Artifact e Container con simulatore interattivo.",
+    "category": "Container",
+    "color": "chart-3",
+    "updated": "2026-12-18",
+    "tags": ["Docker", "Container", "Immagini", "Artifact", "DevOps"],
+    "featured": false
+  },
+  {
+    "slug": "devops-guida-interattiva",
+    "file": "guide/devops-guida-interattiva.html",
+    "title": "Come viaggia una richiesta sul Web",
+    "description": "Guida visuale per sistemisti e DevOps con simulazioni animate: indirizzi IP, porte e firewall, Apache vs Nginx (concorrenza e reverse proxy) e tunnel cifrati (SSH forward, reverse tunnel / Cloudflare, VPN).",
+    "category": "DevOps & Reti",
+    "color": "chart-4",
+    "updated": "2026-12-17",
+    "tags": ["Nginx", "Apache", "IP", "Porte", "Tunnel", "VPN"],
+    "featured": false
+  }
+]

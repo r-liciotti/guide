@@ -1,0 +1,1972 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Guida Interattiva agli LLM</title>
+  <link rel="stylesheet" href="../assets/theme.css" />
+  <script src="../assets/guide-shell.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .tab-btn[aria-selected="true"] {
+      background-color: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+    .tab-btn[aria-selected="false"] {
+      background-color: var(--card);
+      color: var(--muted-foreground);
+      border-color: var(--border);
+    }
+    .tab-btn[aria-selected="false"]:hover {
+      color: var(--foreground);
+      background-color: var(--accent);
+    }
+    .step-pill[aria-current="step"] {
+      background-color: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+    .step-pill[aria-current="false"] {
+      background-color: var(--card);
+      color: var(--muted-foreground);
+      border-color: var(--border);
+    }
+    .step-pill[aria-current="false"]:hover {
+      color: var(--foreground);
+      background-color: var(--accent);
+    }
+    .chip-tint-1 { background-color: color-mix(in srgb, var(--chart-1) 18%, transparent); border-color: color-mix(in srgb, var(--chart-1) 50%, transparent); }
+    .chip-tint-2 { background-color: color-mix(in srgb, var(--chart-2) 18%, transparent); border-color: color-mix(in srgb, var(--chart-2) 50%, transparent); }
+    .chip-tint-3 { background-color: color-mix(in srgb, var(--chart-3) 18%, transparent); border-color: color-mix(in srgb, var(--chart-3) 50%, transparent); }
+    .chip-tint-4 { background-color: color-mix(in srgb, var(--chart-4) 18%, transparent); border-color: color-mix(in srgb, var(--chart-4) 50%, transparent); }
+    .chip-tint-5 { background-color: color-mix(in srgb, var(--chart-5) 18%, transparent); border-color: color-mix(in srgb, var(--chart-5) 50%, transparent); }
+    .chip-tint-6 { background-color: color-mix(in srgb, var(--chart-6) 18%, transparent); border-color: color-mix(in srgb, var(--chart-6) 50%, transparent); }
+    .soft-primary { background-color: color-mix(in srgb, var(--primary) 12%, transparent); border-color: color-mix(in srgb, var(--primary) 35%, transparent); }
+    .soft-success { background-color: color-mix(in srgb, var(--success) 14%, transparent); border-color: color-mix(in srgb, var(--success) 40%, transparent); }
+    .soft-warning { background-color: color-mix(in srgb, var(--warning) 14%, transparent); border-color: color-mix(in srgb, var(--warning) 40%, transparent); }
+    .bar-fill { transition: width 220ms ease, opacity 220ms ease; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .thin-scrollbar { scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+    .thin-scrollbar::-webkit-scrollbar { height: 6px; }
+    .thin-scrollbar::-webkit-scrollbar-track { background: transparent; }
+    .thin-scrollbar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 9999px; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 py-5 space-y-5">
+
+    <!-- Header -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div class="space-y-1 min-w-0">
+          <div class="inline-flex items-center gap-2 text-xs font-medium px-2.5 py-0.5 rounded-full border soft-primary text-[var(--foreground)]">
+            <span>Guida Interattiva AI</span>
+          </div>
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-[var(--foreground)]">
+            Come funziona un LLM: Training, Inferenza e Glossario
+          </h1>
+          <p class="text-sm text-[var(--muted-foreground)] max-w-2xl">
+            Esplora passo dopo passo cosa accade dentro un Large Language Model, sperimenta con i parametri di generazione e consulta le nomenclature più usate oggi nell'intelligenza artificiale.
+          </p>
+        </div>
+      </div>
+
+      <!-- Main Navigation Tabs (Scrollable with arrows + scrollbar + wheel) -->
+      <div class="flex items-center gap-1.5 pt-1 min-w-0">
+        <button id="tabs-scroll-left" type="button" aria-label="Scorri tab a sinistra" class="shrink-0 w-8 h-9 flex items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] hover:bg-[var(--accent)] cursor-pointer disabled:opacity-30 disabled:cursor-default text-base font-bold">
+          ‹
+        </button>
+        <nav id="main-tablist" role="tablist" aria-label="Sezioni della guida" class="flex-1 min-w-0 flex items-center gap-2 overflow-x-auto thin-scrollbar pb-1.5 scroll-smooth">
+          <button role="tab" data-tab="pipeline" aria-selected="true" class="tab-btn shrink-0 whitespace-nowrap px-3.5 py-2 rounded-lg border text-xs sm:text-sm font-medium transition-colors cursor-pointer">
+            1. Come funziona un LLM
+          </button>
+          <button role="tab" data-tab="simulator" aria-selected="false" class="tab-btn shrink-0 whitespace-nowrap px-3.5 py-2 rounded-lg border text-xs sm:text-sm font-medium transition-colors cursor-pointer">
+            2. Simulatore Inferenza
+          </button>
+          <button role="tab" data-tab="training" aria-selected="false" class="tab-btn shrink-0 whitespace-nowrap px-3.5 py-2 rounded-lg border text-xs sm:text-sm font-medium transition-colors cursor-pointer">
+            3. Training vs Inferenza
+          </button>
+          <button role="tab" data-tab="runlocal" aria-selected="false" class="tab-btn shrink-0 whitespace-nowrap px-3.5 py-2 rounded-lg border text-xs sm:text-sm font-medium transition-colors cursor-pointer">
+            4. Girare in Locale &amp; Nomi File
+          </button>
+          <button role="tab" data-tab="local" aria-selected="false" class="tab-btn shrink-0 whitespace-nowrap px-3.5 py-2 rounded-lg border text-xs sm:text-sm font-medium transition-colors cursor-pointer">
+            5. DwarfStar (ds4) &amp; RAM
+          </button>
+          <button role="tab" data-tab="harness" aria-selected="false" class="tab-btn shrink-0 whitespace-nowrap px-3.5 py-2 rounded-lg border text-xs sm:text-sm font-medium transition-colors cursor-pointer">
+            6. Cos'è un Harness
+          </button>
+          <button role="tab" data-tab="glossary" aria-selected="false" class="tab-btn shrink-0 whitespace-nowrap px-3.5 py-2 rounded-lg border text-xs sm:text-sm font-medium transition-colors cursor-pointer">
+            7. Glossario AI (<span id="glossary-count-badge">29</span>)
+          </button>
+        </nav>
+        <button id="tabs-scroll-right" type="button" aria-label="Scorri tab a destra" class="shrink-0 w-8 h-9 flex items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] hover:bg-[var(--accent)] cursor-pointer disabled:opacity-30 disabled:cursor-default text-base font-bold">
+          ›
+        </button>
+      </div>
+    </header>
+
+    <!-- ========================================================= -->
+    <!-- TAB 1: COME FUNZIONA UN LLM (PIPELINE INTERATTIVA)        -->
+    <!-- ========================================================= -->
+    <section id="panel-pipeline" class="space-y-4">
+      <!-- Stepper -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <h2 class="text-base font-semibold">Il viaggio di un prompt in 5 passaggi</h2>
+          <div class="flex items-center gap-2">
+            <button id="step-prev" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-medium hover:bg-[var(--accent)] cursor-pointer disabled:opacity-40">
+              ← Indietro
+            </button>
+            <button id="step-next" class="px-3 py-1.5 rounded-lg border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-medium cursor-pointer disabled:opacity-40">
+              Avanti →
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="pipeline-steps">
+          <button data-step="0" aria-current="step" class="step-pill whitespace-nowrap px-3 py-1.5 rounded-lg border text-xs font-medium cursor-pointer">
+            1. Tokenizzazione
+          </button>
+          <span class="text-[var(--muted-foreground)] text-xs">→</span>
+          <button data-step="1" aria-current="false" class="step-pill whitespace-nowrap px-3 py-1.5 rounded-lg border text-xs font-medium cursor-pointer">
+            2. Embedding
+          </button>
+          <span class="text-[var(--muted-foreground)] text-xs">→</span>
+          <button data-step="2" aria-current="false" class="step-pill whitespace-nowrap px-3 py-1.5 rounded-lg border text-xs font-medium cursor-pointer">
+            3. Self-Attention
+          </button>
+          <span class="text-[var(--muted-foreground)] text-xs">→</span>
+          <button data-step="3" aria-current="false" class="step-pill whitespace-nowrap px-3 py-1.5 rounded-lg border text-xs font-medium cursor-pointer">
+            4. Probabilità
+          </button>
+          <span class="text-[var(--muted-foreground)] text-xs">→</span>
+          <button data-step="4" aria-current="false" class="step-pill whitespace-nowrap px-3 py-1.5 rounded-lg border text-xs font-medium cursor-pointer">
+            5. Generazione
+          </button>
+        </div>
+
+        <!-- Step 0: Tokenizzazione -->
+        <div id="step-view-0" class="step-view space-y-4 pt-2 border-t border-[var(--card-border)]">
+          <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
+            <div class="md:col-span-2 space-y-2">
+              <h3 class="text-sm font-semibold">1. Da testo a Token</h3>
+              <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
+                Un LLM non legge lettere né parole intere come facciamo noi: spezza il testo in frammenti chiamati <strong>token</strong> (parole comuni, radici, suffissi o punteggiatura) e assegna a ognuno un numero intero (<strong>Token ID</strong>).
+              </p>
+              <div class="p-3 rounded-lg border soft-primary text-xs space-y-1">
+                <div class="font-semibold">Regola pratica</div>
+                <div class="text-[var(--muted-foreground)]">In italiano 1 token corrisponde in media a circa <strong>3–4 caratteri</strong> (le parole più rare vengono divise in più pezzi).</div>
+              </div>
+            </div>
+
+            <div class="md:col-span-3 bg-[var(--content)] border border-[var(--border)] rounded-lg p-3.5 space-y-3">
+              <div class="space-y-1.5">
+                <label for="tok-input" class="text-xs font-medium text-[var(--muted-foreground)]">Prova a scrivere una frase qui sotto:</label>
+                <input id="tok-input" type="text" value="L'intelligenza artificiale trasforma il linguaggio in numeri!" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-sm text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]" />
+                <div class="flex flex-wrap gap-1.5 pt-1">
+                  <button data-preset="Ciao! Come funziona un modello linguistico?" class="tok-preset text-xs px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] cursor-pointer">Esempio 1</button>
+                  <button data-preset="Supercalifragilistichespiralidoso" class="tok-preset text-xs px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] cursor-pointer">Parola lunga</button>
+                  <button data-preset="def somma(a, b): return a + b" class="tok-preset text-xs px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] cursor-pointer">Codice Python</button>
+                </div>
+              </div>
+
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
+                  <span>Token generati (simulazione BPE):</span>
+                  <span id="tok-stats" class="font-mono tabular-nums text-[var(--foreground)]"></span>
+                </div>
+                <div id="tok-output" class="flex flex-wrap gap-1.5 p-2.5 rounded-lg bg-[var(--card)] border border-[var(--border)] min-h-[64px]"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 1: Embedding -->
+        <div id="step-view-1" class="step-view hidden space-y-4 pt-2 border-t border-[var(--card-border)]">
+          <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
+            <div class="md:col-span-2 space-y-2">
+              <h3 class="text-sm font-semibold">2. Embedding: il significato come coordinate</h3>
+              <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
+                Ogni Token ID viene convertito in un <strong>vettore</strong> di migliaia di numeri (es. 4.096 dimensioni). In questo spazio matematico, parole con significati simili si trovano <strong>vicine tra loro</strong>.
+              </p>
+              <p class="text-xs text-[var(--muted-foreground)]">
+                Clicca una parola nella mappa a destra per vedere quali concetti il modello considera "vicini" nello spazio semantico.
+              </p>
+              <div id="embed-info" class="p-3 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs space-y-1.5">
+                <div class="font-semibold">Parola selezionata: <span id="embed-word" class="text-[var(--primary)]">gatto</span></div>
+                <div class="font-mono text-[var(--muted-foreground)] break-all" id="embed-vec">[0.82, -0.31, 0.64, 0.12, …]</div>
+                <div class="text-[var(--muted-foreground)]" id="embed-neighbors">Più vicini: cane, tigre</div>
+              </div>
+            </div>
+
+            <div class="md:col-span-3 bg-[var(--content)] border border-[var(--border)] rounded-lg p-3 overflow-x-auto">
+              <svg id="embed-svg" viewBox="0 0 460 250" class="w-full min-w-[340px] h-auto select-none" role="img" aria-label="Mappa semantica degli embedding"></svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 2: Self-Attention -->
+        <div id="step-view-2" class="step-view hidden space-y-4 pt-2 border-t border-[var(--card-border)]">
+          <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
+            <div class="md:col-span-2 space-y-2">
+              <h3 class="text-sm font-semibold">3. Transformer & Self-Attention</h3>
+              <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
+                Il cuore degli LLM moderni è il meccanismo di <strong>Self-Attention</strong>: ogni token "guarda" tutti gli altri token nella frase per capire il <strong>contesto</strong> e disambiguare il significato.
+              </p>
+              <p class="text-xs text-[var(--muted-foreground)]">
+                Cambia l'ultima parola qui sotto e osserva a cosa presta attenzione il verbo <strong>"era"</strong>:
+              </p>
+              <div class="flex gap-2 pt-1">
+                <button id="attn-opt-1" class="flex-1 px-3 py-2 rounded-lg border text-xs font-medium cursor-pointer border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]">
+                  "…era <strong>stanco</strong>"
+                </button>
+                <button id="attn-opt-2" class="flex-1 px-3 py-2 rounded-lg border text-xs font-medium cursor-pointer border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--accent)]">
+                  "…era <strong>larga</strong>"
+                </button>
+              </div>
+              <div id="attn-explain" class="p-3 rounded-lg border soft-primary text-xs text-[var(--muted-foreground)]"></div>
+            </div>
+
+            <div class="md:col-span-3 bg-[var(--content)] border border-[var(--border)] rounded-lg p-3 overflow-x-auto">
+              <svg id="attn-svg" viewBox="0 0 500 220" class="w-full min-w-[380px] h-auto select-none" role="img" aria-label="Visualizzazione Self-Attention"></svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 3: Probabilità -->
+        <div id="step-view-3" class="step-view hidden space-y-4 pt-2 border-t border-[var(--card-border)]">
+          <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
+            <div class="md:col-span-2 space-y-2">
+              <h3 class="text-sm font-semibold">4. Predire il token successivo</h3>
+              <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
+                Dopo decine di strati (<em>layers</em>) di calcoli matriciali, il modello non "sa" direttamente la risposta intera: produce un punteggio (<strong>logit</strong>) per ogni token del suo vocabolario (es. 100.000+ token).
+              </p>
+              <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
+                Una funzione chiamata <strong>Softmax</strong> trasforma quei punteggi in <strong>probabilità</strong> la cui somma fa 100%.
+              </p>
+            </div>
+
+            <div class="md:col-span-3 bg-[var(--content)] border border-[var(--border)] rounded-lg p-4 space-y-3">
+              <div class="text-xs text-[var(--muted-foreground)]">Input parziale:</div>
+              <div class="p-2.5 rounded-lg bg-[var(--card)] border border-[var(--border)] font-mono text-sm">
+                Il cielo sopra Roma oggi è <span class="px-1.5 py-0.5 rounded soft-primary border font-semibold">???</span>
+              </div>
+              <div class="space-y-2 pt-1">
+                <div class="text-xs font-medium text-[var(--muted-foreground)]">Distribuzione di probabilità (Top 5 candidati):</div>
+                <div class="space-y-2 text-xs">
+                  <div class="space-y-1">
+                    <div class="flex justify-between font-mono"><span>"sereno"</span><span>52%</span></div>
+                    <div class="h-2.5 rounded-full bg-[var(--card)] overflow-hidden border border-[var(--card-border)]"><div class="h-full rounded-full" style="width:52%; background:var(--chart-1)"></div></div>
+                  </div>
+                  <div class="space-y-1">
+                    <div class="flex justify-between font-mono"><span>"limpido"</span><span>24%</span></div>
+                    <div class="h-2.5 rounded-full bg-[var(--card)] overflow-hidden border border-[var(--card-border)]"><div class="h-full rounded-full" style="width:24%; background:var(--chart-2)"></div></div>
+                  </div>
+                  <div class="space-y-1">
+                    <div class="flex justify-between font-mono"><span>"azzurro"</span><span>15%</span></div>
+                    <div class="h-2.5 rounded-full bg-[var(--card)] overflow-hidden border border-[var(--card-border)]"><div class="h-full rounded-full" style="width:15%; background:var(--chart-3)"></div></div>
+                  </div>
+                  <div class="space-y-1">
+                    <div class="flex justify-between font-mono"><span>"nuvoloso"</span><span>6%</span></div>
+                    <div class="h-2.5 rounded-full bg-[var(--card)] overflow-hidden border border-[var(--card-border)]"><div class="h-full rounded-full" style="width:6%; background:var(--chart-4)"></div></div>
+                  </div>
+                  <div class="space-y-1">
+                    <div class="flex justify-between font-mono text-[var(--muted-foreground)]"><span>altri 99.996 token…</span><span>3%</span></div>
+                    <div class="h-2.5 rounded-full bg-[var(--card)] overflow-hidden border border-[var(--card-border)]"><div class="h-full rounded-full" style="width:3%; background:var(--muted-foreground)"></div></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 4: Generazione Autoregressiva -->
+        <div id="step-view-4" class="step-view hidden space-y-4 pt-2 border-t border-[var(--card-border)]">
+          <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
+            <div class="md:col-span-2 space-y-2">
+              <h3 class="text-sm font-semibold">5. Generazione Autoregressiva</h3>
+              <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
+                Una volta scelto un token, il modello lo <strong>aggiunge in coda al testo</strong> e ripete l'intero processo per predire il successivo, finché non genera un token speciale di fine risposta (<code>&lt;EOS&gt;</code>).
+              </p>
+              <p class="text-xs text-[var(--muted-foreground)]">
+                Ecco perché vedi le risposte comparire parola dopo parola in streaming!
+              </p>
+              <div class="flex flex-wrap gap-2 pt-1">
+                <button id="auto-step-btn" class="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-medium cursor-pointer">
+                  + Genera 1 token
+                </button>
+                <button id="auto-play-btn" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs font-medium hover:bg-[var(--accent)] cursor-pointer">
+                  ▶ Auto
+                </button>
+                <button id="auto-reset-btn" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs font-medium hover:bg-[var(--accent)] cursor-pointer">
+                  ↺ Reset
+                </button>
+              </div>
+            </div>
+
+            <div class="md:col-span-3 bg-[var(--content)] border border-[var(--border)] rounded-lg p-4 space-y-3">
+              <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
+                <span>Ciclo autoregressivo</span>
+                <span id="auto-counter" class="font-mono tabular-nums text-[var(--foreground)]">Step 0 / 8</span>
+              </div>
+              <div id="auto-stream" class="p-3 rounded-lg bg-[var(--card)] border border-[var(--border)] min-h-[84px] text-sm leading-relaxed flex flex-wrap items-center gap-1"></div>
+              <div id="auto-status" class="text-xs text-[var(--muted-foreground)]">
+                Premi <strong>+ Genera 1 token</strong> per vedere il modello costruire la risposta un pezzo alla volta.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick summary strip -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-1">
+          <div class="text-xs font-semibold text-[var(--primary)]">Cosa fa davvero</div>
+          <p class="text-xs text-[var(--muted-foreground)]">Predice statisticamente il token successivo più coerente dato tutto il contesto precedente.</p>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-1">
+          <div class="text-xs font-semibold text-[var(--primary)]">Perché sembra "capire"</div>
+          <p class="text-xs text-[var(--muted-foreground)]">Per predire bene miliardi di testi diversi, la rete deve costruire rappresentazioni interne di grammatica, logica e fatti.</p>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-1">
+          <div class="text-xs font-semibold text-[var(--primary)]">Il limite chiave</div>
+          <p class="text-xs text-[var(--muted-foreground)]">Non ha un database di verità assoluta: se un fatto è raro o ambiguo può "allucinare" un testo plausibile ma falso.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 2: SIMULATORE DI INFERENZA (TEMPERATURE & TOP-P)      -->
+    <!-- ========================================================= -->
+    <section id="panel-simulator" class="hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--card-border)] pb-3">
+          <div>
+            <h2 class="text-base font-semibold">Simulatore di Campionamento (Sampling)</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Muovi <strong>Temperature</strong> e <strong>Top-P</strong> per vedere in tempo reale come cambiano le probabilità durante l'inferenza.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <label for="sim-prompt-select" class="text-xs text-[var(--muted-foreground)]">Scenario:</label>
+            <select id="sim-prompt-select" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs text-[var(--foreground)] cursor-pointer">
+              <option value="factual">Fattuale: "La capitale della Francia è…"</option>
+              <option value="creative">Creativo: "Nella foresta incantata apparve un…"</option>
+              <option value="code">Codice: "for item in lista:"</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-5">
+          <!-- Controls -->
+          <div class="md:col-span-5 space-y-4">
+            <div class="p-3.5 rounded-lg bg-[var(--content)] border border-[var(--border)] space-y-3">
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between text-xs">
+                  <label for="sim-temp" class="font-semibold">Temperature</label>
+                  <span id="sim-temp-val" class="font-mono tabular-nums px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)]">0.70</span>
+                </div>
+                <input id="sim-temp" type="range" min="0.05" max="1.8" step="0.05" value="0.7" class="w-full accent-[var(--primary)] cursor-pointer" />
+                <div class="flex justify-between text-xs text-[var(--muted-foreground)]">
+                  <span>0.05 (Preciso)</span>
+                  <span>0.7 (Bilanciato)</span>
+                  <span>1.8 (Creativo)</span>
+                </div>
+              </div>
+
+              <div class="space-y-1.5 pt-2 border-t border-[var(--card-border)]">
+                <div class="flex items-center justify-between text-xs">
+                  <label for="sim-topp" class="font-semibold">Top-P (Nucleus Sampling)</label>
+                  <span id="sim-topp-val" class="font-mono tabular-nums px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)]">0.90</span>
+                </div>
+                <input id="sim-topp" type="range" min="0.1" max="1.0" step="0.05" value="0.9" class="w-full accent-[var(--primary)] cursor-pointer" />
+                <p class="text-xs text-[var(--muted-foreground)]">
+                  Considera solo il gruppo più piccolo di token la cui probabilità cumulata raggiunge <strong>Top-P</strong>; gli altri vengono esclusi.
+                </p>
+              </div>
+            </div>
+
+            <div id="sim-regime" class="p-3 rounded-lg border soft-primary text-xs space-y-1"></div>
+
+            <div class="flex items-center gap-2">
+              <button id="sim-sample-btn" class="flex-1 px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer">
+                Campiona prossimo token
+              </button>
+              <button id="sim-reset-btn" class="px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-medium hover:bg-[var(--accent)] cursor-pointer">
+                Reset
+              </button>
+            </div>
+
+            <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--border)] space-y-1.5">
+              <div class="text-xs text-[var(--muted-foreground)]">Risultato campionato:</div>
+              <div id="sim-result" class="text-sm font-mono min-h-[24px] text-[var(--foreground)]">— premi "Campiona" —</div>
+            </div>
+          </div>
+
+          <!-- Probability bars -->
+          <div class="md:col-span-7 bg-[var(--content)] border border-[var(--border)] rounded-lg p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="text-xs font-semibold">Prompt: <span id="sim-prompt-text" class="font-mono font-normal text-[var(--primary)]"></span></div>
+              <div class="flex items-center gap-3 text-xs text-[var(--muted-foreground)]">
+                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm inline-block" style="background:var(--chart-1)"></span> Incluso (Top-P)</span>
+                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm inline-block opacity-35" style="background:var(--muted-foreground)"></span> Escluso</span>
+              </div>
+            </div>
+            <div id="sim-bars" class="space-y-2.5 pt-1"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 3: TRAINING VS INFERENZA                              -->
+    <!-- ========================================================= -->
+    <section id="panel-training" class="hidden space-y-4">
+      <!-- Core Comparison -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Training Card -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full border soft-warning">Fase 1: Costruzione</span>
+            <span class="text-xs font-mono text-[var(--muted-foreground)]">Pesi: AGGIORNATI</span>
+          </div>
+          <h2 class="text-lg font-bold">Training (Addestramento)</h2>
+          <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
+            È il processo con cui il modello <strong>impara</strong>. Si mostrano al modello trilioni di token; ogni volta che sbaglia a predire il token successivo, un algoritmo (<em>Backpropagation</em>) modifica miliardi di parametri interni (<strong>pesi</strong>) per ridurre l'errore.
+          </p>
+          <div class="space-y-2 pt-1 text-xs">
+            <div class="flex justify-between py-1.5 border-b border-[var(--card-border)]">
+              <span class="text-[var(--muted-foreground)]">Analogia</span>
+              <span class="font-medium text-right">Studiare all'università per anni</span>
+            </div>
+            <div class="flex justify-between py-1.5 border-b border-[var(--card-border)]">
+              <span class="text-[var(--muted-foreground)]">Hardware tipico</span>
+              <span class="font-medium text-right">Migliaia di GPU in parallelo (cluster)</span>
+            </div>
+            <div class="flex justify-between py-1.5 border-b border-[var(--card-border)]">
+              <span class="text-[var(--muted-foreground)]">Durata e costo</span>
+              <span class="font-medium text-right">Settimane/mesi · Milioni di $</span>
+            </div>
+            <div class="flex justify-between py-1.5">
+              <span class="text-[var(--muted-foreground)]">Quando avviene</span>
+              <span class="font-medium text-right">Prima del rilascio (o fine-tuning)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Inference Card -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full border soft-success">Fase 2: Utilizzo</span>
+            <span class="text-xs font-mono text-[var(--muted-foreground)]">Pesi: CONGELATI</span>
+          </div>
+          <h2 class="text-lg font-bold">Inferenza (Inference)</h2>
+          <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
+            È il momento in cui <strong>usi il modello</strong> per ottenere una risposta. I pesi non cambiano più: il modello legge il tuo prompt e applica ciò che ha imparato per generare nuovi token in tempo reale.
+          </p>
+          <div class="space-y-2 pt-1 text-xs">
+            <div class="flex justify-between py-1.5 border-b border-[var(--card-border)]">
+              <span class="text-[var(--muted-foreground)]">Analogia</span>
+              <span class="font-medium text-right">Sostenere l'esame o lavorare</span>
+            </div>
+            <div class="flex justify-between py-1.5 border-b border-[var(--card-border)]">
+              <span class="text-[var(--muted-foreground)]">Hardware tipico</span>
+              <span class="font-medium text-right">Da 1 laptop (modelli piccoli) a poche GPU</span>
+            </div>
+            <div class="flex justify-between py-1.5 border-b border-[var(--card-border)]">
+              <span class="text-[var(--muted-foreground)]">Durata e costo</span>
+              <span class="font-medium text-right">Millisecondi/secondi · Frazioni di cent</span>
+            </div>
+            <div class="flex justify-between py-1.5">
+              <span class="text-[var(--muted-foreground)]">Metriche chiave</span>
+              <span class="font-medium text-right">TTFT (latenza) & Token/secondo</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 Phases of Training -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+        <h3 class="text-base font-semibold">Le 3 fasi del Training moderno</h3>
+        <p class="text-xs text-[var(--muted-foreground)]">Clicca su ciascuna fase per vedere cosa impara il modello in quel passaggio.</p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5" id="training-phase-btns">
+          <button data-phase="0" class="phase-btn text-left p-3 rounded-lg border border-[var(--primary)] soft-primary cursor-pointer space-y-1">
+            <div class="text-xs font-mono text-[var(--primary)]">FASE 1</div>
+            <div class="text-sm font-semibold">Pre-training</div>
+            <div class="text-xs text-[var(--muted-foreground)]">Impara il linguaggio e il mondo</div>
+          </button>
+          <button data-phase="1" class="phase-btn text-left p-3 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:bg-[var(--accent)] cursor-pointer space-y-1">
+            <div class="text-xs font-mono text-[var(--muted-foreground)]">FASE 2</div>
+            <div class="text-sm font-semibold">SFT (Fine-Tuning)</div>
+            <div class="text-xs text-[var(--muted-foreground)]">Impara a fare l'assistente</div>
+          </button>
+          <button data-phase="2" class="phase-btn text-left p-3 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:bg-[var(--accent)] cursor-pointer space-y-1">
+            <div class="text-xs font-mono text-[var(--muted-foreground)]">FASE 3</div>
+            <div class="text-sm font-semibold">RLHF & Reasoning RL</div>
+            <div class="text-xs text-[var(--muted-foreground)]">Allineamento e ragionamento</div>
+          </button>
+        </div>
+
+        <div id="training-phase-detail" class="p-4 rounded-lg bg-[var(--content)] border border-[var(--border)] text-sm space-y-2"></div>
+      </div>
+
+      <!-- Prefill vs Decode inside Inference -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+        <h3 class="text-base font-semibold">Dentro l'Inferenza: Prefill vs Decode</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <div class="p-3.5 rounded-lg bg-[var(--content)] border border-[var(--border)] space-y-1.5">
+            <div class="font-semibold text-sm flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full inline-block" style="background:var(--chart-1)"></span>
+              1. Prefill (Elaborazione del prompt)
+            </div>
+            <p class="text-[var(--muted-foreground)] leading-relaxed">
+              Il modello legge <strong>tutti i token del tuo prompt in parallelo</strong> e popola la <em>KV Cache</em>. Questa fase determina il <strong>TTFT (Time To First Token)</strong>, cioè quanto aspetti prima di vedere apparire la prima parola. È limitata dalla potenza di calcolo della GPU (<em>compute-bound</em>).
+            </p>
+          </div>
+          <div class="p-3.5 rounded-lg bg-[var(--content)] border border-[var(--border)] space-y-1.5">
+            <div class="font-semibold text-sm flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full inline-block" style="background:var(--chart-2)"></span>
+              2. Decode (Generazione della risposta)
+            </div>
+            <p class="text-[var(--muted-foreground)] leading-relaxed">
+              Il modello genera <strong>un solo token alla volta</strong> in modo sequenziale. Determina la velocità di scrittura (<strong>token/secondo</strong>). Poiché deve rileggere i pesi dalla memoria per ogni singolo token, è limitata dalla banda di memoria (<em>memory-bandwidth bound</em>).
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 4: GIRARE UN LLM IN LOCALE & DECODIFICA NOMI FILE     -->
+    <!-- ========================================================= -->
+    <section id="panel-runlocal" class="hidden space-y-4">
+
+      <!-- 1. Interactive Model Filename Decoder -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+        <div class="space-y-1 border-b border-[var(--card-border)] pb-3">
+          <div class="inline-flex items-center gap-2 text-xs font-medium px-2.5 py-0.5 rounded-full border soft-primary">
+            <span>Decodificatore Interattivo</span>
+          </div>
+          <h2 class="text-lg font-bold">Come leggere le sigle quando scarichi un modello</h2>
+          <p class="text-sm text-[var(--muted-foreground)]">
+            Su Hugging Face, Ollama o LM Studio lo stesso modello compare in decine di varianti. Scegli un esempio qui sotto e <strong>clicca su ogni pezzo del nome</strong> per capire esattamente cosa significa.
+          </p>
+        </div>
+
+        <!-- Preset selector -->
+        <div class="flex flex-wrap gap-2" id="decoder-presets"></div>
+
+        <!-- Interactive segmented filename -->
+        <div class="p-4 rounded-lg bg-[var(--content)] border border-[var(--border)] space-y-3">
+          <div class="text-xs text-[var(--muted-foreground)]">Clicca un frammento del nome per ispezionarlo:</div>
+          <div id="decoder-tokens" class="flex flex-wrap items-center gap-1.5 font-mono text-sm"></div>
+          <div id="decoder-explain" class="p-3.5 rounded-lg bg-[var(--card)] border border-[var(--primary)] soft-primary space-y-1 text-sm"></div>
+        </div>
+
+        <!-- Base vs Instruct callout -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--border)] space-y-1">
+            <div class="font-semibold text-[var(--warning)]">Attenzione a: Base vs Instruct / Chat</div>
+            <p class="text-[var(--muted-foreground)] leading-relaxed">
+              Se scarichi un modello <strong>Base</strong> (senza <code>Instruct</code> o <code>Chat</code>), non risponderà alle tue domande: cercherà solo di completare il testo come un documento. Per chattare o programmare scarica quasi sempre la versione <strong>Instruct</strong>, <strong>Chat</strong> o <strong>Reasoning/Thinking</strong>.
+            </p>
+          </div>
+          <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--border)] space-y-1">
+            <div class="font-semibold text-[var(--primary)]">Cosa significa "A37B" o "8x7B"?</div>
+            <p class="text-[var(--muted-foreground)] leading-relaxed">
+              Indica un modello <strong>MoE (Mixture of Experts)</strong>. Ad esempio <code>671B-A37B</code> ha 671 miliardi di parametri totali (che occupano RAM), ma per ogni singolo token ne <strong>attiva solo 37B</strong>: quindi è molto più veloce di un modello denso della stessa taglia!
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Quantization Naming Cheat Sheet -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+        <div class="space-y-1">
+          <h3 class="text-base font-semibold">Decifrare le sigle di Quantizzazione (<code class="font-mono text-sm">Q4_K_M</code>, <code class="font-mono text-sm">IQ2_XXS</code>, <code class="font-mono text-sm">Q8_0</code>)</h3>
+          <p class="text-xs text-[var(--muted-foreground)]">
+            La quantizzazione riduce i bit usati per ogni peso. <strong>Q</strong> = quantizzazione standard; <strong>K</strong> = K-quants (blocchi più intelligenti); <strong>IQ</strong> = Importance Quant (usa una <em>imatrix</em> per spingersi a 2–3 bit); <strong>S / M / L</strong> = Small / Medium / Large (quanti strati critici restano ad alta precisione).
+          </p>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs min-w-[560px]">
+            <thead>
+              <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+                <th class="py-2 pr-3 font-semibold">Sigla</th>
+                <th class="py-2 px-3 font-semibold">Bit / Peso</th>
+                <th class="py-2 px-3 font-semibold">Peso su RAM (modello 14B)</th>
+                <th class="py-2 px-3 font-semibold">Qualità</th>
+                <th class="py-2 pl-3 font-semibold">Quando sceglierla</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[var(--card-border)]">
+              <tr>
+                <td class="py-2.5 pr-3 font-mono font-semibold">BF16 / FP16</td>
+                <td class="py-2.5 px-3">16 bit</td>
+                <td class="py-2.5 px-3 font-mono">~28 GB</td>
+                <td class="py-2.5 px-3">100% (Originale)</td>
+                <td class="py-2.5 pl-3 text-[var(--muted-foreground)]">Server con tanta VRAM, fine-tuning o benchmark.</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 pr-3 font-mono font-semibold">Q8_0</td>
+                <td class="py-2.5 px-3">~8.5 bit</td>
+                <td class="py-2.5 px-3 font-mono">~15 GB</td>
+                <td class="py-2.5 px-3">Praticamente identica</td>
+                <td class="py-2.5 pl-3 text-[var(--muted-foreground)]">Se hai molta RAM/VRAM e vuoi zero compromessi.</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 pr-3 font-mono font-semibold">Q6_K / Q5_K_M</td>
+                <td class="py-2.5 px-3">5.5–6.5 bit</td>
+                <td class="py-2.5 px-3 font-mono">~10–12 GB</td>
+                <td class="py-2.5 px-3">Eccellente</td>
+                <td class="py-2.5 pl-3 text-[var(--muted-foreground)]">Ottimo per coding e ragionamento se ti avanza RAM.</td>
+              </tr>
+              <tr class="soft-success">
+                <td class="py-2.5 pr-3 font-mono font-bold text-[var(--primary)]">Q4_K_M ★</td>
+                <td class="py-2.5 px-3 font-semibold">~4.8 bit</td>
+                <td class="py-2.5 px-3 font-mono font-semibold">~9 GB</td>
+                <td class="py-2.5 px-3 font-semibold">Molto alta (Sweet spot)</td>
+                <td class="py-2.5 pl-3 font-medium">La scelta consigliata nel 90% dei casi in locale (default di Ollama).</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 pr-3 font-mono font-semibold">IQ3_XS / Q3_K_M</td>
+                <td class="py-2.5 px-3">3.3–3.8 bit</td>
+                <td class="py-2.5 px-3 font-mono">~6.5–7 GB</td>
+                <td class="py-2.5 px-3">Buona (calo lieve)</td>
+                <td class="py-2.5 pl-3 text-[var(--muted-foreground)]">Quando vuoi far entrare un modello più grande in poca RAM.</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 pr-3 font-mono font-semibold">IQ2_XXS / Q2_K</td>
+                <td class="py-2.5 px-3">2.1–2.7 bit</td>
+                <td class="py-2.5 px-3 font-mono">~4.5–5.5 GB</td>
+                <td class="py-2.5 px-3">Variabile (ok su grandi MoE)</td>
+                <td class="py-2.5 pl-3 text-[var(--muted-foreground)]">Sconsigliata su modelli piccoli (&lt;14B); efficacissima su enormi MoE (es. DwarfStar ds4).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 3. How to run locally: 4 levels -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+        <div class="space-y-1">
+          <h3 class="text-base font-semibold">Come far girare un LLM sul tuo computer (4 livelli)</h3>
+          <p class="text-xs text-[var(--muted-foreground)]">Scegli il tuo livello di confidenza per vedere gli strumenti migliori, il formato file da scaricare e un esempio concreto.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5" id="run-level-btns">
+          <button data-level="0" class="run-btn text-left p-3 rounded-lg border border-[var(--primary)] soft-primary cursor-pointer space-y-1">
+            <div class="text-xs font-mono text-[var(--primary)]">LIVELLO 1 · FACILISSIMO</div>
+            <div class="text-sm font-semibold">App Desktop</div>
+            <div class="text-xs text-[var(--muted-foreground)]">LM Studio, Jan, GPT4All</div>
+          </button>
+          <button data-level="1" class="run-btn text-left p-3 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:bg-[var(--accent)] cursor-pointer space-y-1">
+            <div class="text-xs font-mono text-[var(--muted-foreground)]">LIVELLO 2 · TERMINALE</div>
+            <div class="text-sm font-semibold">Ollama CLI</div>
+            <div class="text-xs text-[var(--muted-foreground)]">1 comando + API locale</div>
+          </button>
+          <button data-level="2" class="run-btn text-left p-3 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:bg-[var(--accent)] cursor-pointer space-y-1">
+            <div class="text-xs font-mono text-[var(--muted-foreground)]">LIVELLO 3 · AVANZATO</div>
+            <div class="text-sm font-semibold">Motori Nativi</div>
+            <div class="text-xs text-[var(--muted-foreground)]">llama.cpp, mlx-lm, ds4</div>
+          </button>
+          <button data-level="3" class="run-btn text-left p-3 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:bg-[var(--accent)] cursor-pointer space-y-1">
+            <div class="text-xs font-mono text-[var(--muted-foreground)]">LIVELLO 4 · SERVER</div>
+            <div class="text-sm font-semibold">Serving Produzione</div>
+            <div class="text-xs text-[var(--muted-foreground)]">vLLM, SGLang</div>
+          </button>
+        </div>
+
+        <div id="run-level-detail" class="p-4 rounded-lg bg-[var(--content)] border border-[var(--border)] text-sm space-y-2.5"></div>
+      </div>
+
+      <!-- 4. File Formats Cheat Sheet -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-1">
+          <div class="font-mono font-bold text-[var(--primary)]">.gguf</div>
+          <div class="font-semibold">Standard universale locale</div>
+          <p class="text-[var(--muted-foreground)]">Un singolo file che gira su CPU, GPU NVIDIA/AMD e Mac. Usato da <strong>llama.cpp, Ollama, LM Studio</strong>.</p>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-1">
+          <div class="font-mono font-bold text-[var(--primary)]">MLX</div>
+          <div class="font-semibold">Ottimizzato Apple Silicon</div>
+          <p class="text-[var(--muted-foreground)]">Formato nativo del framework Apple MLX per Mac M1/M2/M3/M4. Spesso il più veloce su macOS.</p>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-1">
+          <div class="font-mono font-bold text-[var(--primary)]">.safetensors</div>
+          <div class="font-semibold">Formato "master" originale</div>
+          <p class="text-[var(--muted-foreground)]">I pesi grezzi (BF16/FP8) rilasciati dai laboratori su Hugging Face. Usato da <strong>PyTorch, vLLM, SGLang</strong>.</p>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-1">
+          <div class="font-mono font-bold text-[var(--primary)]">AWQ / GPTQ / EXL2</div>
+          <div class="font-semibold">Quantizzati solo per GPU</div>
+          <p class="text-[var(--muted-foreground)]">Pensati per schede video NVIDIA (VRAM pura). Velocissimi in server o con ExLlamaV2, ma non girano bene su CPU.</p>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 5: DWARFSTAR (ds4) & CALCOLATORE RAM                  -->
+    <!-- ========================================================= -->
+    <section id="panel-local" class="hidden space-y-4">
+      <!-- DwarfStar Hero / Case Study -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--card-border)] pb-3">
+          <div class="space-y-1">
+            <div class="inline-flex items-center gap-2 text-xs font-medium px-2.5 py-0.5 rounded-full border soft-primary">
+              <span>Caso Studio Reale · Inferenza Locale</span>
+            </div>
+            <h2 class="text-lg font-bold">Cos'è DwarfStar (<code class="font-mono text-base">ds4</code>) di antirez?</h2>
+            <p class="text-sm text-[var(--muted-foreground)] max-w-3xl leading-relaxed">
+              <strong>DwarfStar</strong> (repository GitHub <code class="font-mono text-xs px-1.5 py-0.5 rounded bg-[var(--content)] border border-[var(--border)]">antirez/ds4</code>) è un <strong>motore di inferenza nativo in C</strong> creato da <strong>Salvatore Sanfilippo (antirez)</strong>, il creatore di Redis. Nasce con un obiettivo preciso: far girare <strong>enormi modelli open-weight MoE</strong> (centinaia di miliardi di parametri, come DeepSeek V4 Flash/PRO, GLM e alcuni Qwen) in locale su hardware da scrivania o prosumer — come Mac Apple Silicon con 96–128 GB di memoria unificata (via <strong>Metal</strong>), GPU NVIDIA (<strong>CUDA</strong>) o AMD (<strong>ROCm</strong>).
+            </p>
+          </div>
+        </div>
+
+        <!-- 4 Pillars interactive selector -->
+        <div class="space-y-3">
+          <div class="text-xs font-semibold text-[var(--muted-foreground)]">Clicca sui 4 pilastri tecnici che rendono speciale DwarfStar:</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5" id="ds4-pillar-btns">
+            <button data-pillar="0" class="ds4-btn text-left p-3 rounded-lg border border-[var(--primary)] soft-primary cursor-pointer space-y-1">
+              <div class="text-xs font-mono text-[var(--primary)]">01 · MEMORIA</div>
+              <div class="text-sm font-semibold">Quantizzazione Asimmetrica</div>
+              <div class="text-xs text-[var(--muted-foreground)]">2-bit sugli esperti, alta precisione sul resto</div>
+            </button>
+            <button data-pillar="1" class="ds4-btn text-left p-3 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:bg-[var(--accent)] cursor-pointer space-y-1">
+              <div class="text-xs font-mono text-[var(--muted-foreground)]">02 · HARDWARE</div>
+              <div class="text-sm font-semibold">Metal &amp; SSD Streaming</div>
+              <div class="text-xs text-[var(--muted-foreground)]">Memoria unificata + pesi da NVMe</div>
+            </button>
+            <button data-pillar="2" class="ds4-btn text-left p-3 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:bg-[var(--accent)] cursor-pointer space-y-1">
+              <div class="text-xs font-mono text-[var(--muted-foreground)]">03 · CONTESTO</div>
+              <div class="text-sm font-semibold">KV Cache su Disco</div>
+              <div class="text-xs text-[var(--muted-foreground)]">Contesti lunghi senza saturare la RAM</div>
+            </button>
+            <button data-pillar="3" class="ds4-btn text-left p-3 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:bg-[var(--accent)] cursor-pointer space-y-1">
+              <div class="text-xs font-mono text-[var(--muted-foreground)]">04 · STACK</div>
+              <div class="text-sm font-semibold">Motore + Agente Integrato</div>
+              <div class="text-xs text-[var(--muted-foreground)]">API OpenAI/Anthropic &amp; tool calling</div>
+            </button>
+          </div>
+          <div id="ds4-pillar-detail" class="p-4 rounded-lg bg-[var(--content)] border border-[var(--border)] text-sm space-y-1.5"></div>
+        </div>
+
+        <!-- Comparison DwarfStar vs llama.cpp / Ollama -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+          <div class="p-3.5 rounded-lg bg-[var(--content)] border border-[var(--border)] space-y-1.5">
+            <div class="text-xs font-semibold text-[var(--primary)]">Approccio DwarfStar (ds4) — "Opportunistico"</div>
+            <ul class="text-xs text-[var(--muted-foreground)] space-y-1 list-disc pl-4">
+              <li><strong>Non</strong> è un runner GGUF universale: supporta intenzionalmente solo una manciata di modelli di punta.</li>
+              <li>Ottimizza al millimetro il layout in memoria e le ricette di quantizzazione per quei modelli specifici.</li>
+              <li>Stack autocontenuto in C: caricamento pesi, prompt rendering, tool calling, server HTTP e coding agent integrato.</li>
+            </ul>
+          </div>
+          <div class="p-3.5 rounded-lg bg-[var(--content)] border border-[var(--border)] space-y-1.5">
+            <div class="text-xs font-semibold text-[var(--foreground)]">Approccio Runner Generici (es. llama.cpp / Ollama)</div>
+            <ul class="text-xs text-[var(--muted-foreground)] space-y-1 list-disc pl-4">
+              <li>Puntano a far girare <strong>centinaia di architetture</strong> diverse tramite un formato standard comune (<strong>GGUF</strong>).</li>
+              <li>Massima compatibilità e semplicità d'uso (<code>ollama run …</code>), ecosistema enorme.</li>
+              <li>Più generalità significa spesso astrazioni aggiuntive rispetto a un motore scritto su misura per pochi modelli MoE giganti.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive RAM & Quantization Calculator -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+        <div class="space-y-1 border-b border-[var(--card-border)] pb-3">
+          <h3 class="text-base font-semibold">Calcolatore Interattivo: Quanta RAM serve per un LLM?</h3>
+          <p class="text-xs text-[var(--muted-foreground)]">
+            Scegli dimensione del modello, precisione di <strong>quantizzazione</strong> e lunghezza del contesto per vedere perché tecniche come quelle di DwarfStar abbattono il "muro della RAM".
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+          <div class="md:col-span-5 space-y-3">
+            <div class="space-y-1">
+              <label for="calc-model" class="text-xs font-medium text-[var(--muted-foreground)]">Modello (Parametri totali)</label>
+              <select id="calc-model" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs text-[var(--foreground)] cursor-pointer">
+                <option value="8">8B (es. Llama 3 / Qwen 8B — Denso)</option>
+                <option value="32">32B (es. Qwen 32B — Denso)</option>
+                <option value="70">70B (es. Llama 70B — Denso)</option>
+                <option value="284" selected>284B MoE (es. DeepSeek V4 Flash — stile ds4)</option>
+                <option value="671">671B MoE (es. DeepSeek R1/V3 full)</option>
+              </select>
+            </div>
+
+            <div class="space-y-1">
+              <label for="calc-quant" class="text-xs font-medium text-[var(--muted-foreground)]">Quantizzazione (bit per parametro)</label>
+              <select id="calc-quant" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs text-[var(--foreground)] cursor-pointer">
+                <option value="16">FP16 / BF16 (16-bit — Originale, nessuna compressione)</option>
+                <option value="8">Q8_0 (8-bit — Qualità quasi identica, metà RAM)</option>
+                <option value="4.5">Q4_K_M (~4.5-bit — Standard locale bilanciato)</option>
+                <option value="2.6" selected>Asimmetrica ~2.6-bit (esperti IQ2/Q2 + attention Q8/F16)</option>
+              </select>
+            </div>
+
+            <div class="space-y-1">
+              <label for="calc-ctx" class="text-xs font-medium text-[var(--muted-foreground)]">Contesto attivo (KV Cache)</label>
+              <select id="calc-ctx" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs text-[var(--foreground)] cursor-pointer">
+                <option value="4">4.096 token (Chat breve)</option>
+                <option value="32" selected>32.768 token (Coding / Documenti)</option>
+                <option value="128">131.072 token (Intera codebase)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="md:col-span-7 bg-[var(--content)] border border-[var(--border)] rounded-lg p-4 flex flex-col justify-between space-y-4">
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="p-2.5 rounded-lg bg-[var(--card)] border border-[var(--border)]">
+                <div class="text-xs text-[var(--muted-foreground)]">Pesi modello</div>
+                <div id="calc-weights-gb" class="text-base sm:text-lg font-bold font-mono tabular-nums text-[var(--foreground)]">—</div>
+              </div>
+              <div class="p-2.5 rounded-lg bg-[var(--card)] border border-[var(--border)]">
+                <div class="text-xs text-[var(--muted-foreground)]">KV Cache (stima)</div>
+                <div id="calc-kv-gb" class="text-base sm:text-lg font-bold font-mono tabular-nums text-[var(--foreground)]">—</div>
+              </div>
+              <div class="p-2.5 rounded-lg bg-[var(--card)] border border-[var(--primary)] soft-primary">
+                <div class="text-xs text-[var(--muted-foreground)]">RAM/VRAM totale</div>
+                <div id="calc-total-gb" class="text-base sm:text-lg font-bold font-mono tabular-nums text-[var(--primary)]">—</div>
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="flex justify-between text-xs text-[var(--muted-foreground)]">
+                <span>Ripartizione memoria (vs riferimento 512 GB)</span>
+                <span id="calc-ratio" class="font-mono"></span>
+              </div>
+              <div class="h-3.5 rounded-full bg-[var(--card)] border border-[var(--card-border)] overflow-hidden flex">
+                <div id="calc-bar-weights" class="bar-fill h-full" style="width:0%; background:var(--chart-1)"></div>
+                <div id="calc-bar-kv" class="bar-fill h-full" style="width:0%; background:var(--chart-2)"></div>
+              </div>
+              <div class="flex items-center gap-4 text-xs text-[var(--muted-foreground)]">
+                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm inline-block" style="background:var(--chart-1)"></span> Pesi</span>
+                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm inline-block" style="background:var(--chart-2)"></span> KV Cache</span>
+              </div>
+            </div>
+
+            <div id="calc-hw" class="p-3 rounded-lg border soft-success text-xs leading-relaxed"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 6: COS'È UN HARNESS (AGENT HARNESS & EVAL HARNESS)    -->
+    <!-- ========================================================= -->
+    <section id="panel-harness" class="hidden space-y-4">
+
+      <!-- Hero & Analogy -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+        <div class="space-y-1.5 border-b border-[var(--card-border)] pb-3">
+          <div class="inline-flex items-center gap-2 text-xs font-medium px-2.5 py-0.5 rounded-full border soft-primary">
+            <span>Architettura degli Agenti AI</span>
+          </div>
+          <h2 class="text-lg font-bold">Cos'è un "Harness" nell'AI?</h2>
+          <p class="text-sm text-[var(--muted-foreground)] max-w-3xl leading-relaxed">
+            In inglese <em>harness</em> significa <strong>imbracatura / cablaggio</strong>. Un LLM da solo è soltanto una funzione che riceve testo e restituisce testo: non può leggere file, lanciare comandi né ricordare cosa ha fatto ieri. L'<strong>Harness</strong> è tutto il software costruito <strong>attorno al modello</strong> per dargli mani, memoria, regole di sicurezza e un ciclo di esecuzione affidabile.
+          </p>
+        </div>
+
+        <!-- Analogy strip -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <div class="p-3.5 rounded-lg bg-[var(--content)] border border-[var(--border)] space-y-1">
+            <div class="font-semibold text-sm flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full inline-block" style="background:var(--chart-1)"></span>
+              Il Modello (LLM) = Il Motore
+            </div>
+            <p class="text-[var(--muted-foreground)] leading-relaxed">
+              Fornisce l'intelligenza grezza: ragiona, scrive codice, decide quale azione vorrebbe compiere. Ma da solo, appoggiato su un banco, non va da nessuna parte.
+            </p>
+          </div>
+          <div class="p-3.5 rounded-lg bg-[var(--content)] border border-[var(--primary)] soft-primary space-y-1">
+            <div class="font-semibold text-sm flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full inline-block" style="background:var(--chart-2)"></span>
+              L'Harness = L'intera Auto (Telaio, Sterzo, Freni)
+            </div>
+            <p class="text-[var(--muted-foreground)] leading-relaxed">
+              Gestisce il ciclo di lavoro, esegue i tool in sandbox, comprime il contesto quando si riempie, chiede permessi e riprova in caso di errore. <strong>A parità dello stesso modello, un harness migliore può raddoppiare l'efficacia reale.</strong>
+            </p>
+          </div>
+        </div>
+
+        <!-- 5 Interactive Layers of an Agent Harness -->
+        <div class="space-y-2.5 pt-1">
+          <div class="text-xs font-semibold text-[var(--muted-foreground)]">Clicca sui 5 pezzi che compongono un Agent Harness:</div>
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2" id="harness-layer-btns">
+            <button data-layer="0" class="hl-btn text-left p-2.5 rounded-lg border border-[var(--primary)] soft-primary cursor-pointer space-y-0.5">
+              <div class="text-xs font-mono text-[var(--primary)]">01</div>
+              <div class="text-xs font-semibold">Context &amp; Prompt</div>
+            </button>
+            <button data-layer="1" class="hl-btn text-left p-2.5 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:bg-[var(--accent)] cursor-pointer space-y-0.5">
+              <div class="text-xs font-mono text-[var(--muted-foreground)]">02</div>
+              <div class="text-xs font-semibold">Agent Loop</div>
+            </button>
+            <button data-layer="2" class="hl-btn text-left p-2.5 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:bg-[var(--accent)] cursor-pointer space-y-0.5">
+              <div class="text-xs font-mono text-[var(--muted-foreground)]">03</div>
+              <div class="text-xs font-semibold">Tool &amp; Sandbox</div>
+            </button>
+            <button data-layer="3" class="hl-btn text-left p-2.5 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:bg-[var(--accent)] cursor-pointer space-y-0.5">
+              <div class="text-xs font-mono text-[var(--muted-foreground)]">04</div>
+              <div class="text-xs font-semibold">Guardrail &amp; Permessi</div>
+            </button>
+            <button data-layer="4" class="hl-btn text-left p-2.5 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:bg-[var(--accent)] cursor-pointer space-y-0.5">
+              <div class="text-xs font-mono text-[var(--muted-foreground)]">05</div>
+              <div class="text-xs font-semibold">Compaction &amp; Stato</div>
+            </button>
+          </div>
+          <div id="harness-layer-detail" class="p-4 rounded-lg bg-[var(--content)] border border-[var(--border)] text-sm space-y-1.5"></div>
+        </div>
+      </div>
+
+      <!-- Interactive Agent Harness Loop Simulator -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--card-border)] pb-3">
+          <div>
+            <h3 class="text-base font-semibold">Simulatore: cosa fa l'Harness mentre l'agente lavora?</h3>
+            <p class="text-xs text-[var(--muted-foreground)]">Osserva chi agisce davvero a ogni passaggio quando chiedi: <code>"Correggi il bug in app.py e verifica i test"</code>.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="hloop-prev" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-medium hover:bg-[var(--accent)] cursor-pointer disabled:opacity-40">
+              ← Indietro
+            </button>
+            <button id="hloop-next" class="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer disabled:opacity-40">
+              Avanza passo →
+            </button>
+            <button id="hloop-reset" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-medium hover:bg-[var(--accent)] cursor-pointer">
+              ↺ Reset
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+          <div class="md:col-span-5 space-y-2" id="hloop-steps-list"></div>
+          <div class="md:col-span-7 bg-[var(--content)] border border-[var(--border)] rounded-lg p-4 flex flex-col justify-between space-y-3">
+            <div class="space-y-2" id="hloop-detail"></div>
+            <div class="pt-2 border-t border-[var(--card-border)] flex items-center justify-between text-xs text-[var(--muted-foreground)]">
+              <span id="hloop-actor-badge"></span>
+              <span id="hloop-progress" class="font-mono tabular-nums"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- The Two Meanings of Harness in AI -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full border soft-primary">Significato 1 · Produzione</span>
+          </div>
+          <h3 class="text-base font-bold">Agent Harness</h3>
+          <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">
+            È il runtime che trasforma un LLM in un assistente operativo (coding agent, assistente desktop, automazione). Gestisce prompt, strumenti, sandbox, MCP, memoria e loop di esecuzione.
+          </p>
+          <div class="pt-2 border-t border-[var(--card-border)] text-xs text-[var(--foreground)]">
+            <span class="font-semibold text-[var(--primary)]">Esempi noti:</span> Claude Code, Cursor, Antigravity, Codex CLI, OpenCode, il coding agent integrato in DwarfStar (<code>ds4</code>).
+          </div>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full border soft-warning">Significato 2 · Benchmark</span>
+          </div>
+          <h3 class="text-base font-bold">Evaluation Harness (Eval Harness)</h3>
+          <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">
+            Nel mondo della ricerca e dei test, è l'infrastruttura automatica che somministra centinaia di quesiti o repository reali al modello, esegue i test in ambienti isolati (es. Docker) e calcola punteggi riproducibili.
+          </p>
+          <div class="pt-2 border-t border-[var(--card-border)] text-xs text-[var(--foreground)]">
+            <span class="font-semibold text-[var(--primary)]">Esempi noti:</span> <code>lm-evaluation-harness</code> (EleutherAI), SWE-bench harness, Inspect AI.
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 7: GLOSSARIO DELLE NOMENCLATURE AI                    -->
+    <!-- ========================================================= -->
+    <section id="panel-glossary" class="hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <input id="glossary-search" type="search" placeholder="Cerca un termine (es. RAG, token, LoRA, MoE, allucinazione)…" class="flex-1 px-3.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] text-sm text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)]" />
+          <div class="text-xs text-[var(--muted-foreground)] self-center whitespace-nowrap">
+            Mostrati: <span id="glossary-shown" class="font-mono font-semibold text-[var(--foreground)]">20</span>
+          </div>
+        </div>
+        <div id="glossary-filters" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+      </div>
+
+      <div id="glossary-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      <div id="glossary-empty" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-xl p-6 text-center text-sm text-[var(--muted-foreground)]">
+        Nessun termine trovato per questa ricerca. Prova con un'altra parola chiave o seleziona "Tutti".
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    // ===========================================================
+    // 1. MAIN TAB NAVIGATION
+    // ===========================================================
+    const tabBtns = document.querySelectorAll('[role="tab"]');
+    const panels = {
+      pipeline: document.getElementById('panel-pipeline'),
+      simulator: document.getElementById('panel-simulator'),
+      training: document.getElementById('panel-training'),
+      runlocal: document.getElementById('panel-runlocal'),
+      local: document.getElementById('panel-local'),
+      harness: document.getElementById('panel-harness'),
+      glossary: document.getElementById('panel-glossary'),
+    };
+
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.tab;
+        tabBtns.forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === target)));
+        Object.entries(panels).forEach(([k, el]) => {
+          el.classList.toggle('hidden', k !== target);
+        });
+        btn.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
+      });
+    });
+
+    // Horizontal tab bar scrolling controls (buttons + mouse wheel)
+    const mainTablist = document.getElementById('main-tablist');
+    const tabsLeftBtn = document.getElementById('tabs-scroll-left');
+    const tabsRightBtn = document.getElementById('tabs-scroll-right');
+
+    function updateTabScrollBtns() {
+      const maxScroll = mainTablist.scrollWidth - mainTablist.clientWidth;
+      tabsLeftBtn.disabled = mainTablist.scrollLeft <= 2;
+      tabsRightBtn.disabled = mainTablist.scrollLeft >= maxScroll - 2;
+    }
+
+    tabsLeftBtn.addEventListener('click', () => {
+      mainTablist.scrollBy({ left: -240, behavior: 'smooth' });
+    });
+    tabsRightBtn.addEventListener('click', () => {
+      mainTablist.scrollBy({ left: 240, behavior: 'smooth' });
+    });
+    mainTablist.addEventListener('wheel', (e) => {
+      if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+        e.preventDefault();
+        mainTablist.scrollLeft += e.deltaY;
+      }
+    }, { passive: false });
+    mainTablist.addEventListener('scroll', updateTabScrollBtns);
+    window.addEventListener('resize', updateTabScrollBtns);
+    setTimeout(updateTabScrollBtns, 50);
+
+    // ===========================================================
+    // 2. TAB 1: PIPELINE STEPPER
+    // ===========================================================
+    let currentStep = 0;
+    const totalSteps = 5;
+    const stepPills = document.querySelectorAll('.step-pill');
+    const stepViews = document.querySelectorAll('.step-view');
+    const prevBtn = document.getElementById('step-prev');
+    const nextBtn = document.getElementById('step-next');
+
+    function setStep(idx) {
+      currentStep = Math.max(0, Math.min(totalSteps - 1, idx));
+      stepPills.forEach(p => {
+        p.setAttribute('aria-current', Number(p.dataset.step) === currentStep ? 'step' : 'false');
+      });
+      stepViews.forEach((v, i) => v.classList.toggle('hidden', i !== currentStep));
+      prevBtn.disabled = currentStep === 0;
+      nextBtn.disabled = currentStep === totalSteps - 1;
+    }
+
+    stepPills.forEach(p => p.addEventListener('click', () => setStep(Number(p.dataset.step))));
+    prevBtn.addEventListener('click', () => setStep(currentStep - 1));
+    nextBtn.addEventListener('click', () => setStep(currentStep + 1));
+    setStep(0);
+
+    // --- Step 0: Interactive Tokenizer ---
+    const tokInput = document.getElementById('tok-input');
+    const tokOutput = document.getElementById('tok-output');
+    const tokStats = document.getElementById('tok-stats');
+
+    function hashTokenId(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return (Math.abs(h) % 98000) + 1000;
+    }
+
+    function pseudoTokenize(text) {
+      if (!text) return [];
+      const raw = text.match(/(\s+|[A-Za-zÀ-ÖØ-öø-ÿ]+|[0-9]+|[^\sA-Za-zÀ-ÖØ-öø-ÿ0-9])/g) || [];
+      const tokens = [];
+      for (const piece of raw) {
+        if (/^\s+$/.test(piece)) {
+          continue;
+        }
+        if (/^[A-Za-zÀ-ÖØ-öø-ÿ]+$/.test(piece) && piece.length > 7) {
+          // Split long words into subword chunks like BPE
+          let i = 0;
+          while (i < piece.length) {
+            const chunkLen = i === 0 ? Math.min(5, piece.length) : Math.min(4, piece.length - i);
+            tokens.push((i === 0 ? '' : '##') + piece.slice(i, i + chunkLen));
+            i += chunkLen;
+          }
+        } else {
+          tokens.push(piece);
+        }
+      }
+      return tokens;
+    }
+
+    function renderTokens() {
+      const text = tokInput.value;
+      const tokens = pseudoTokenize(text);
+      tokStats.textContent = `${tokens.length} token · ${text.length} caratteri`;
+      tokOutput.innerHTML = tokens.map((t, i) => {
+        const tint = `chip-tint-${(i % 6) + 1}`;
+        const id = hashTokenId(t);
+        const safe = t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        return `<span class="inline-flex flex-col items-center px-2 py-1 rounded border ${tint} text-xs font-mono leading-tight">
+          <span class="font-semibold text-[var(--foreground)]">${safe}</span>
+          <span class="text-[var(--muted-foreground)]">${id}</span>
+        </span>`;
+      }).join('');
+    }
+
+    tokInput.addEventListener('input', renderTokens);
+    document.querySelectorAll('.tok-preset').forEach(btn => {
+      btn.addEventListener('click', () => {
+        tokInput.value = btn.dataset.preset;
+        renderTokens();
+      });
+    });
+    renderTokens();
+
+    // --- Step 1: Embedding SVG Map ---
+    const embedWords = [
+      { word: 'gatto', x: 95, y: 70, group: 'Animali', color: 'var(--chart-1)', vec: '[0.82, -0.31, 0.64, 0.12, …]', near: ['cane', 'tigre'] },
+      { word: 'cane', x: 145, y: 105, group: 'Animali', color: 'var(--chart-1)', vec: '[0.79, -0.28, 0.59, 0.18, …]', near: ['gatto', 'tigre'] },
+      { word: 'tigre', x: 75, y: 135, group: 'Animali', color: 'var(--chart-1)', vec: '[0.86, -0.42, 0.52, 0.05, …]', near: ['gatto', 'cane'] },
+      { word: 'pizza', x: 345, y: 65, group: 'Cibo', color: 'var(--chart-2)', vec: '[-0.45, 0.77, 0.21, -0.14, …]', near: ['pasta', 'gelato'] },
+      { word: 'pasta', x: 390, y: 105, group: 'Cibo', color: 'var(--chart-2)', vec: '[-0.41, 0.81, 0.18, -0.09, …]', near: ['pizza', 'gelato'] },
+      { word: 'gelato', x: 325, y: 120, group: 'Cibo', color: 'var(--chart-2)', vec: '[-0.38, 0.69, 0.34, -0.22, …]', near: ['pizza', 'pasta'] },
+      { word: 'Roma', x: 205, y: 190, group: 'Città', color: 'var(--chart-3)', vec: '[0.14, 0.22, -0.84, 0.71, …]', near: ['Milano', 'Parigi'] },
+      { word: 'Milano', x: 265, y: 215, group: 'Città', color: 'var(--chart-3)', vec: '[0.19, 0.25, -0.79, 0.68, …]', near: ['Roma', 'Parigi'] },
+      { word: 'Parigi', x: 145, y: 215, group: 'Città', color: 'var(--chart-3)', vec: '[0.11, 0.18, -0.88, 0.62, …]', near: ['Roma', 'Milano'] },
+    ];
+    let selectedEmbed = 'gatto';
+
+    function renderEmbeddingMap() {
+      const svg = document.getElementById('embed-svg');
+      const sel = embedWords.find(w => w.word === selectedEmbed) || embedWords[0];
+
+      document.getElementById('embed-word').textContent = `${sel.word} (${sel.group})`;
+      document.getElementById('embed-vec').textContent = sel.vec;
+      document.getElementById('embed-neighbors').textContent = `Concetti più vicini: ${sel.near.join(', ')}`;
+
+      let html = `
+        <line x1="25" y1="230" x2="440" y2="230" stroke="var(--border)" stroke-width="1" />
+        <line x1="25" y1="20" x2="25" y2="230" stroke="var(--border)" stroke-width="1" />
+        <text x="35" y="34" fill="var(--muted-foreground)" font-size="12">Dimensione Y</text>
+        <text x="350" y="246" fill="var(--muted-foreground)" font-size="12">Dimensione X</text>
+      `;
+
+      // Lines to nearest neighbors
+      sel.near.forEach(nName => {
+        const target = embedWords.find(w => w.word === nName);
+        if (target) {
+          html += `<line x1="${sel.x}" y1="${sel.y}" x2="${target.x}" y2="${target.y}" stroke="${sel.color}" stroke-width="2" stroke-dasharray="4 3" opacity="0.75" />`;
+        }
+      });
+
+      // Nodes
+      embedWords.forEach(w => {
+        const isSel = w.word === sel.word;
+        const isNear = sel.near.includes(w.word);
+        const r = isSel ? 9 : (isNear ? 7 : 6);
+        html += `
+          <g class="embed-node" data-word="${w.word}" style="cursor:pointer">
+            <circle cx="${w.x}" cy="${w.y}" r="${r + 5}" fill="${w.color}" opacity="${isSel ? 0.25 : 0}" />
+            <circle cx="${w.x}" cy="${w.y}" r="${r}" fill="${w.color}" stroke="var(--card)" stroke-width="2" />
+            <text x="${w.x + 12}" y="${w.y + 4}" fill="var(--foreground)" font-size="12" font-weight="${isSel ? '700' : '500'}">${w.word}</text>
+          </g>
+        `;
+      });
+
+      svg.innerHTML = html;
+      svg.querySelectorAll('.embed-node').forEach(node => {
+        node.addEventListener('click', () => {
+          selectedEmbed = node.dataset.word;
+          renderEmbeddingMap();
+        });
+      });
+    }
+    renderEmbeddingMap();
+
+    // --- Step 2: Self-Attention Visualizer ---
+    let attnMode = 'stanco';
+    const attnOpt1 = document.getElementById('attn-opt-1');
+    const attnOpt2 = document.getElementById('attn-opt-2');
+    const attnExplain = document.getElementById('attn-explain');
+
+    function renderAttention() {
+      const words = ['Il', 'gatto', 'non', 'attraversò', 'la', 'strada', 'perché', 'era', attnMode];
+      const svg = document.getElementById('attn-svg');
+      const xs = [26, 72, 124, 186, 248, 294, 354, 412, 466];
+      const baseY = 165;
+      const focusIdx = 7; // "era"
+
+      const weights = attnMode === 'stanco'
+        ? { 1: 0.72, 5: 0.08, 8: 0.20 } // gatto strongly attended
+        : { 1: 0.09, 5: 0.71, 8: 0.20 }; // strada strongly attended
+
+      attnExplain.innerHTML = attnMode === 'stanco'
+        ? 'Con <strong>"stanco"</strong> (maschile), la Self-Attention collega fortemente <strong>"era"</strong> a <strong>"gatto"</strong> (72% di peso): il modello capisce che è il gatto a essere stanco.'
+        : 'Con <strong>"larga"</strong> (femminile), la Self-Attention sposta il peso su <strong>"strada"</strong> (71% di peso): il modello capisce subito che il soggetto di "era" è la strada.';
+
+      let html = `<text x="20" y="26" fill="var(--muted-foreground)" font-size="12">Pesi di attenzione dal token "era" verso il contesto:</text>`;
+
+      Object.entries(weights).forEach(([idxStr, w]) => {
+        const idx = Number(idxStr);
+        const x1 = xs[focusIdx];
+        const x2 = xs[idx];
+        const midX = (x1 + x2) / 2;
+        const arcH = Math.min(115, Math.abs(x1 - x2) * 0.42 + 28);
+        const ctrlY = baseY - arcH;
+        const color = w > 0.5 ? 'var(--chart-1)' : 'var(--chart-3)';
+        const strokeW = Math.max(1.5, w * 7);
+        html += `
+          <path d="M ${x1} ${baseY - 18} Q ${midX} ${ctrlY} ${x2} ${baseY - 18}" fill="none" stroke="${color}" stroke-width="${strokeW}" opacity="${0.35 + w * 0.65}" />
+          <text x="${midX}" y="${ctrlY + 22}" text-anchor="middle" fill="${color}" font-size="12" font-weight="700">${Math.round(w * 100)}%</text>
+        `;
+      });
+
+      words.forEach((word, i) => {
+        const isFocus = i === focusIdx;
+        const isStrong = weights[i] && weights[i] > 0.5;
+        const fill = isFocus ? 'var(--primary)' : (isStrong ? 'var(--chart-1)' : 'var(--card)');
+        const txtFill = (isFocus || isStrong) ? 'var(--primary-foreground)' : 'var(--foreground)';
+        const wBox = Math.max(36, word.length * 7.5 + 12);
+        html += `
+          <rect x="${xs[i] - wBox / 2}" y="${baseY - 14}" width="${wBox}" height="28" rx="6" fill="${fill}" stroke="var(--border)" stroke-width="1" />
+          <text x="${xs[i]}" y="${baseY + 4}" text-anchor="middle" fill="${txtFill}" font-size="12" font-weight="${isFocus || isStrong ? '700' : '500'}">${word}</text>
+        `;
+      });
+
+      svg.innerHTML = html;
+
+      // Update button styles
+      const activeCls = ['border-[var(--primary)]', 'bg-[var(--primary)]', 'text-[var(--primary-foreground)]'];
+      const idleCls = ['border-[var(--border)]', 'bg-[var(--card)]', 'text-[var(--foreground)]'];
+      if (attnMode === 'stanco') {
+        attnOpt1.classList.add(...activeCls); attnOpt1.classList.remove(...idleCls);
+        attnOpt2.classList.add(...idleCls); attnOpt2.classList.remove(...activeCls);
+      } else {
+        attnOpt2.classList.add(...activeCls); attnOpt2.classList.remove(...idleCls);
+        attnOpt1.classList.add(...idleCls); attnOpt1.classList.remove(...activeCls);
+      }
+    }
+
+    attnOpt1.addEventListener('click', () => { attnMode = 'stanco'; renderAttention(); });
+    attnOpt2.addEventListener('click', () => { attnMode = 'larga'; renderAttention(); });
+    renderAttention();
+
+    // --- Step 4: Autoregressive Generation ---
+    const autoPrompt = ['Spiega', 'un', 'LLM', 'in', 'breve:'];
+    const autoGen = ['È', 'una', 'rete', 'neurale', 'che', 'predice', 'token', '<EOS>'];
+    let autoIdx = 0;
+    let autoTimer = null;
+
+    function renderAuto() {
+      const stream = document.getElementById('auto-stream');
+      const counter = document.getElementById('auto-counter');
+      const status = document.getElementById('auto-status');
+
+      counter.textContent = `Step ${autoIdx} / ${autoGen.length}`;
+      const promptHtml = autoPrompt.map(w =>
+        `<span class="px-2 py-0.5 rounded bg-[var(--content)] border border-[var(--border)] text-xs font-mono text-[var(--muted-foreground)]">${w}</span>`
+      ).join('');
+
+      const genHtml = autoGen.slice(0, autoIdx).map((w, i) => {
+        const isLast = i === autoIdx - 1;
+        const isEos = w === '<EOS>';
+        const safe = w.replace('<', '&lt;').replace('>', '&gt;');
+        const cls = isEos
+          ? 'soft-success border font-semibold'
+          : (isLast ? 'soft-primary border font-semibold' : 'bg-[var(--content)] border border-[var(--border)]');
+        return `<span class="px-2 py-0.5 rounded text-xs font-mono ${cls}">${safe}</span>`;
+      }).join('');
+
+      stream.innerHTML = promptHtml + genHtml;
+
+      if (autoIdx === 0) {
+        status.innerHTML = 'Premi <strong>+ Genera 1 token</strong> per vedere il modello costruire la risposta un pezzo alla volta.';
+      } else if (autoIdx < autoGen.length) {
+        status.innerHTML = `Token <strong>"${autoGen[autoIdx - 1]}"</strong> aggiunto al contesto → il modello ora rilegge tutto per predire il prossimo.`;
+      } else {
+        status.innerHTML = 'Generato il token speciale <strong>&lt;EOS&gt;</strong> (End Of Sequence): la generazione si ferma!';
+        if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
+      }
+    }
+
+    document.getElementById('auto-step-btn').addEventListener('click', () => {
+      if (autoIdx < autoGen.length) { autoIdx++; renderAuto(); }
+    });
+    document.getElementById('auto-play-btn').addEventListener('click', () => {
+      if (autoIdx >= autoGen.length) autoIdx = 0;
+      if (autoTimer) clearInterval(autoTimer);
+      autoTimer = setInterval(() => {
+        if (autoIdx < autoGen.length) { autoIdx++; renderAuto(); }
+        else { clearInterval(autoTimer); autoTimer = null; }
+      }, 550);
+    });
+    document.getElementById('auto-reset-btn').addEventListener('click', () => {
+      if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
+      autoIdx = 0;
+      renderAuto();
+    });
+    renderAuto();
+
+    // ===========================================================
+    // 3. TAB 2: INFERENCE SIMULATOR (TEMPERATURE & TOP-P)
+    // ===========================================================
+    const simScenarios = {
+      factual: {
+        prompt: 'La capitale della Francia è',
+        tokens: [
+          { t: 'Parigi', logit: 5.4 },
+          { t: 'famosa', logit: 2.3 },
+          { t: 'una', logit: 1.9 },
+          { t: 'Lione', logit: 1.2 },
+          { t: 'stata', logit: 0.7 },
+          { t: 'banana', logit: -1.4 },
+        ]
+      },
+      creative: {
+        prompt: 'Nella foresta incantata apparve un',
+        tokens: [
+          { t: 'drago', logit: 3.1 },
+          { t: 'cervo', logit: 2.8 },
+          { t: 'mago', logit: 2.5 },
+          { t: 'sentiero', logit: 2.1 },
+          { t: 'orologio', logit: 1.4 },
+          { t: 'astronauta', logit: 0.6 },
+        ]
+      },
+      code: {
+        prompt: 'for item in lista:',
+        tokens: [
+          { t: '\\n    print(item)', logit: 4.3 },
+          { t: '\\n    if', logit: 3.5 },
+          { t: '\\n    risultato.append', logit: 3.0 },
+          { t: '\\n    pass', logit: 1.8 },
+          { t: '\\n    return', logit: 1.1 },
+          { t: '\\n    import', logit: -0.5 },
+        ]
+      }
+    };
+
+    const simSelect = document.getElementById('sim-prompt-select');
+    const simTemp = document.getElementById('sim-temp');
+    const simTopP = document.getElementById('sim-topp');
+    const simTempVal = document.getElementById('sim-temp-val');
+    const simTopPVal = document.getElementById('sim-topp-val');
+    const simBars = document.getElementById('sim-bars');
+    const simRegime = document.getElementById('sim-regime');
+    const simPromptText = document.getElementById('sim-prompt-text');
+    const simResult = document.getElementById('sim-result');
+    let currentDist = [];
+
+    function computeDistribution() {
+      const scenario = simScenarios[simSelect.value];
+      const T = parseFloat(simTemp.value);
+      const topP = parseFloat(simTopP.value);
+
+      simTempVal.textContent = T.toFixed(2);
+      simTopPVal.textContent = topP.toFixed(2);
+      simPromptText.textContent = `"${scenario.prompt} …"`;
+
+      // Softmax with temperature
+      const scaled = scenario.tokens.map(x => x.logit / T);
+      const maxS = Math.max(...scaled);
+      const exps = scaled.map(s => Math.exp(s - maxS));
+      const sumExp = exps.reduce((a, b) => a + b, 0);
+
+      let items = scenario.tokens.map((x, i) => ({
+        t: x.t,
+        prob: exps[i] / sumExp,
+      })).sort((a, b) => b.prob - a.prob);
+
+      // Apply Top-P nucleus cutoff (always keep at least the top 1 token)
+      let cum = 0;
+      items = items.map((item, idx) => {
+        const included = idx === 0 || cum < topP;
+        cum += item.prob;
+        return { ...item, included };
+      });
+
+      currentDist = items;
+
+      // Regime explanation
+      if (T <= 0.25) {
+        simRegime.innerHTML = '<div class="font-semibold">Regime: Deterministico (quasi Greedy)</div><div class="text-[var(--muted-foreground)]">Il token più probabile domina quasi al 100%. Ottimo per codice, estrazione dati e risposte fattuali.</div>';
+      } else if (T <= 0.95) {
+        simRegime.innerHTML = '<div class="font-semibold">Regime: Bilanciato</div><div class="text-[var(--muted-foreground)]">Mantiene coerenza ma lascia spazio a sinonimi e variazioni naturali. È il range standard delle chat AI.</div>';
+      } else {
+        simRegime.innerHTML = '<div class="font-semibold">Regime: Alta creatività / Rischio caos</div><div class="text-[var(--muted-foreground)]">Le probabilità si appiattiscono: anche token improbabili possono essere scelti. Utile per brainstorming, rischioso per fatti precisi.</div>';
+      }
+
+      simBars.innerHTML = items.map(item => {
+        const pct = (item.prob * 100).toFixed(1);
+        const barColor = item.included ? 'var(--chart-1)' : 'var(--muted-foreground)';
+        const opacity = item.included ? '1' : '0.35';
+        return `
+          <div class="space-y-1" style="opacity:${opacity}">
+            <div class="flex items-center justify-between text-xs font-mono">
+              <span class="font-semibold text-[var(--foreground)]">${item.t} ${item.included ? '' : '<span class="text-[var(--muted-foreground)] font-normal">(escluso)</span>'}</span>
+              <span class="tabular-nums text-[var(--foreground)]">${pct}%</span>
+            </div>
+            <div class="h-3 rounded-full bg-[var(--card)] border border-[var(--card-border)] overflow-hidden">
+              <div class="bar-fill h-full rounded-full" style="width:${Math.max(1, item.prob * 100)}%; background:${barColor}"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    simSelect.addEventListener('change', () => { simResult.textContent = '— premi "Campiona" —'; computeDistribution(); });
+    simTemp.addEventListener('input', computeDistribution);
+    simTopP.addEventListener('input', computeDistribution);
+
+    document.getElementById('sim-sample-btn').addEventListener('click', () => {
+      const pool = currentDist.filter(x => x.included);
+      const total = pool.reduce((a, b) => a + b.prob, 0);
+      let r = Math.random() * total;
+      let chosen = pool[0];
+      for (const item of pool) {
+        r -= item.prob;
+        if (r <= 0) { chosen = item; break; }
+      }
+      const scenario = simScenarios[simSelect.value];
+      simResult.innerHTML = `<span class="text-[var(--muted-foreground)]">${scenario.prompt}</span> <span class="px-1.5 py-0.5 rounded soft-primary border font-semibold">${chosen.t}</span>`;
+    });
+
+    document.getElementById('sim-reset-btn').addEventListener('click', () => {
+      simTemp.value = '0.7';
+      simTopP.value = '0.9';
+      simResult.textContent = '— premi "Campiona" —';
+      computeDistribution();
+    });
+    computeDistribution();
+
+    // ===========================================================
+    // 4. TAB 3: TRAINING PHASES DETAIL
+    // ===========================================================
+    const trainingPhases = [
+      {
+        title: '1. Pre-training (Modello Base)',
+        body: 'Il modello legge enormi quantità di testo (libri, articoli, codice, pagine web) con un unico obiettivo: <strong>predire il token successivo</strong>. Alla fine sa scrivere benissimo e possiede una vasta conoscenza del mondo, ma non sa ancora "conversare" come un assistente: se gli fai una domanda, potrebbe continuare la frase con un\'altra domanda.'
+      },
+      {
+        title: '2. SFT — Supervised Fine-Tuning',
+        body: 'Il modello base viene rifinito su migliaia di esempi curati di <strong>istruzioni e risposte ideali</strong> (es. "Riassumi questo testo", "Scrivi una funzione in Python"). Qui impara il formato della conversazione, il tono utile e a seguire le richieste dell\'utente.'
+      },
+      {
+        title: '3. RLHF / DPO & Reasoning RL (Post-training)',
+        body: 'Attraverso il <strong>Reinforcement Learning</strong> (con feedback umano o verificatori automatici per matematica e codice), il modello viene premiato quando dà risposte accurate, sicure e ben ragionate. Nei modelli di ragionamento più recenti, questa fase insegna al modello a <em>pensare passo-passo</em> prima di rispondere.'
+      }
+    ];
+
+    const phaseBtns = document.querySelectorAll('.phase-btn');
+    const phaseDetail = document.getElementById('training-phase-detail');
+
+    function setPhase(idx) {
+      const p = trainingPhases[idx];
+      phaseDetail.innerHTML = `<div class="font-semibold">${p.title}</div><p class="text-[var(--muted-foreground)] leading-relaxed">${p.body}</p>`;
+      phaseBtns.forEach((b, i) => {
+        if (i === idx) {
+          b.classList.add('border-[var(--primary)]', 'soft-primary');
+          b.classList.remove('border-[var(--border)]', 'bg-[var(--content)]');
+        } else {
+          b.classList.remove('border-[var(--primary)]', 'soft-primary');
+          b.classList.add('border-[var(--border)]', 'bg-[var(--content)]');
+        }
+      });
+    }
+    phaseBtns.forEach(b => b.addEventListener('click', () => setPhase(Number(b.dataset.phase))));
+    setPhase(0);
+
+    // ===========================================================
+    // 5. TAB 4: MODEL FILENAME DECODER & RUN LOCALLY LEVELS
+    // ===========================================================
+    const decoderExamples = [
+      {
+        label: 'Qwen Coder (GGUF)',
+        parts: [
+          { text: 'Qwen2.5', role: 'Famiglia & Versione', desc: 'Il nome del modello e la generazione (famiglia Qwen di Alibaba, versione 2.5).' },
+          { text: 'Coder', role: 'Specializzazione', desc: 'Variante addestrata con extra dati di programmazione. Altre sigle comuni: "VL" (Vision-Language per immagini), "Math" (matematica), "Audio".' },
+          { text: '32B', role: 'Taglia (Parametri)', desc: '32 miliardi (Billion) di parametri. Modello denso: tutti i 32B vengono usati a ogni token.' },
+          { text: 'Instruct', role: 'Addestramento Chat', desc: 'Modello rifinito (SFT + RLHF) per seguire istruzioni e conversare. Senza questa sigla (o "Chat") è spesso un modello Base non adatto alla chat.' },
+          { text: 'Q4_K_M', role: 'Quantizzazione', desc: '4-bit con algoritmo K-quant in variante Medium. È lo "sweet spot" più popolare: occupa ~1/4 della RAM originale con perdita di qualità minima.' },
+          { text: '.gguf', role: 'Formato File', desc: 'Formato file singolo universale per l\'inferenza locale su CPU, GPU e Apple Silicon (usato da llama.cpp, Ollama, LM Studio).' }
+        ]
+      },
+      {
+        label: 'DeepSeek Distill (IQ)',
+        parts: [
+          { text: 'DeepSeek-R1', role: 'Modello Insegnante', desc: 'Indica che il modello eredita le capacità di ragionamento passo-passo (Chain-of-Thought) di DeepSeek-R1.' },
+          { text: 'Distill', role: 'Tecnica: Distillazione', desc: 'Non è il modello gigante da 671B, ma un modello più piccolo addestrato a imitare le tracce di ragionamento di R1.' },
+          { text: 'Llama-8B', role: 'Architettura Base & Taglia', desc: 'Usa come scheletro Llama da 8 miliardi di parametri: leggerissimo, gira anche su un portatile da 8–16 GB di RAM.' },
+          { text: 'IQ3_XS', role: 'Importance Quant (3-bit)', desc: '"IQ" usa una Importance Matrix (imatrix) per comprimere a ~3.3 bit salvando i pesi più critici. "XS" = Extra Small.' },
+          { text: '.gguf', role: 'Formato File', desc: 'File unico pronto per llama.cpp, Ollama o LM Studio.' }
+        ]
+      },
+      {
+        label: 'Llama su Mac (MLX)',
+        parts: [
+          { text: 'Llama-3.3', role: 'Famiglia & Versione', desc: 'Famiglia di modelli open-weight di Meta, versione 3.3.' },
+          { text: '70B', role: 'Taglia (Parametri)', desc: '70 miliardi di parametri: modello denso grande e molto capace, richiede ~40 GB di RAM a 4-bit.' },
+          { text: 'Instruct', role: 'Addestramento Chat', desc: 'Pronto per rispondere a istruzioni e conversazioni.' },
+          { text: '4bit', role: 'Quantizzazione 4-bit', desc: 'Pesi compressi a 4 bit per parametro (riduce lo spazio da ~140 GB a ~40 GB).' },
+          { text: 'MLX', role: 'Formato Apple Silicon', desc: 'Formato nativo del framework MLX di Apple: gira direttamente su GPU/Memoria Unificata dei Mac M-series con ottima velocità.' }
+        ]
+      },
+      {
+        label: 'DeepSeek MoE (Server)',
+        parts: [
+          { text: 'DeepSeek-V3', role: 'Famiglia & Versione', desc: 'Modello open-weight di frontiera con architettura Mixture of Experts (MoE).' },
+          { text: '671B', role: 'Parametri Totali', desc: '671 miliardi di parametri complessivi contenuti nei file: determina quanta RAM/VRAM serve per caricarlo.' },
+          { text: 'A37B', role: 'Parametri Attivi (MoE)', desc: 'La "A" sta per Active: per ogni token generato il modello attiva solo 37 miliardi di parametri, risultando molto veloce.' },
+          { text: 'FP8', role: 'Precisione 8-bit Float', desc: 'Virgola mobile a 8 bit: standard nativo per GPU NVIDIA moderne (H100/RTX 4090+), dimezza la memoria rispetto a BF16.' },
+          { text: '.safetensors', role: 'Formato Master', desc: 'Formato sicuro standard su Hugging Face per motori server come vLLM, SGLang e PyTorch.' }
+        ]
+      }
+    ];
+
+    let activeDecoderEx = 0;
+    let activeDecoderPart = 4;
+
+    const decoderPresetsEl = document.getElementById('decoder-presets');
+    const decoderTokensEl = document.getElementById('decoder-tokens');
+    const decoderExplainEl = document.getElementById('decoder-explain');
+
+    function renderDecoder() {
+      const ex = decoderExamples[activeDecoderEx];
+      if (activeDecoderPart >= ex.parts.length) activeDecoderPart = 0;
+
+      decoderPresetsEl.innerHTML = decoderExamples.map((item, idx) => {
+        const active = idx === activeDecoderEx;
+        const cls = active
+          ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]'
+          : 'bg-[var(--content)] text-[var(--muted-foreground)] border-[var(--border)] hover:text-[var(--foreground)]';
+        return `<button data-ex="${idx}" class="dec-ex-btn px-3 py-1.5 rounded-lg border text-xs font-medium cursor-pointer ${cls}">${item.label}</button>`;
+      }).join('');
+
+      decoderPresetsEl.querySelectorAll('.dec-ex-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeDecoderEx = Number(btn.dataset.ex);
+          activeDecoderPart = 0;
+          renderDecoder();
+        });
+      });
+
+      decoderTokensEl.innerHTML = ex.parts.map((p, idx) => {
+        const isSel = idx === activeDecoderPart;
+        const tint = `chip-tint-${(idx % 6) + 1}`;
+        const ring = isSel ? 'ring-2 ring-[var(--primary)] font-bold' : 'opacity-85 hover:opacity-100';
+        const sep = idx < ex.parts.length - 1 && !ex.parts[idx + 1].text.startsWith('.')
+          ? '<span class="text-[var(--muted-foreground)] select-none">-</span>'
+          : '';
+        return `<button data-part="${idx}" class="dec-part-btn px-2.5 py-1.5 rounded-lg border ${tint} ${ring} text-xs sm:text-sm text-[var(--foreground)] cursor-pointer transition-all">${p.text}</button>${sep}`;
+      }).join('');
+
+      decoderTokensEl.querySelectorAll('.dec-part-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeDecoderPart = Number(btn.dataset.part);
+          renderDecoder();
+        });
+      });
+
+      const cur = ex.parts[activeDecoderPart];
+      decoderExplainEl.innerHTML = `
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="font-mono font-bold text-[var(--primary)]">${cur.text}</span>
+          <span class="text-xs px-2 py-0.5 rounded-full bg-[var(--content)] border border-[var(--border)] text-[var(--muted-foreground)]">${cur.role}</span>
+        </div>
+        <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">${cur.desc}</p>
+      `;
+    }
+    renderDecoder();
+
+    // --- Run Locally 4 Levels ---
+    const runLevels = [
+      {
+        title: 'Livello 1 — App Desktop con interfaccia grafica (LM Studio, Jan, GPT4All)',
+        desc: 'Il modo più semplice per iniziare senza toccare il terminale. Cerca un modello direttamente dentro l\'app (es. "Qwen 2.5 14B"): l\'app ti mostra un semaforo verde/giallo/rosso in base alla tua RAM e scarica il file GGUF o MLX compatibile con un clic.',
+        cmd: '1. Installa LM Studio → 2. Cerca "Qwen2.5-14B-Instruct" → 3. Scarica Q4_K_M → 4. Apri la tab Chat',
+        pro: 'Zero configurazione, stima automatica della RAM, supporta anche un server API locale.'
+      },
+      {
+        title: 'Livello 2 — Ollama (CLI semplice + API locale)',
+        desc: 'Perfetto per sviluppatori e per collegare editor/strumenti locali. Con un solo comando scarica la versione quantizzata (di default <code>Q4_K_M</code>), la carica in GPU/Metal automaticamente e avvia la chat.',
+        cmd: 'ollama run qwen2.5-coder:14b',
+        pro: 'Espone subito un\'API su localhost:11434 compatibile con centinaia di app, agenti e IDE.'
+      },
+      {
+        title: 'Livello 3 — Motori Nativi (llama.cpp, mlx-lm, DwarfStar ds4)',
+        desc: 'Per chi vuole il controllo totale: scegli tu il file esatto da Hugging Face, la dimensione della context window, quanti layer spostare su GPU (<code>-ngl</code>), la quantizzazione della KV Cache o l\'SSD streaming.',
+        cmd: 'llama-server -hf bartowski/Qwen2.5-14B-Instruct-GGUF:Q4_K_M --ctx-size 32768',
+        pro: 'Massima velocità, accesso immediato ai modelli appena usciti e ottimizzazioni spinte (come ds4 su grandi MoE).'
+      },
+      {
+        title: 'Livello 4 — Serving Multi-Utente (vLLM, SGLang)',
+        desc: 'Pensato per server Linux con GPU NVIDIA/AMD che devono servire molti utenti o agenti in parallelo. Usa il formato <code>.safetensors</code> (BF16/FP8) o <code>AWQ</code> con <em>Continuous Batching</em> e <em>PagedAttention</em>.',
+        cmd: 'vllm serve Qwen/Qwen2.5-32B-Instruct-AWQ --port 8000',
+        pro: 'Throughput elevatissimo per decine di richieste simultanee, non pensato per un singolo laptop.'
+      }
+    ];
+
+    const runBtns = document.querySelectorAll('.run-btn');
+    const runDetail = document.getElementById('run-level-detail');
+
+    function setRunLevel(idx) {
+      const lv = runLevels[idx];
+      runDetail.innerHTML = `
+        <div class="font-semibold">${lv.title}</div>
+        <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">${lv.desc}</p>
+        <div class="p-2.5 rounded-lg bg-[var(--card)] border border-[var(--border)] font-mono text-xs overflow-x-auto text-[var(--code-foreground)]">${lv.cmd}</div>
+        <div class="text-xs text-[var(--muted-foreground)]"><strong class="text-[var(--primary)]">Punto di forza:</strong> ${lv.pro}</div>
+      `;
+      runBtns.forEach((b, i) => {
+        if (i === idx) {
+          b.classList.add('border-[var(--primary)]', 'soft-primary');
+          b.classList.remove('border-[var(--border)]', 'bg-[var(--content)]');
+        } else {
+          b.classList.remove('border-[var(--primary)]', 'soft-primary');
+          b.classList.add('border-[var(--border)]', 'bg-[var(--content)]');
+        }
+      });
+    }
+    runBtns.forEach(b => b.addEventListener('click', () => setRunLevel(Number(b.dataset.level))));
+    setRunLevel(0);
+
+    // ===========================================================
+    // 6. TAB 5: DWARFSTAR (ds4) & RAM CALCULATOR
+    // ===========================================================
+    const ds4Pillars = [
+      {
+        title: '01. Quantizzazione Asimmetrica + Importance Matrix (imatrix)',
+        body: 'In un modello <strong>Mixture of Experts (MoE)</strong> da centinaia di miliardi di parametri, la maggior parte del peso in memoria sta negli "esperti" attivati a rotazione. DwarfStar comprime in modo aggressivo proprio quei <em>routed experts</em> (fino a 2-bit come <code>IQ2_XXS</code> / <code>Q2_K</code>, guidati da una <em>imatrix</em> che protegge i pesi più influenti), lasciando invece a precisione alta (Q8 o F16) i componenti più sensibili come l\'Attention e gli esperti condivisi. Risultato: modelli da ~284B entrano in ~90–100 GB mantenendo un\'ottima qualità.'
+      },
+      {
+        title: '02. Apple Silicon Metal (Unified Memory) & SSD Streaming',
+        body: 'Su Mac con Apple Silicon, CPU e GPU condividono la stessa <strong>Memoria Unificata</strong> ad alta banda (es. 96 GB, 128 GB o 512 GB): DwarfStar usa un backend <strong>Metal</strong> nativo in C (oltre a CUDA e ROCm) per macinare i tensori quantizzati direttamente lì. E se il modello supera comunque la RAM disponibile, supporta lo <strong>streaming da SSD NVMe</strong>, caricando al volo le righe dei pesi necessarie.'
+      },
+      {
+        title: '03. KV Cache persistente su disco',
+        body: 'Nelle sessioni lunghe di programmazione o analisi documenti, la <strong>KV Cache</strong> può occupare decine di gigabyte. DwarfStar gestisce la KV Cache anche su disco, permettendo di riutilizzare rapidamente prefissi lunghi tra una richiesta e l\'altra senza dover rifare il <em>Prefill</em> da zero né saturare tutta la RAM.'
+      },
+      {
+        title: '04. Stack completo orientato agli Agenti',
+        body: 'Invece di essere solo una libreria per caricare pesi, <code>ds4</code> include un server HTTP compatibile con le API <strong>OpenAI e Anthropic</strong>, gestione nativa del <strong>Tool Calling</strong> (chiamata di strumenti esterni) e un\'esperienza di <strong>coding agent</strong> integrata. Curiosità: antirez ha sviluppato gran parte del progetto collaborando attivamente con agenti AI di coding.'
+      }
+    ];
+
+    const ds4Btns = document.querySelectorAll('.ds4-btn');
+    const ds4Detail = document.getElementById('ds4-pillar-detail');
+
+    function setDs4Pillar(idx) {
+      const p = ds4Pillars[idx];
+      ds4Detail.innerHTML = `<div class="font-semibold">${p.title}</div><p class="text-[var(--muted-foreground)] leading-relaxed">${p.body}</p>`;
+      ds4Btns.forEach((b, i) => {
+        if (i === idx) {
+          b.classList.add('border-[var(--primary)]', 'soft-primary');
+          b.classList.remove('border-[var(--border)]', 'bg-[var(--content)]');
+        } else {
+          b.classList.remove('border-[var(--primary)]', 'soft-primary');
+          b.classList.add('border-[var(--border)]', 'bg-[var(--content)]');
+        }
+      });
+    }
+    ds4Btns.forEach(b => b.addEventListener('click', () => setDs4Pillar(Number(b.dataset.pillar))));
+    setDs4Pillar(0);
+
+    // RAM Calculator
+    const calcModel = document.getElementById('calc-model');
+    const calcQuant = document.getElementById('calc-quant');
+    const calcCtx = document.getElementById('calc-ctx');
+
+    function updateRamCalc() {
+      const paramsB = parseFloat(calcModel.value);
+      const bits = parseFloat(calcQuant.value);
+      const ctxK = parseFloat(calcCtx.value);
+
+      // Weights in GB: paramsB * (bits / 8) * ~1.06 overhead
+      const weightsGB = paramsB * (bits / 8) * 1.05;
+      // Approximate KV cache (modern GQA / MLA uses much less than vanilla attention)
+      const isMoeMla = paramsB >= 200;
+      const kvPerK = isMoeMla ? 0.08 : (paramsB >= 70 ? 0.32 : (paramsB >= 30 ? 0.22 : 0.12));
+      const kvGB = ctxK * kvPerK;
+      const totalGB = weightsGB + kvGB;
+
+      document.getElementById('calc-weights-gb').textContent = `${weightsGB.toFixed(1)} GB`;
+      document.getElementById('calc-kv-gb').textContent = `${kvGB.toFixed(1)} GB`;
+      document.getElementById('calc-total-gb').textContent = `${totalGB.toFixed(1)} GB`;
+
+      const scaleMax = Math.max(512, totalGB);
+      document.getElementById('calc-bar-weights').style.width = `${Math.min(100, (weightsGB / scaleMax) * 100)}%`;
+      document.getElementById('calc-bar-kv').style.width = `${Math.min(100, (kvGB / scaleMax) * 100)}%`;
+      document.getElementById('calc-ratio').textContent = `${totalGB.toFixed(0)} GB su scala ${scaleMax.toFixed(0)} GB`;
+
+      const hwEl = document.getElementById('calc-hw');
+      let hwText = '';
+      if (totalGB <= 12) {
+        hwText = '<strong>Hardware compatibile:</strong> Laptop moderno da 16 GB RAM o singola GPU consumer (es. RTX 3060/4070 12–16 GB).';
+      } else if (totalGB <= 28) {
+        hwText = '<strong>Hardware compatibile:</strong> Singola GPU top (RTX 4090 / 5090 24–32 GB) oppure Mac Apple Silicon da 32–48 GB.';
+      } else if (totalGB <= 115) {
+        hwText = '<strong>Hardware compatibile:</strong> MacBook Pro / Mac Studio Apple Silicon da <strong>96–128 GB</strong> di memoria unificata (il bersaglio tipico di <strong>DwarfStar ds4</strong>!) oppure server con 2–4 GPU.';
+      } else if (totalGB <= 460) {
+        hwText = '<strong>Hardware compatibile:</strong> Mac Studio 512 GB di memoria unificata oppure nodo server multi-GPU (es. 4×–8× H100/H200). Con SSD streaming è eseguibile più lentamente anche con meno RAM.';
+      } else {
+        hwText = '<strong>Hardware compatibile:</strong> Cluster Data Center multi-GPU (es. 8× H100/B200 da 80–192 GB ciascuna). Impossibile in locale senza quantizzazione spinta.';
+      }
+      hwEl.innerHTML = hwText;
+    }
+
+    calcModel.addEventListener('change', updateRamCalc);
+    calcQuant.addEventListener('change', updateRamCalc);
+    calcCtx.addEventListener('change', updateRamCalc);
+    updateRamCalc();
+
+    // ===========================================================
+    // 6. TAB 5: SEARCHABLE & FILTERABLE GLOSSARY
+    // ===========================================================
+    const glossaryItems = [
+      { term: 'LLM (Large Language Model)', cat: 'Architettura', def: 'Modello di intelligenza artificiale basato su reti neurali addestrato su enormi quantità di testo per comprendere e generare linguaggio naturale e codice.', ex: 'Es. Gemini, GPT, Claude, Llama.' },
+      { term: 'Token', cat: 'Architettura', def: 'L\'unità minima di testo elaborata da un LLM. Può essere una parola intera, una parte di parola o un segno di punteggiatura.', ex: 'In pratica: 1.000 token ≈ 700–750 parole in italiano. I costi delle API si pagano a token.' },
+      { term: 'Parametri / Pesi (Weights)', cat: 'Architettura', def: 'I miliardi di numeri interni appresi durante il training che determinano come il modello trasforma l\'input in output.', ex: 'Un modello "70B" ha 70 miliardi di parametri: più parametri spesso significano più capacità, ma richiedono più memoria.' },
+      { term: 'Transformer & Attention', cat: 'Architettura', def: 'L\'architettura neurale alla base degli LLM moderni. Il meccanismo di Attention permette al modello di pesare le relazioni tra tutte le parole della frase in parallelo.', ex: 'È ciò che permette al modello di capire a chi si riferisce un pronome lontano nel testo.' },
+      { term: 'Context Window', cat: 'Inferenza & Prompt', def: 'La quantità massima di token (prompt + documenti + risposta) che il modello può "tenere in mente" contemporaneamente in una singola richiesta.', ex: 'Una finestra da 1 milione di token può contenere interi libri o un\'intera codebase.' },
+      { term: 'Inferenza (Inference)', cat: 'Inferenza & Prompt', def: 'La fase di esecuzione in cui un modello già addestrato elabora un prompt e genera la risposta. I pesi sono congelati.', ex: 'Ogni volta che invii un messaggio in chat, stai eseguendo inferenza.' },
+      { term: 'Pre-training', cat: 'Addestramento', def: 'La prima e più costosa fase di addestramento, in cui il modello impara grammatica, fatti e ragionamento predicendo il token successivo su enormi corpus di testo.', ex: 'Produce il cosiddetto "Base Model".' },
+      { term: 'Fine-Tuning & LoRA', cat: 'Addestramento', def: 'Ulteriore addestramento di un modello già esistente su dati specifici di un dominio. LoRA (Low-Rank Adaptation) è una tecnica leggera che modifica solo una piccola frazione di parametri.', ex: 'Utile per adattare un modello a uno stile medico, legale o aziendale.' },
+      { term: 'RLHF / Alignment', cat: 'Addestramento', def: 'Reinforcement Learning from Human Feedback: tecnica di allineamento che insegna al modello a dare risposte utili, oneste e sicure secondo le preferenze umane.', ex: 'Trasforma un predittore di testo grezzo in un assistente collaborativo.' },
+      { term: 'Temperature & Top-P', cat: 'Inferenza & Prompt', def: 'Parametri di campionamento usati in inferenza per controllare la casualità della risposta. Temperature bassa = risposte prevedibili; alta = più creative.', ex: 'Temperature 0–0.2 per codice e dati; 0.7–1.0 per scrittura creativa.' },
+      { term: 'RAG (Retrieval-Augmented Generation)', cat: 'Tecniche & Agenti', def: 'Tecnica che cerca informazioni aggiornate o private in un database/documenti esterni e le inserisce nel prompt prima che l\'LLM risponda.', ex: 'Permette al modello di rispondere sui tuoi PDF aziendali senza riaddestrarlo.' },
+      { term: 'Prompt & System Prompt', cat: 'Inferenza & Prompt', def: 'Il prompt è il testo che invii al modello. Il System Prompt è un\'istruzione nascosta iniziale che definisce ruolo, regole e stile dell\'assistente.', ex: 'Es. System Prompt: "Sei un tutor di matematica paziente e rispondi in italiano".' },
+      { term: 'Allucinazione (Hallucination)', cat: 'Inferenza & Prompt', def: 'Quando un LLM genera un\'informazione falsa, inventata o non supportata dai fatti, ma scritta con tono sicuro e plausibile.', ex: 'Succede perché il modello ottimizza la plausibilità statistica, non la verifica fattuale.' },
+      { term: 'Chain-of-Thought (CoT) & Reasoning', cat: 'Tecniche & Agenti', def: 'Capacità del modello di scomporre un problema complesso in passaggi intermedi di ragionamento ("pensare ad alta voce") prima di dare la risposta finale.', ex: 'Migliora drasticamente i risultati in matematica, logica e programmazione.' },
+      { term: 'AI Agent & Tool Calling', cat: 'Tecniche & Agenti', def: 'Un LLM collegato a strumenti esterni (ricerca web, terminale, database, API) capace di pianificare, eseguire azioni, osservare i risultati e iterare fino all\'obiettivo.', ex: 'Invece di limitarsi a scrivere codice, un agente può eseguirlo, leggere gli errori e correggerlo.' },
+      { term: 'MoE (Mixture of Experts)', cat: 'Architettura', def: 'Architettura in cui il modello è diviso in tanti "esperti" specializzati, ma per ogni token ne attiva solo una piccola parte.', ex: 'Offre la qualità di un modello enorme con la velocità e il costo di inferenza di uno più piccolo.' },
+      { term: 'Quantizzazione (FP16, INT8, INT4)', cat: 'Hardware & Metriche', def: 'Tecnica di compressione che riduce la precisione numerica dei pesi (es. da 16 bit a 4 bit) per occupare meno memoria RAM/VRAM e accelerare l\'inferenza.', ex: 'Permette di far girare modelli da miliardi di parametri anche su un normale portatile.' },
+      { term: 'Embedding & Vector DB', cat: 'Tecniche & Agenti', def: 'Rappresentazione numerica del significato di un testo. I Vector Database archiviano questi vettori per fare ricerche "per significato" (ricerca semantica), usate nel RAG.', ex: 'Trova "automobile" anche se hai cercato "veicolo a quattro ruote".' },
+      { term: 'KV Cache', cat: 'Hardware & Metriche', def: 'Memoria temporanea usata durante l\'inferenza per salvare i calcoli di Attention dei token già elaborati, evitando di ricalcolarli da zero a ogni nuovo token.', ex: 'Rende la generazione molto più veloce, ma consuma molta memoria su contesti lunghi.' },
+      { term: 'Distillazione (Distillation)', cat: 'Addestramento', def: 'Tecnica in cui un modello piccolo ("studente") viene addestrato a imitare le risposte e il ragionamento di un modello molto più grande ("insegnante").', ex: 'Consente di ottenere modelli veloci ed economici con prestazioni sorprendentemente alte.' },
+      { term: 'DwarfStar (ds4)', cat: 'Hardware & Metriche', def: 'Motore di inferenza locale nativo in C creato da Salvatore Sanfilippo (antirez), ottimizzato per pochi modelli MoE open-weight di fascia altissima tramite quantizzazione asimmetrica (fino a 2-bit), Metal/CUDA/ROCm, SSD streaming e KV cache su disco.', ex: 'Permette di far girare modelli da ~284B parametri su un Mac da 128 GB con coding agent integrato.' },
+      { term: 'GGUF, llama.cpp & Ollama', cat: 'Hardware & Metriche', def: 'L\'ecosistema standard per eseguire LLM in locale: llama.cpp è il motore open-source in C/C++, GGUF è il formato file universale per i pesi quantizzati, Ollama è l\'interfaccia semplice per scaricarli e avviarli.', ex: 'Con un solo comando puoi scaricare e chattare con decine di modelli diversi offline.' },
+      { term: 'Open Weights vs Open Source', cat: 'Addestramento', def: '"Open Weights" significa che i pesi del modello sono scaricabili e eseguibili localmente, ma dataset e codice di training restano privati. "Open Source" in senso stretto rilascia anche dati, codice e licenza permissiva.', ex: 'Llama, DeepSeek e Qwen sono famosi modelli open-weights.' },
+      { term: 'MCP (Model Context Protocol)', cat: 'Tecniche & Agenti', def: 'Protocollo standard aperto per collegare in modo uniforme un LLM o un agente AI a strumenti esterni, file locali, database, calendari e API.', ex: 'È come una "porta USB-C" per connettere qualsiasi assistente AI ai tuoi tool senza scrivere integrazioni ad hoc.' },
+      { term: 'Speculative Decoding', cat: 'Inferenza & Prompt', def: 'Tecnica di accelerazione in cui un modello piccolo e velocissimo ("draft") indovina 4–6 token in anticipo e il modello grande li verifica tutti in parallelo in un solo passaggio.', ex: 'Può raddoppiare la velocità di generazione senza cambiare minimamente la qualità finale.' },
+      { term: 'Test-Time Compute', cat: 'Inferenza & Prompt', def: 'La strategia di spendere più potenza di calcolo durante l\'inferenza (lasciando al modello il tempo di generare catene di ragionamento, verificare ipotesi e correggersi) invece di aumentare solo la dimensione del training.', ex: 'È il principio dietro i modelli di reasoning moderni per risolvere problemi difficili di matematica e codice.' },
+      { term: 'Multimodalità (VLM)', cat: 'Architettura', def: 'Capacità di un modello di comprendere e generare non solo testo, ma anche immagini, audio e video nello stesso spazio di rappresentazione.', ex: 'Puoi inviare uno screenshot di un errore o un grafico e chiedere al modello di spiegarlo.' },
+      { term: 'Memory Bandwidth (Banda di Memoria)', cat: 'Hardware & Metriche', def: 'La velocità (in GB/s) con cui la GPU o la memoria unificata riesce a trasferire i pesi del modello ai core di calcolo. È il vero collo di bottiglia nella fase di Decode locale.', ex: 'Ecco perché un Mac con banda da 400–800 GB/s genera token molto più velocemente di un PC con RAM standard da 80 GB/s.' },
+      { term: 'Harness (Agent & Eval Harness)', cat: 'Tecniche & Agenti', def: 'Il software costruito attorno a un LLM per renderlo operativo o testabile. Un "Agent Harness" gestisce loop, strumenti, sandbox, permessi e contesto; un "Evaluation Harness" esegue benchmark automatici e riproducibili.', ex: 'Claude Code, Cursor e Antigravity sono Agent Harness; SWE-bench e lm-evaluation-harness sono Eval Harness.' }
+    ];
+
+    // ===========================================================
+    // 7. TAB 6: HARNESS LAYERS & LOOP SIMULATOR
+    // ===========================================================
+    const harnessLayers = [
+      {
+        title: '01. Context Engineering & System Prompt',
+        body: 'Prima di ogni chiamata all\'LLM, l\'harness costruisce il pacchetto di contesto: istruzioni di sistema, regole del progetto, elenco degli strumenti disponibili (schema JSON dei tool) e cronologia rilevante.',
+        without: 'Senza questo strato il modello non sa che ruolo ha, quali strumenti esistono né quali convenzioni seguire nel tuo progetto.'
+      },
+      {
+        title: '02. Agent Loop & Stop Conditions',
+        body: 'È il ciclo <code>while</code> che orchestra tutto: chiama l\'LLM → controlla se ha chiesto un tool → esegue il tool → aggiunge il risultato alla conversazione → richiama l\'LLM finché il task è finito o si raggiunge un limite di step/budget.',
+        without: 'Senza loop l\'LLM risponderebbe una sola volta con del testo statico e si fermerebbe senza verificare nulla.'
+      },
+      {
+        title: '03. Tool Execution, MCP & Sandbox',
+        body: 'L\'LLM non tocca mai davvero il disco o il terminale: emette solo una richiesta testuale (es. <code>run_command("pytest")</code>). È l\'harness a eseguirla in modo sicuro (spesso dentro una <strong>sandbox</strong> isolata) e a catturare stdout/stderr.',
+        without: 'Senza sandbox e tool runner l\'agente sarebbe cieco oppure potrebbe eseguire comandi distruttivi sul sistema.'
+      },
+      {
+        title: '04. Guardrail, Permessi & Error Recovery',
+        body: 'Intercetta azioni sensibili per chiedere conferma all\'utente, gestisce errori di rete o rate-limit con retry automatici, taglia output troppo lunghi e rileva se il modello sta girando in tondo.',
+        without: 'Un singolo errore di API o un file di log da 50 MB farebbe crashare l\'intera sessione.'
+      },
+      {
+        title: '05. Compaction, Memoria & Subagenti',
+        body: 'Quando una sessione lunga si avvicina al limite della <strong>Context Window</strong>, l\'harness riassume automaticamente i vecchi passaggi (<em>compaction</em>), salva note persistenti o delega sottocompiti a subagenti con contesto pulito.',
+        without: 'Dopo pochi file letti la finestra di contesto si saturerebbe e il modello "dimenticherebbe" l\'obiettivo iniziale.'
+      }
+    ];
+
+    const hlBtns = document.querySelectorAll('.hl-btn');
+    const hlDetail = document.getElementById('harness-layer-detail');
+
+    function setHarnessLayer(idx) {
+      const l = harnessLayers[idx];
+      hlDetail.innerHTML = `
+        <div class="font-semibold">${l.title}</div>
+        <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">${l.body}</p>
+        <div class="pt-1.5 border-t border-[var(--card-border)] text-xs text-[var(--muted-foreground)]"><strong class="text-[var(--warning)]">Senza questo pezzo:</strong> ${l.without}</div>
+      `;
+      hlBtns.forEach((b, i) => {
+        if (i === idx) {
+          b.classList.add('border-[var(--primary)]', 'soft-primary');
+          b.classList.remove('border-[var(--border)]', 'bg-[var(--content)]');
+        } else {
+          b.classList.remove('border-[var(--primary)]', 'soft-primary');
+          b.classList.add('border-[var(--border)]', 'bg-[var(--content)]');
+        }
+      });
+    }
+    hlBtns.forEach(b => b.addEventListener('click', () => setHarnessLayer(Number(b.dataset.layer))));
+    setHarnessLayer(0);
+
+    // Harness Loop Simulator
+    const hloopSteps = [
+      {
+        actor: 'Utente → Harness',
+        title: '1. Assemblaggio del contesto',
+        desc: 'Tu scrivi "Correggi il bug in app.py". L\'<strong>Harness</strong> non manda solo quella frase: allega il System Prompt, l\'elenco dei tool (<code>read_file</code>, <code>edit_file</code>, <code>run_command</code>) e la directory di lavoro.',
+        payload: 'POST /v1/messages { system: "...", tools: [read_file, edit_file, run_command], user: "Correggi il bug in app.py" }'
+      },
+      {
+        actor: 'LLM (Modello)',
+        title: '2. L\'LLM decide di leggere il file',
+        desc: 'Il modello non può aprire il file da solo. Genera invece una risposta strutturata (<strong>Tool Call</strong>) chiedendo all\'harness di farlo per lui.',
+        payload: 'tool_call → read_file({ path: "app.py" })'
+      },
+      {
+        actor: 'Harness (Runtime)',
+        title: '3. L\'Harness esegue il tool',
+        desc: 'L\'<strong>Harness</strong> intercetta la richiesta, verifica che <code>app.py</code> sia dentro il workspace consentito, legge il file dal disco e rimanda il testo all\'LLM come nuovo messaggio.',
+        payload: 'tool_result → "def dividi(a, b): return a / b  # manca controllo b == 0"'
+      },
+      {
+        actor: 'LLM → Harness',
+        title: '4. Modifica del file e test in Sandbox',
+        desc: 'L\'LLM propone <code>edit_file</code> e poi <code>run_command("pytest")</code>. L\'<strong>Harness</strong> applica la modifica, avvia <code>pytest</code> dentro una <strong>sandbox</strong> sicura e raccoglie l\'output.',
+        payload: 'sandbox $ pytest  →  "3 passed in 0.14s" (exit code 0)'
+      },
+      {
+        actor: 'LLM → Utente',
+        title: '5. Risposta finale & fine del loop',
+        desc: 'Visto che i test passano, l\'LLM genera solo testo (nessuna nuova Tool Call). L\'<strong>Harness</strong> rileva la condizione di stop, chiude il ciclo e ti mostra la risposta finale.',
+        payload: 'Risposta: "Ho aggiunto il controllo per b == 0 in app.py e tutti e 3 i test ora passano."'
+      }
+    ];
+
+    let hloopIdx = 0;
+    const hloopList = document.getElementById('hloop-steps-list');
+    const hloopDetail = document.getElementById('hloop-detail');
+    const hloopActor = document.getElementById('hloop-actor-badge');
+    const hloopProgress = document.getElementById('hloop-progress');
+    const hloopPrev = document.getElementById('hloop-prev');
+    const hloopNext = document.getElementById('hloop-next');
+
+    function renderHloop() {
+      hloopList.innerHTML = hloopSteps.map((s, i) => {
+        const isCur = i === hloopIdx;
+        const isDone = i < hloopIdx;
+        const cls = isCur
+          ? 'border-[var(--primary)] soft-primary font-semibold'
+          : (isDone ? 'border-[var(--border)] bg-[var(--content)] opacity-85' : 'border-[var(--border)] bg-[var(--content)] opacity-55');
+        return `<button data-hstep="${i}" class="hstep-item w-full text-left px-3 py-2 rounded-lg border text-xs cursor-pointer flex items-center justify-between gap-2 ${cls}">
+          <span>${s.title}</span>
+          <span class="font-mono text-[var(--muted-foreground)] shrink-0">${isDone ? '✓' : (isCur ? '●' : '○')}</span>
+        </button>`;
+      }).join('');
+
+      hloopList.querySelectorAll('.hstep-item').forEach(btn => {
+        btn.addEventListener('click', () => { hloopIdx = Number(btn.dataset.hstep); renderHloop(); });
+      });
+
+      const cur = hloopSteps[hloopIdx];
+      hloopDetail.innerHTML = `
+        <div class="text-sm font-bold">${cur.title}</div>
+        <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">${cur.desc}</p>
+        <div class="p-2.5 rounded-lg bg-[var(--card)] border border-[var(--border)] font-mono text-xs overflow-x-auto text-[var(--code-foreground)]">${cur.payload}</div>
+      `;
+      hloopActor.innerHTML = `Attore attivo: <strong class="text-[var(--primary)]">${cur.actor}</strong>`;
+      hloopProgress.textContent = `Passo ${hloopIdx + 1} / ${hloopSteps.length}`;
+      hloopPrev.disabled = hloopIdx === 0;
+      hloopNext.disabled = hloopIdx === hloopSteps.length - 1;
+    }
+
+    hloopPrev.addEventListener('click', () => { if (hloopIdx > 0) { hloopIdx--; renderHloop(); } });
+    hloopNext.addEventListener('click', () => { if (hloopIdx < hloopSteps.length - 1) { hloopIdx++; renderHloop(); } });
+    document.getElementById('hloop-reset').addEventListener('click', () => { hloopIdx = 0; renderHloop(); });
+    renderHloop();
+
+    const categories = ['Tutti', 'Architettura', 'Addestramento', 'Inferenza & Prompt', 'Tecniche & Agenti', 'Hardware & Metriche'];
+    let activeCat = 'Tutti';
+
+    const filtersEl = document.getElementById('glossary-filters');
+    const searchEl = document.getElementById('glossary-search');
+    const gridEl = document.getElementById('glossary-grid');
+    const emptyEl = document.getElementById('glossary-empty');
+    const shownEl = document.getElementById('glossary-shown');
+    document.getElementById('glossary-count-badge').textContent = glossaryItems.length;
+
+    function renderFilters() {
+      filtersEl.innerHTML = categories.map(cat => {
+        const active = cat === activeCat;
+        const cls = active
+          ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]'
+          : 'bg-[var(--content)] text-[var(--muted-foreground)] border-[var(--border)] hover:text-[var(--foreground)]';
+        return `<button data-cat="${cat}" class="gl-cat whitespace-nowrap px-3 py-1 rounded-full border text-xs font-medium cursor-pointer ${cls}">${cat}</button>`;
+      }).join('');
+
+      filtersEl.querySelectorAll('.gl-cat').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeCat = btn.dataset.cat;
+          renderFilters();
+          renderGlossary();
+        });
+      });
+    }
+
+    function renderGlossary() {
+      const q = searchEl.value.trim().toLowerCase();
+      const filtered = glossaryItems.filter(item => {
+        const matchCat = activeCat === 'Tutti' || item.cat === activeCat;
+        const matchQ = !q || item.term.toLowerCase().includes(q) || item.def.toLowerCase().includes(q) || item.ex.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+
+      shownEl.textContent = filtered.length;
+      emptyEl.classList.toggle('hidden', filtered.length > 0);
+      gridEl.classList.toggle('hidden', filtered.length === 0);
+
+      gridEl.innerHTML = filtered.map(item => `
+        <article class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2 flex flex-col justify-between">
+          <div class="space-y-1.5">
+            <div class="flex items-start justify-between gap-2">
+              <h3 class="text-sm font-bold text-[var(--foreground)]">${item.term}</h3>
+              <span class="shrink-0 text-xs px-2 py-0.5 rounded-full bg-[var(--content)] border border-[var(--border)] text-[var(--muted-foreground)]">${item.cat}</span>
+            </div>
+            <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">${item.def}</p>
+          </div>
+          <div class="pt-2 border-t border-[var(--card-border)] text-xs text-[var(--foreground)]">
+            <span class="font-semibold text-[var(--primary)]">In pratica:</span> ${item.ex}
+          </div>
+        </article>
+      `).join('');
+    }
+
+    searchEl.addEventListener('input', renderGlossary);
+    renderFilters();
+    renderGlossary();
+  </script>
+</body>
+</html>

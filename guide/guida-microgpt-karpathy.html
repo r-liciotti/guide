@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>microgpt: la guida nello stile di Andrej Karpathy</title>
+  <link rel="stylesheet" href="../assets/theme.css" />
+  <script src="../assets/guide-shell.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    html { scroll-behavior: smooth; }
+    .soft-primary { background-color: color-mix(in srgb, var(--primary) 11%, transparent); border-color: color-mix(in srgb, var(--primary) 32%, transparent); }
+    .soft-success { background-color: color-mix(in srgb, var(--success) 12%, transparent); border-color: color-mix(in srgb, var(--success) 35%, transparent); }
+    .soft-warning { background-color: color-mix(in srgb, var(--warning) 12%, transparent); border-color: color-mix(in srgb, var(--warning) 35%, transparent); }
+    .chip-tint-1 { background-color: color-mix(in srgb, var(--chart-1) 18%, transparent); border-color: color-mix(in srgb, var(--chart-1) 50%, transparent); }
+    .chip-tint-2 { background-color: color-mix(in srgb, var(--chart-2) 18%, transparent); border-color: color-mix(in srgb, var(--chart-2) 50%, transparent); }
+    .chip-tint-3 { background-color: color-mix(in srgb, var(--chart-3) 18%, transparent); border-color: color-mix(in srgb, var(--chart-3) 50%, transparent); }
+    .chip-tint-4 { background-color: color-mix(in srgb, var(--chart-4) 18%, transparent); border-color: color-mix(in srgb, var(--chart-4) 50%, transparent); }
+    .chip-tint-5 { background-color: color-mix(in srgb, var(--chart-5) 18%, transparent); border-color: color-mix(in srgb, var(--chart-5) 50%, transparent); }
+    .chip-tint-6 { background-color: color-mix(in srgb, var(--chart-6) 18%, transparent); border-color: color-mix(in srgb, var(--chart-6) 50%, transparent); }
+    pre {
+      background-color: var(--content);
+      border: 1px solid var(--border);
+      border-radius: 0.625rem;
+      padding: 0.9rem 1rem;
+      overflow-x: auto;
+      font-size: 0.78rem;
+      line-height: 1.55;
+      color: var(--code-foreground);
+    }
+    code.inline {
+      background-color: var(--content);
+      border: 1px solid var(--card-border);
+      border-radius: 0.3rem;
+      padding: 0.08rem 0.35rem;
+      font-size: 0.85em;
+      color: var(--code-foreground);
+    }
+    .code-comment { color: var(--muted-foreground); }
+    .code-kw { color: var(--chart-1); font-weight: 600; }
+    .code-fn { color: var(--chart-2); font-weight: 600; }
+    .code-str { color: var(--chart-4); }
+    .code-num { color: var(--chart-3); }
+    .thin-scrollbar { scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+    .thin-scrollbar::-webkit-scrollbar { height: 5px; }
+    .thin-scrollbar::-webkit-scrollbar-track { background: transparent; }
+    .thin-scrollbar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 9999px; }
+    .toc-link:hover { color: var(--foreground); background-color: var(--accent); }
+    .step-btn[aria-pressed="true"] {
+      background-color: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+    .step-btn[aria-pressed="false"] {
+      background-color: var(--content);
+      color: var(--foreground);
+      border-color: var(--border);
+    }
+    .step-btn[aria-pressed="false"]:hover {
+      background-color: var(--accent);
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-8">
+
+    <!-- ========================================================= -->
+    <!-- HERO / INTRODUZIONE STILE KARPATHY                        -->
+    <!-- ========================================================= -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-7 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border soft-primary font-medium text-[var(--foreground)]">
+          Guida in italiano · da Andrej Karpathy (12 feb 2026)
+        </span>
+        <span class="font-mono">200 righe · 0 dipendenze · 4.192 parametri</span>
+      </div>
+
+      <div class="space-y-2">
+        <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">
+          microgpt: un GPT intero ridotto all'osso
+        </h1>
+        <p class="text-sm sm:text-base text-[var(--muted-foreground)] leading-relaxed">
+          Questa è una breve guida a <code class="inline">microgpt</code>, il mio progetto d'arte: un singolo file da 200 righe di Python puro, senza alcuna dipendenza, che addestra e fa girare in inferenza un GPT completo. Dentro c'è l'intero contenuto algoritmico necessario: dataset di documenti, tokenizer, motore di autograd, una rete neurale stile GPT-2, l'ottimizzatore Adam, il loop di training e il loop di inferenza.
+        </p>
+        <p class="text-sm sm:text-base text-[var(--foreground)] leading-relaxed">
+          <strong>Tutto il resto è solo efficienza.</strong> Non riesco a semplificarlo più di così. È il culmine di vari progetti (<em>micrograd</em>, <em>makemore</em>, <em>nanoGPT</em>, ecc.) e di un'ossessione lunga dieci anni per spogliare gli LLM fino alla loro essenza nuda — e, onestamente, penso sia bellissimo 🥹. Sta persino perfetto spezzato su 3 colonne.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap gap-2 text-xs pt-1">
+        <a href="https://karpathy.github.io/2026/02/12/microgpt/" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--link)] hover:bg-[var(--accent)]">
+          Articolo originale ↗
+        </a>
+        <a href="https://gist.github.com/karpathy/8627fe009c40f57531cb18360106ce95" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--link)] hover:bg-[var(--accent)]">
+          Sorgente microgpt.py (Gist) ↗
+        </a>
+        <a href="https://karpathy.ai/microgpt.html" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--link)] hover:bg-[var(--accent)]">
+          Versione web interattiva ↗
+        </a>
+      </div>
+
+      <!-- Indice rapido scorrevole -->
+      <nav aria-label="Indice delle sezioni" class="flex items-center gap-1.5 overflow-x-auto thin-scrollbar pt-3 border-t border-[var(--card-border)] text-xs">
+        <a href="#dataset" class="toc-link whitespace-nowrap px-2.5 py-1 rounded-md border border-[var(--border)] text-[var(--muted-foreground)]">1. Dataset</a>
+        <a href="#tokenizer" class="toc-link whitespace-nowrap px-2.5 py-1 rounded-md border border-[var(--border)] text-[var(--muted-foreground)]">2. Tokenizer</a>
+        <a href="#autograd" class="toc-link whitespace-nowrap px-2.5 py-1 rounded-md border border-[var(--border)] text-[var(--muted-foreground)]">3. Autograd</a>
+        <a href="#parameters" class="toc-link whitespace-nowrap px-2.5 py-1 rounded-md border border-[var(--border)] text-[var(--muted-foreground)]">4. Parametri</a>
+        <a href="#architecture" class="toc-link whitespace-nowrap px-2.5 py-1 rounded-md border border-[var(--border)] text-[var(--muted-foreground)]">5. Architettura</a>
+        <a href="#training" class="toc-link whitespace-nowrap px-2.5 py-1 rounded-md border border-[var(--border)] text-[var(--muted-foreground)]">6. Training loop</a>
+        <a href="#inference" class="toc-link whitespace-nowrap px-2.5 py-1 rounded-md border border-[var(--border)] text-[var(--muted-foreground)]">7. Inferenza</a>
+        <a href="#progression" class="toc-link whitespace-nowrap px-2.5 py-1 rounded-md border border-[var(--border)] text-[var(--muted-foreground)]">8. Progressione</a>
+        <a href="#real-stuff" class="toc-link whitespace-nowrap px-2.5 py-1 rounded-md border border-[var(--border)] text-[var(--muted-foreground)]">9. La roba vera</a>
+        <a href="#faq" class="toc-link whitespace-nowrap px-2.5 py-1 rounded-md border border-[var(--border)] text-[var(--muted-foreground)]">10. FAQ</a>
+      </nav>
+    </header>
+
+    <!-- ========================================================= -->
+    <!-- 1. DATASET                                                -->
+    <!-- ========================================================= -->
+    <section id="dataset" class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-6 space-y-4">
+      <div class="space-y-1">
+        <div class="text-xs font-mono text-[var(--primary)]">01 · IL CARBURANTE</div>
+        <h2 class="text-xl font-bold">Dataset</h2>
+      </div>
+
+      <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
+        Il carburante dei Large Language Model è un flusso di testo, opzionalmente spezzato in un insieme di documenti. Nelle applicazioni in produzione ogni documento è una pagina web pescata da internet; qui per <code class="inline">microgpt</code> usiamo un esempio molto più leggero: <strong>32.000 nomi propri</strong>, uno per riga.
+      </p>
+
+      <pre><code><span class="code-comment"># Sia dato un dataset di input `docs`: una list[str] di documenti (es. una lista di nomi)</span>
+<span class="code-kw">if not</span> os.path.exists(<span class="code-str">'input.txt'</span>):
+    <span class="code-kw">import</span> urllib.request
+    names_url = <span class="code-str">'https://raw.githubusercontent.com/karpathy/makemore/refs/heads/master/names.txt'</span>
+    urllib.request.urlretrieve(names_url, <span class="code-str">'input.txt'</span>)
+docs = [l.strip() <span class="code-kw">for</span> l <span class="code-kw">in</span> open(<span class="code-str">'input.txt'</span>).read().strip().split(<span class="code-str">'\n'</span>) <span class="code-kw">if</span> l.strip()]
+random.shuffle(docs)
+print(<span class="code-str">f"num docs: {len(docs)}"</span>)  <span class="code-comment"># 32033</span></code></pre>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+        <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-2">
+          <div class="font-semibold text-[var(--foreground)]">Com'è fatto il dataset (input)</div>
+          <div class="font-mono text-[var(--muted-foreground)] leading-relaxed">
+            emma<br/>olivia<br/>ava<br/>isabella<br/>sophia<br/>charlotte<br/>mia · amelia · harper … (~32.000 nomi)
+          </div>
+        </div>
+        <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-2">
+          <div class="font-semibold text-[var(--primary)]">Spoiler di quello che genererà ("allucinerà"!)</div>
+          <div class="font-mono text-[var(--foreground)] leading-relaxed">
+            kamon · ann · karai · jaire · vialan<br/>karia · yeran · anna · areli · kaina<br/>konna · keylen · liole · alerin · earan<br/>lenne · kana · lara · alela · anton
+          </div>
+        </div>
+      </div>
+
+      <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
+        Sembra poca roba, ma <strong>dal punto di vista di un modello come ChatGPT, la tua conversazione con lui è soltanto un "documento" dalla forma un po' buffa.</strong> Quando inizi il documento con il tuo prompt, la risposta del modello — vista da dentro — è puramente un completamento statistico di quel documento.
+      </p>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 2. TOKENIZER + MINI-LAB INTERATTIVO                       -->
+    <!-- ========================================================= -->
+    <section id="tokenizer" class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-6 space-y-4">
+      <div class="space-y-1">
+        <div class="text-xs font-mono text-[var(--primary)]">02 · DA LETTERE A SIMBOLI</div>
+        <h2 class="text-xl font-bold">Tokenizer</h2>
+      </div>
+
+      <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
+        Sotto il cofano le reti neurali lavorano con numeri, non con caratteri. Quindi ci serve un modo per convertire il testo in una sequenza di interi (<em>token id</em>) e tornare indietro. I tokenizer da produzione come <code class="inline">tiktoken</code> (usato da GPT-4) lavorano su blocchi di caratteri per efficienza, ma il tokenizer più semplice possibile assegna semplicemente un intero a ogni carattere unico nel dataset:
+      </p>
+
+      <pre><code><span class="code-comment"># Sia dato un Tokenizer per tradurre stringhe in simboli discreti e viceversa</span>
+uchars = sorted(set(<span class="code-str">''</span>.join(docs)))  <span class="code-comment"># i caratteri unici diventano id 0..n-1</span>
+BOS = len(uchars)                    <span class="code-comment"># token speciale Beginning of Sequence (BOS)</span>
+vocab_size = len(uchars) + <span class="code-num">1</span>         <span class="code-comment"># totale token unici: 26 lettere + 1 (BOS) = 27</span>
+print(<span class="code-str">f"vocab size: {vocab_size}"</span>)</code></pre>
+
+      <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
+        Nota una cosa fondamentale: i valori numerici <code class="inline">0, 1, 2…</code> non hanno <strong>alcun significato matematico</strong>. Ogni token è solo un simbolo discreto distinto: invece che numeri avrebbero potuto essere emoji diverse. In più aggiungiamo un token speciale chiamato <code class="inline">BOS</code> (<em>Beginning of Sequence</em>) che fa da delimitatore: dice al modello "qui inizia/finisce un nuovo documento". Durante il training ogni nome viene incartato tra due <code class="inline">BOS</code>: <code class="inline">[BOS, e, m, m, a, BOS]</code>. Così il modello impara che <code class="inline">BOS</code> apre un nome e un altro <code class="inline">BOS</code> lo chiude. Totale vocabolario: <strong>27</strong>.
+      </p>
+
+      <!-- Mini-Lab Tokenizer -->
+      <div class="p-4 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="text-xs font-semibold">🧪 Prova dal vivo: come vede un nome microgpt?</div>
+          <div class="flex items-center gap-1.5 text-xs">
+            <button type="button" data-tok="emma" class="tok-demo-btn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] cursor-pointer">emma</button>
+            <button type="button" data-tok="kamon" class="tok-demo-btn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] cursor-pointer">kamon</button>
+            <button type="button" data-tok="riccardo" class="tok-demo-btn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] cursor-pointer">riccardo</button>
+          </div>
+        </div>
+        <input id="mg-tok-input" type="text" value="emma" maxlength="16" placeholder="Scrivi un nome (lettere a-z)..." class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] font-mono text-sm focus:outline-none focus:border-[var(--primary)]" />
+        <div class="space-y-1.5">
+          <div class="text-xs text-[var(--muted-foreground)]">Sequenza tokenizzata (con <code class="inline">BOS = 26</code> ai due lati):</div>
+          <div id="mg-tok-chips" class="flex flex-wrap gap-1.5"></div>
+        </div>
+        <div class="space-y-1.5 pt-1 border-t border-[var(--card-border)]">
+          <div class="text-xs text-[var(--muted-foreground)]">Esempi di addestramento <code class="inline">(input → target)</code> generati da questo singolo nome:</div>
+          <div id="mg-tok-pairs" class="flex flex-wrap gap-1.5 font-mono text-xs"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 3. AUTOGRAD + LAB INTERATTIVO VALUE                       -->
+    <!-- ========================================================= -->
+    <section id="autograd" class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-6 space-y-4">
+      <div class="space-y-1">
+        <div class="text-xs font-mono text-[var(--primary)]">03 · I MATTONCINI LEGO DEI GRADIENTI</div>
+        <h2 class="text-xl font-bold">Autograd</h2>
+      </div>
+
+      <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
+        Per addestrare una rete neurale ci servono i <strong>gradienti</strong>: per ogni singolo parametro nel modello dobbiamo sapere <em>"se do una spintarella a questo numero verso l'alto, la loss sale o scende, e di quanto?"</em>. Il grafo di calcolo ha tantissimi input (i parametri e i token), ma si restringe fino a un unico numero scalare in uscita: la <strong>loss</strong>. La backpropagation parte da quell'unico numero e cammina all'indietro usando la regola della catena (<em>chain rule</em>). In produzione ci pensa PyTorch. Qui la scriviamo da zero in una singola classe chiamata <code class="inline">Value</code>:
+      </p>
+
+      <pre><code><span class="code-kw">class</span> <span class="code-fn">Value</span>:
+    __slots__ = (<span class="code-str">'data'</span>, <span class="code-str">'grad'</span>, <span class="code-str">'_children'</span>, <span class="code-str">'_local_grads'</span>)
+
+    <span class="code-kw">def</span> <span class="code-fn">__init__</span>(self, data, children=(), local_grads=()):
+        self.data = data                <span class="code-comment"># valore scalare calcolato nel forward pass</span>
+        self.grad = <span class="code-num">0</span>                   <span class="code-comment"># derivata della loss rispetto a questo nodo (backward)</span>
+        self._children = children       <span class="code-comment"># nodi figli da cui è stato calcolato</span>
+        self._local_grads = local_grads <span class="code-comment"># derivata locale rispetto a ciascun figlio</span>
+
+    <span class="code-kw">def</span> <span class="code-fn">__add__</span>(self, other):
+        other = other <span class="code-kw">if</span> isinstance(other, Value) <span class="code-kw">else</span> Value(other)
+        <span class="code-kw">return</span> Value(self.data + other.data, (self, other), (<span class="code-num">1</span>, <span class="code-num">1</span>))
+
+    <span class="code-kw">def</span> <span class="code-fn">__mul__</span>(self, other):
+        other = other <span class="code-kw">if</span> isinstance(other, Value) <span class="code-kw">else</span> Value(other)
+        <span class="code-kw">return</span> Value(self.data * other.data, (self, other), (other.data, self.data))
+
+    <span class="code-kw">def</span> <span class="code-fn">__pow__</span>(self, other): <span class="code-kw">return</span> Value(self.data**other, (self,), (other * self.data**(other-<span class="code-num">1</span>),))
+    <span class="code-kw">def</span> <span class="code-fn">log</span>(self): <span class="code-kw">return</span> Value(math.log(self.data), (self,), (<span class="code-num">1</span>/self.data,))
+    <span class="code-kw">def</span> <span class="code-fn">exp</span>(self): <span class="code-kw">return</span> Value(math.exp(self.data), (self,), (math.exp(self.data),))
+    <span class="code-kw">def</span> <span class="code-fn">relu</span>(self): <span class="code-kw">return</span> Value(max(<span class="code-num">0</span>, self.data), (self,), (float(self.data > <span class="code-num">0</span>),))
+    <span class="code-comment"># ... più gli operator overload: __neg__, __radd__, __sub__, __rmul__, __truediv__ ...</span>
+
+    <span class="code-kw">def</span> <span class="code-fn">backward</span>(self):
+        topo, visited = [], set()
+        <span class="code-kw">def</span> <span class="code-fn">build_topo</span>(v):
+            <span class="code-kw">if</span> v <span class="code-kw">not in</span> visited:
+                visited.add(v)
+                <span class="code-kw">for</span> child <span class="code-kw">in</span> v._children:
+                    build_topo(child)
+                topo.append(v)
+        build_topo(self)
+        self.grad = <span class="code-num">1</span>
+        <span class="code-kw">for</span> v <span class="code-kw">in</span> reversed(topo):
+            <span class="code-kw">for</span> child, local_grad <span class="code-kw">in</span> zip(v._children, v._local_grads):
+                child.grad += local_grad * v.grad  <span class="code-comment"># += perché un nodo può ramificarsi!</span></code></pre>
+
+      <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
+        Pensa a ogni operazione come a un <strong>piccolo mattoncino LEGO</strong>: prende degli input, sputa fuori un output (forward pass) e si ricorda quanto cambierebbe il suo output se muovessi leggermente ciascuno dei suoi input (gradiente locale). Tutto quello che fa <code class="inline">backward()</code> è camminare all'indietro e moltiplicare due numeri alla volta:
+      </p>
+
+      <div class="p-3.5 rounded-xl border soft-primary text-sm space-y-1.5">
+        <div class="font-mono text-xs sm:text-sm font-semibold">∂L / ∂c &nbsp;+=&nbsp; (∂v / ∂c) · (∂L / ∂v)</div>
+        <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">
+          Sembra spaventoso se non digerisci il calcolo differenziale, ma è letteralmente questo: <strong>"se un'auto va al doppio della velocità di una bicicletta, e la bicicletta va 4 volte più veloce di un pedone, allora l'auto va 2 × 4 = 8 volte più veloce del pedone."</strong> La chain rule è esattamente moltiplicare le velocità di variazione lungo il percorso. E si usa <code class="inline">+=</code> (somma, non assegnazione) perché quando un valore entra in più punti del grafo, i gradienti rientrano da ogni ramo e vanno sommati!
+        </p>
+      </div>
+
+      <!-- Mini-table of Lego blocks -->
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs min-w-[420px]">
+          <thead>
+            <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+              <th class="py-2 pr-3 font-semibold">Operazione</th>
+              <th class="py-2 px-3 font-semibold">Forward</th>
+              <th class="py-2 pl-3 font-semibold">Gradienti locali</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[var(--card-border)] font-mono">
+            <tr><td class="py-1.5 pr-3">a + b</td><td class="py-1.5 px-3">a + b</td><td class="py-1.5 pl-3">∂/∂a = 1, &nbsp;∂/∂b = 1</td></tr>
+            <tr><td class="py-1.5 pr-3">a * b</td><td class="py-1.5 px-3">a · b</td><td class="py-1.5 pl-3">∂/∂a = b, &nbsp;∂/∂b = a</td></tr>
+            <tr><td class="py-1.5 pr-3">a ** n</td><td class="py-1.5 px-3">aⁿ</td><td class="py-1.5 pl-3">∂/∂a = n · aⁿ⁻¹</td></tr>
+            <tr><td class="py-1.5 pr-3">log(a)</td><td class="py-1.5 px-3">ln(a)</td><td class="py-1.5 pl-3">∂/∂a = 1 / a</td></tr>
+            <tr><td class="py-1.5 pr-3">exp(a)</td><td class="py-1.5 px-3">eᵃ</td><td class="py-1.5 pl-3">∂/∂a = eᵃ</td></tr>
+            <tr><td class="py-1.5 pr-3">relu(a)</td><td class="py-1.5 px-3">max(0, a)</td><td class="py-1.5 pl-3">∂/∂a = 1 se a &gt; 0, else 0</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Mini-Lab Autograd Interactive Graph -->
+      <div class="p-4 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="text-xs font-semibold">🧪 Prova dal vivo: <code class="inline">c = a * b; L = c + a; L.backward()</code></div>
+          <span class="text-xs font-mono text-[var(--muted-foreground)]">Nota come <code class="inline">a</code> riceve gradienti da 2 rami!</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <label class="flex items-center justify-between gap-3 p-2.5 rounded-lg bg-[var(--card)] border border-[var(--border)]">
+            <span class="font-mono font-semibold">a = <span id="ag-a-val">2.0</span></span>
+            <input id="ag-a" type="range" min="-5" max="5" step="0.5" value="2" class="flex-1 accent-[var(--primary)]" />
+          </label>
+          <label class="flex items-center justify-between gap-3 p-2.5 rounded-lg bg-[var(--card)] border border-[var(--border)]">
+            <span class="font-mono font-semibold">b = <span id="ag-b-val">3.0</span></span>
+            <input id="ag-b" type="range" min="-5" max="5" step="0.5" value="3" class="flex-1 accent-[var(--primary)]" />
+          </label>
+        </div>
+
+        <div class="overflow-x-auto">
+          <svg id="ag-svg" viewBox="0 0 600 185" class="w-full min-w-[460px] h-auto" role="img" aria-label="Grafo di calcolo Autograd"></svg>
+        </div>
+
+        <div id="ag-explain" class="p-3 rounded-lg bg-[var(--card)] border border-[var(--card-border)] text-xs text-[var(--muted-foreground)] leading-relaxed"></div>
+      </div>
+
+      <p class="text-xs text-[var(--muted-foreground)]">
+        È <strong>esattamente</strong> lo stesso algoritmo che fa girare <code class="inline">loss.backward()</code> in PyTorch: identico a livello algoritmico, solo applicato a singoli scalari invece che a grandi tensori — enormemente più piccolo e semplice, ma ovviamente molto meno efficiente.
+      </p>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 4. PARAMETRI (4.192)                                      -->
+    <!-- ========================================================= -->
+    <section id="parameters" class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-6 space-y-4">
+      <div class="space-y-1">
+        <div class="text-xs font-mono text-[var(--primary)]">04 · LA CONOSCENZA DEL MODELLO</div>
+        <h2 class="text-xl font-bold">Parametri (4.192 numeri in tutto)</h2>
+      </div>
+
+      <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
+        I parametri sono la "conoscenza" del modello: una collezione di numeri in virgola mobile (incartati in <code class="inline">Value</code>) che partono casuali da una distribuzione gaussiana e vengono rifiniti iterativamente durante il training. Per organizzare le matrici prendiamo in prestito il nome <code class="inline">state_dict</code> da PyTorch:
+      </p>
+
+      <pre><code>n_embd = <span class="code-num">16</span>     <span class="code-comment"># dimensione degli embedding</span>
+n_head = <span class="code-num">4</span>      <span class="code-comment"># numero di teste di attention</span>
+n_layer = <span class="code-num">1</span>     <span class="code-comment"># numero di layer Transformer</span>
+block_size = <span class="code-num">16</span> <span class="code-comment"># lunghezza massima della sequenza</span>
+head_dim = n_embd // n_head  <span class="code-comment"># 16 // 4 = 4 dimensioni per testa</span>
+matrix = <span class="code-kw">lambda</span> nout, nin, std=<span class="code-num">0.08</span>: [[Value(random.gauss(<span class="code-num">0</span>, std)) <span class="code-kw">for</span> _ <span class="code-kw">in</span> range(nin)] <span class="code-kw">for</span> _ <span class="code-kw">in</span> range(nout)]
+state_dict = {<span class="code-str">'wte'</span>: matrix(vocab_size, n_embd), <span class="code-str">'wpe'</span>: matrix(block_size, n_embd), <span class="code-str">'lm_head'</span>: matrix(vocab_size, n_embd)}
+<span class="code-kw">for</span> i <span class="code-kw">in</span> range(n_layer):
+    state_dict[<span class="code-str">f'layer{i}.attn_wq'</span>] = matrix(n_embd, n_embd)
+    state_dict[<span class="code-str">f'layer{i}.attn_wk'</span>] = matrix(n_embd, n_embd)
+    state_dict[<span class="code-str">f'layer{i}.attn_wv'</span>] = matrix(n_embd, n_embd)
+    state_dict[<span class="code-str">f'layer{i}.attn_wo'</span>] = matrix(n_embd, n_embd)
+    state_dict[<span class="code-str">f'layer{i}.mlp_fc1'</span>] = matrix(<span class="code-num">4</span> * n_embd, n_embd)
+    state_dict[<span class="code-str">f'layer{i}.mlp_fc2'</span>] = matrix(n_embd, <span class="code-num">4</span> * n_embd)
+params = [p <span class="code-kw">for</span> mat <span class="code-kw">in</span> state_dict.values() <span class="code-kw">for</span> row <span class="code-kw">in</span> mat <span class="code-kw">for</span> p <span class="code-kw">in</span> row]
+print(<span class="code-str">f"num params: {len(params)}"</span>)  <span class="code-comment"># 4192</span></code></pre>
+
+      <!-- Visual Parameter Breakdown -->
+      <div class="p-4 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span class="font-semibold">Dove finiscono esattamente i 4.192 parametri?</span>
+          <span class="font-mono text-[var(--muted-foreground)]">GPT-2: 1,6B · LLM moderni: centinaia di B</span>
+        </div>
+        <div id="params-bars" class="space-y-2 text-xs"></div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 5. ARCHITETTURA GPT                                       -->
+    <!-- ========================================================= -->
+    <section id="architecture" class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-6 space-y-4">
+      <div class="space-y-1">
+        <div class="text-xs font-mono text-[var(--primary)]">05 · COMUNICAZIONE (ATTENTION) + CALCOLO (MLP)</div>
+        <h2 class="text-xl font-bold">Architettura</h2>
+      </div>
+
+      <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
+        Il modello è una funzione pura: prende un token, la sua posizione, i parametri e le chiavi/valori salvati dai passi precedenti (la <em>KV Cache</em>), e restituisce 27 punteggi grezzi (<strong>logits</strong>) su quale token dovrebbe arrivare dopo. Seguiamo GPT-2 con tre piccole semplificazioni moderne: <code class="inline">RMSNorm</code> al posto di LayerNorm, niente bias, e <code class="inline">ReLU</code> al posto di GeLU. Prima, tre mini-funzioni helper:
+      </p>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-1.5">
+          <div class="font-mono text-xs font-bold text-[var(--chart-1)]">linear(x, w)</div>
+          <p class="text-xs text-[var(--muted-foreground)]">Prodotto matrice-vettore: un prodotto scalare per ogni riga di <code class="inline">w</code>. È la trasformazione lineare base di ogni rete neurale.</p>
+        </div>
+        <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-1.5">
+          <div class="font-mono text-xs font-bold text-[var(--chart-2)]">softmax(logits)</div>
+          <p class="text-xs text-[var(--muted-foreground)]">Trasforma punteggi da −∞ a +∞ in probabilità tra 0 e 1 che sommano a 1. Sottraiamo prima il massimo per evitare overflow in <code class="inline">exp()</code>.</p>
+        </div>
+        <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-1.5">
+          <div class="font-mono text-xs font-bold text-[var(--chart-3)]">rmsnorm(x)</div>
+          <p class="text-xs text-[var(--muted-foreground)]">Riscala il vettore così i numeri non esplodono né si rimpiccioliscono mentre attraversano la rete, stabilizzando l'addestramento.</p>
+        </div>
+      </div>
+
+      <pre><code><span class="code-kw">def</span> <span class="code-fn">gpt</span>(token_id, pos_id, keys, values):
+    tok_emb = state_dict[<span class="code-str">'wte'</span>][token_id]  <span class="code-comment"># cos'è il token</span>
+    pos_emb = state_dict[<span class="code-str">'wpe'</span>][pos_id]    <span class="code-comment"># dov'è nella sequenza</span>
+    x = [t + p <span class="code-kw">for</span> t, p <span class="code-kw">in</span> zip(tok_emb, pos_emb)]
+    x = rmsnorm(x)
+
+    <span class="code-kw">for</span> li <span class="code-kw">in</span> range(n_layer):
+        <span class="code-comment"># 1) Blocco Multi-Head Attention (comunicazione tra token)</span>
+        x_residual = x
+        x = rmsnorm(x)
+        q = linear(x, state_dict[<span class="code-str">f'layer{li}.attn_wq'</span>])
+        k = linear(x, state_dict[<span class="code-str">f'layer{li}.attn_wk'</span>])
+        v = linear(x, state_dict[<span class="code-str">f'layer{li}.attn_wv'</span>])
+        keys[li].append(k); values[li].append(v)
+        x_attn = []
+        <span class="code-kw">for</span> h <span class="code-kw">in</span> range(n_head):
+            hs = h * head_dim
+            q_h = q[hs:hs+head_dim]
+            k_h = [ki[hs:hs+head_dim] <span class="code-kw">for</span> ki <span class="code-kw">in</span> keys[li]]
+            v_h = [vi[hs:hs+head_dim] <span class="code-kw">for</span> vi <span class="code-kw">in</span> values[li]]
+            attn_logits = [sum(q_h[j] * k_h[t][j] <span class="code-kw">for</span> j <span class="code-kw">in</span> range(head_dim)) / head_dim**<span class="code-num">0.5</span> <span class="code-kw">for</span> t <span class="code-kw">in</span> range(len(k_h))]
+            attn_weights = softmax(attn_logits)
+            head_out = [sum(attn_weights[t] * v_h[t][j] <span class="code-kw">for</span> t <span class="code-kw">in</span> range(len(v_h))) <span class="code-kw">for</span> j <span class="code-kw">in</span> range(head_dim)]
+            x_attn.extend(head_out)
+        x = linear(x_attn, state_dict[<span class="code-str">f'layer{li}.attn_wo'</span>])
+        x = [a + b <span class="code-kw">for</span> a, b <span class="code-kw">in</span> zip(x, x_residual)]
+
+        <span class="code-comment"># 2) Blocco MLP (calcolo locale su questo token)</span>
+        x_residual = x
+        x = rmsnorm(x)
+        x = linear(x, state_dict[<span class="code-str">f'layer{li}.mlp_fc1'</span>])
+        x = [xi.relu() <span class="code-kw">for</span> xi <span class="code-kw">in</span> x]
+        x = linear(x, state_dict[<span class="code-str">f'layer{li}.mlp_fc2'</span>])
+        x = [a + b <span class="code-kw">for</span> a, b <span class="code-kw">in</span> zip(x, x_residual)]
+
+    <span class="code-kw">return</span> linear(x, state_dict[<span class="code-str">'lm_head'</span>])  <span class="code-comment"># 27 logits</span></code></pre>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+        <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-1.5">
+          <div class="font-semibold text-[var(--primary)]">Query (Q), Key (K), Value (V)</div>
+          <p class="text-[var(--muted-foreground)] leading-relaxed">
+            <strong>Query</strong> = "cosa sto cercando?", <strong>Key</strong> = "cosa contengo?", <strong>Value</strong> = "cosa ti offro se mi scegli?". In <code class="inline">"emma"</code>, alla seconda <code class="inline">"m"</code> il modello potrebbe chiedere <em>"quali vocali sono comparse di recente?"</em>: la <code class="inline">"e"</code> iniziale ha una Key che combacia e la sua Value scorre verso la posizione attuale. <strong>L'Attention è l'unico posto in cui un token può guardare il passato: è un meccanismo di comunicazione.</strong>
+          </p>
+        </div>
+        <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-1.5">
+          <div class="font-semibold text-[var(--foreground)]">MLP, Residual e KV Cache in training</div>
+          <p class="text-[var(--muted-foreground)] leading-relaxed">
+            L'<strong>MLP</strong> espande a <code class="inline">4×</code>, applica <code class="inline">ReLU</code> e torna giù: è dove il modello "pensa" localmente sul singolo token. Le <strong>connessioni residuali</strong> (<code class="inline">x + x_residual</code>) lasciano scorrere i gradienti dritti indietro. E sì: usiamo una <strong>KV Cache anche in training</strong>! Concettualmente c'è sempre — nei sistemi veri è solo nascosta nella matematica vettorizzata. Qui è esplicita e i suoi nodi <code class="inline">Value</code> sono vivi, così ci facciamo backpropagation attraverso.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 6. TRAINING LOOP & LOSS INTERATTIVA                       -->
+    <!-- ========================================================= -->
+    <section id="training" class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-6 space-y-4">
+      <div class="space-y-1">
+        <div class="text-xs font-mono text-[var(--primary)]">06 · ADESSO SI IMPARA</div>
+        <h2 class="text-xl font-bold">Training loop &amp; Adam</h2>
+      </div>
+
+      <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
+        Adesso cabliamo tutto insieme. Il ciclo ripete 1.000 volte: (1) pesca un nome, (2) manda avanti i token nel modello, (3) misura la loss (<em>"quanto sono rimasto sorpreso dal vero prossimo carattere?"</em>), (4) chiama <code class="inline">loss.backward()</code> per calcolare i gradienti, e (5) lascia che <strong>Adam</strong> (il benedetto ottimizzatore!) sposti i parametri.
+      </p>
+
+      <pre><code><span class="code-comment"># Sia dato Adam, il benedetto ottimizzatore, con i suoi buffer</span>
+learning_rate, beta1, beta2, eps_adam = <span class="code-num">0.01</span>, <span class="code-num">0.85</span>, <span class="code-num">0.99</span>, <span class="code-num">1e-8</span>
+m, v = [<span class="code-num">0.0</span>] * len(params), [<span class="code-num">0.0</span>] * len(params)
+
+num_steps = <span class="code-num">1000</span>
+<span class="code-kw">for</span> step <span class="code-kw">in</span> range(num_steps):
+    doc = docs[step % len(docs)]
+    tokens = [BOS] + [uchars.index(ch) <span class="code-kw">for</span> ch <span class="code-kw">in</span> doc] + [BOS]
+    n = min(block_size, len(tokens) - <span class="code-num">1</span>)
+
+    keys, values = [[] <span class="code-kw">for</span> _ <span class="code-kw">in</span> range(n_layer)], [[] <span class="code-kw">for</span> _ <span class="code-kw">in</span> range(n_layer)]
+    losses = []
+    <span class="code-kw">for</span> pos_id <span class="code-kw">in</span> range(n):
+        token_id, target_id = tokens[pos_id], tokens[pos_id + <span class="code-num">1</span>]
+        logits = gpt(token_id, pos_id, keys, values)
+        probs = softmax(logits)
+        losses.append(-probs[target_id].log())   <span class="code-comment"># cross-entropy loss</span>
+    loss = (<span class="code-num">1</span> / n) * sum(losses)  <span class="code-comment"># che la tua possa essere bassa</span>
+
+    loss.backward()
+
+    lr_t = learning_rate * (<span class="code-num">1</span> - step / num_steps)  <span class="code-comment"># decadimento lineare</span>
+    <span class="code-kw">for</span> i, p <span class="code-kw">in</span> enumerate(params):
+        m[i] = beta1 * m[i] + (<span class="code-num">1</span> - beta1) * p.grad       <span class="code-comment"># momentum (palla che rotola)</span>
+        v[i] = beta2 * v[i] + (<span class="code-num">1</span> - beta2) * p.grad ** <span class="code-num">2</span>  <span class="code-comment"># adattamento per parametro</span>
+        m_hat = m[i] / (<span class="code-num">1</span> - beta1 ** (step + <span class="code-num">1</span>))
+        v_hat = v[i] / (<span class="code-num">1</span> - beta2 ** (step + <span class="code-num">1</span>))
+        p.data -= lr_t * m_hat / (v_hat ** <span class="code-num">0.5</span> + eps_adam)
+        p.grad = <span class="code-num">0</span>  <span class="code-comment"># azzera sempre per il prossimo giro!</span></code></pre>
+
+      <!-- Interactive Loss Curve + Surprise Slider -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="p-4 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-2">
+          <div class="text-xs font-semibold">La loss scende davvero (1.000 step ≈ 1 min su MacBook)</div>
+          <svg id="loss-svg" viewBox="0 0 360 155" class="w-full h-auto" role="img" aria-label="Discesa della loss da 3.37 a 2.37"></svg>
+          <p class="text-xs text-[var(--muted-foreground)]">
+            Partiamo da ~<code class="inline">3.30</code> (= <code class="inline">−ln(1/27)</code>, cioè tirare completamente a caso tra 27 token) e in 1.000 step scendiamo verso <code class="inline">~2.37</code>. Lo 0 perfetto vorrebbe dire indovinare sempre tutto.
+          </p>
+        </div>
+
+        <div class="p-4 rounded-xl bg-[var(--content)] border border-[var(--border)] flex flex-col justify-between space-y-3">
+          <div class="space-y-1">
+            <div class="text-xs font-semibold">🧪 Intuitivo: cos'è la cross-entropy <code class="inline">−log(p)</code>?</div>
+            <p class="text-xs text-[var(--muted-foreground)]">Trascina la probabilità che il modello assegna al <strong>prossimo token corretto</strong>:</p>
+          </div>
+          <div class="space-y-2">
+            <input id="ce-slider" type="range" min="0.01" max="1.0" step="0.01" value="0.037" class="w-full accent-[var(--primary)]" />
+            <div class="grid grid-cols-2 gap-2 text-center font-mono">
+              <div class="p-2 rounded-lg bg-[var(--card)] border border-[var(--border)]">
+                <div class="text-xs text-[var(--muted-foreground)]">Probabilità p</div>
+                <div id="ce-prob" class="text-base font-bold">3.7%</div>
+              </div>
+              <div class="p-2 rounded-lg bg-[var(--card)] border border-[var(--primary)] soft-primary">
+                <div class="text-xs text-[var(--muted-foreground)]">Loss = −ln(p)</div>
+                <div id="ce-loss" class="text-base font-bold text-[var(--primary)]">3.30</div>
+              </div>
+            </div>
+          </div>
+          <div id="ce-msg" class="text-xs text-[var(--muted-foreground)]"></div>
+        </div>
+      </div>
+
+      <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+        <strong>Perché Adam invece della semplice discesa del gradiente?</strong> Potremmo fare <code class="inline">p.data -= lr * p.grad</code>, ma Adam è più furbo: tiene due medie mobili per ogni parametro. <code class="inline">m</code> è la media dei gradienti recenti (il <em>momentum</em>, come una palla pesante che rotola giù per la collina), mentre <code class="inline">v</code> è la media dei gradienti al quadrato (adatta il passo per ogni singolo parametro). <code class="inline">m_hat</code> e <code class="inline">v_hat</code> correggono il fatto che all'inizio <code class="inline">m</code> e <code class="inline">v</code> partono da zero.
+      </p>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 7. INFERENZA & TEMPERATURA                                -->
+    <!-- ========================================================= -->
+    <section id="inference" class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-6 space-y-4">
+      <div class="space-y-1">
+        <div class="text-xs font-mono text-[var(--primary)]">07 · PESI CONGELATI, SI ALLUCINA</div>
+        <h2 class="text-xl font-bold">Inferenza</h2>
+      </div>
+
+      <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
+        Finito il training, i parametri restano congelati. Adesso partiamo da <code class="inline">BOS</code> ("inizia un nuovo nome"), calcoliamo i 27 logits, li convertiamo in probabilità, peschiamo a sorte un token secondo quelle probabilità e lo rimettiamo dentro come prossimo input — finché non esce di nuovo <code class="inline">BOS</code> ("ho finito") o tocchiamo <code class="inline">block_size</code>.
+      </p>
+
+      <pre><code>temperature = <span class="code-num">0.5</span>  <span class="code-comment"># in (0, 1]: controlla la "creatività" (da bassa ad alta)</span>
+<span class="code-kw">for</span> sample_idx <span class="code-kw">in</span> range(<span class="code-num">20</span>):
+    keys, values = [[] <span class="code-kw">for</span> _ <span class="code-kw">in</span> range(n_layer)], [[] <span class="code-kw">for</span> _ <span class="code-kw">in</span> range(n_layer)]
+    token_id, sample = BOS, []
+    <span class="code-kw">for</span> pos_id <span class="code-kw">in</span> range(block_size):
+        logits = gpt(token_id, pos_id, keys, values)
+        probs = softmax([l / temperature <span class="code-kw">for</span> l <span class="code-kw">in</span> logits])
+        token_id = random.choices(range(vocab_size), weights=[p.data <span class="code-kw">for</span> p <span class="code-kw">in</span> probs])[<span class="code-num">0</span>]
+        <span class="code-kw">if</span> token_id == BOS: <span class="code-kw">break</span>
+        sample.append(uchars[token_id])
+    print(<span class="code-str">f"sample {sample_idx+1:2d}: {''.join(sample)}"</span>)</code></pre>
+
+      <!-- Interactive Temperature + Fake microgpt name sampler -->
+      <div class="p-4 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="text-xs font-semibold">🧪 Prova dal vivo: come cambia <code class="inline">temperature</code> i nomi generati?</div>
+          <span class="font-mono text-xs px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)]">T = <span id="mg-temp-val">0.50</span></span>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <input id="mg-temp" type="range" min="0.1" max="1.5" step="0.05" value="0.5" class="flex-1 min-w-[160px] accent-[var(--primary)]" />
+          <button id="mg-gen-btn" type="button" class="px-3.5 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer">
+            Genera 6 nomi (simulazione)
+          </button>
+        </div>
+        <div id="mg-temp-desc" class="text-xs text-[var(--muted-foreground)]"></div>
+        <div id="mg-gen-out" class="flex flex-wrap gap-1.5 font-mono text-xs"></div>
+      </div>
+
+      <p class="text-xs text-[var(--muted-foreground)]">
+        Per farlo girare sul serio sul tuo computer ti basta Python (niente <code class="inline">pip install</code>, zero dipendenze): <code class="inline">python train.py</code>. In circa un minuto su un MacBook vedrai la loss scendere da ~3.3 verso ~2.37 e poi comparire 20 nomi nuovi di zecca.
+      </p>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 8. PROGRESSIONE A CIPOLLA (train0 → train5)               -->
+    <!-- ========================================================= -->
+    <section id="progression" class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-6 space-y-4">
+      <div class="space-y-1">
+        <div class="text-xs font-mono text-[var(--primary)]">08 · GLI STRATI DELLA CIPOLLA</div>
+        <h2 class="text-xl font-bold">Progressione: da una tabella di conteggi a GPT</h2>
+      </div>
+      <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
+        Se vuoi vedere il codice costruito pezzo dopo pezzo come gli strati di una cipolla (nel gist <code class="inline">build_microgpt.py</code> trovi tutte le revisioni e i diff!), la progressione consigliata è questa:
+      </p>
+      <div class="flex flex-wrap gap-2" id="prog-btns"></div>
+      <div id="prog-detail" class="p-4 rounded-xl bg-[var(--content)] border border-[var(--border)] text-sm space-y-1"></div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 9. LA ROBA VERA (SCALA & PRODUZIONE)                      -->
+    <!-- ========================================================= -->
+    <section id="real-stuff" class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-6 space-y-4">
+      <div class="space-y-1">
+        <div class="text-xs font-mono text-[var(--primary)]">09 · DA MICROGPT A CHATGPT</div>
+        <h2 class="text-xl font-bold">La roba vera (cosa cambia in produzione)</h2>
+      </div>
+      <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
+        <code class="inline">microgpt</code> contiene l'intera essenza algoritmica. Tra questo file e un LLM di produzione cambia una lunga lista di cose — <strong>nessuna altera l'algoritmo di fondo</strong>, ma sono ciò che lo fa funzionare su scala planetaria:
+      </p>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+        <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-1">
+          <div class="font-bold text-sm">Dati</div>
+          <p class="text-[var(--muted-foreground)] leading-relaxed">Invece di 32K nomi brevi, <strong>trilioni di token</strong> da web, libri e codice: deduplicati, filtrati per qualità e bilanciati tra domini.</p>
+        </div>
+        <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-1">
+          <div class="font-bold text-sm">Tokenizer</div>
+          <p class="text-[var(--muted-foreground)] leading-relaxed">Al posto dei singoli caratteri, <strong>BPE</strong> (<em>Byte Pair Encoding</em>): unisce frammenti frequenti in token (~100K simboli) così il modello vede più testo per posizione.</p>
+        </div>
+        <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-1">
+          <div class="font-bold text-sm">Autograd</div>
+          <p class="text-[var(--muted-foreground)] leading-relaxed">Niente <code class="inline">Value</code> scalari in Python puro: <strong>tensori</strong> enormi su GPU/TPU, PyTorch e kernel CUDA come <em>FlashAttention</em>. Stessa matematica, milioni di scalari in parallelo.</p>
+        </div>
+        <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-1">
+          <div class="font-bold text-sm">Architettura</div>
+          <p class="text-[var(--muted-foreground)] leading-relaxed">Da 4.192 parametri a centinaia di miliardi (embedding 10.000+, 100+ layer) + mattoncini extra: <strong>RoPE</strong>, <strong>GQA</strong>, attivazioni <em>gated</em> e layer <strong>MoE</strong>.</p>
+        </div>
+        <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-1">
+          <div class="font-bold text-sm">Training</div>
+          <p class="text-[var(--muted-foreground)] leading-relaxed">Non 1 nome per step, ma <strong>batch da milioni di token</strong>, <em>gradient accumulation</em>, mixed precision (<code class="inline">fp16/bfloat16</code>) e migliaia di GPU per mesi.</p>
+        </div>
+        <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-1">
+          <div class="font-bold text-sm">Ottimizzazione</div>
+          <p class="text-[var(--muted-foreground)] leading-relaxed">Una disciplina a sé: <code class="inline">fp8/bfloat16</code>, <em>weight decay</em>, warmup, e <strong>scaling laws</strong> (es. Chinchilla) per non bruciare milioni di dollari in esperimenti sbagliati.</p>
+        </div>
+        <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-1">
+          <div class="font-bold text-sm">Post-training</div>
+          <p class="text-[var(--muted-foreground)] leading-relaxed">Il modello base è un completatore di documenti, non un assistente. <strong>SFT</strong>: scambi i documenti con conversazioni curate e continui a fare training (stesso identico algoritmo!). <strong>RL</strong>: il modello genera risposte, vengono valutate e impara dai propri token.</p>
+        </div>
+        <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-1">
+          <div class="font-bold text-sm">Inferenza</div>
+          <p class="text-[var(--muted-foreground)] leading-relaxed">Per servire milioni di utenti: batching, <strong>paging della KV cache</strong> (vLLM), <strong>speculative decoding</strong>, <strong>quantizzazione</strong> (<code class="inline">int8/int4</code>) e distribuzione su più GPU.</p>
+        </div>
+      </div>
+
+      <p class="text-sm font-medium text-[var(--foreground)] pt-1">
+        Sono tutti contributi di ingegneria e ricerca importanti — ma se capisci <code class="inline">microgpt</code>, capisci l'essenza algoritmica di tutto il resto.
+      </p>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 10. FAQ (APRIBILI)                                        -->
+    <!-- ========================================================= -->
+    <section id="faq" class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-6 space-y-3">
+      <div class="space-y-1 pb-1">
+        <div class="text-xs font-mono text-[var(--primary)]">10 · DOMANDE ONESTE</div>
+        <h2 class="text-xl font-bold">FAQ</h2>
+      </div>
+      <div class="space-y-2" id="faq-list"></div>
+    </section>
+
+    <footer class="text-center text-xs text-[var(--muted-foreground)] pb-4">
+      Riadattamento interattivo in italiano dell'articolo <a href="https://karpathy.github.io/2026/02/12/microgpt/" target="_blank" rel="noopener" class="text-[var(--link)] hover:underline">microgpt</a> di Andrej Karpathy (12 febbraio 2026).
+    </footer>
+  </div>
+
+  <script>
+    // ===========================================================
+    // 1. TOKENIZER MINI-LAB
+    // ===========================================================
+    const alphabet = 'abcdefghijklmnopqrstuvwxyz';
+    const BOS_ID = 26;
+    const tokInput = document.getElementById('mg-tok-input');
+    const tokChips = document.getElementById('mg-tok-chips');
+    const tokPairs = document.getElementById('mg-tok-pairs');
+
+    function renderTokLab() {
+      const clean = tokInput.value.toLowerCase().replace(/[^a-z]/g, '');
+      const seq = [{ ch: 'BOS', id: BOS_ID, bos: true }];
+      for (const ch of clean) {
+        seq.push({ ch, id: alphabet.indexOf(ch), bos: false });
+      }
+      seq.push({ ch: 'BOS', id: BOS_ID, bos: true });
+
+      tokChips.innerHTML = seq.map((item, i) => {
+        const cls = item.bos ? 'soft-primary border font-bold' : `chip-tint-${(i % 6) + 1} border`;
+        return `<span class="inline-flex flex-col items-center px-2.5 py-1 rounded-lg ${cls} font-mono text-xs leading-tight">
+          <span>${item.ch}</span>
+          <span class="text-[var(--muted-foreground)]">${item.id}</span>
+        </span>`;
+      }).join('');
+
+      const pairs = [];
+      for (let i = 0; i < seq.length - 1; i++) {
+        pairs.push(`<span class="px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)]">${seq[i].ch} <span class="text-[var(--muted-foreground)]">→</span> <strong class="text-[var(--primary)]">${seq[i+1].ch}</strong></span>`);
+      }
+      tokPairs.innerHTML = pairs.join('');
+    }
+    tokInput.addEventListener('input', renderTokLab);
+    document.querySelectorAll('.tok-demo-btn').forEach(btn => {
+      btn.addEventListener('click', () => { tokInput.value = btn.dataset.tok; renderTokLab(); });
+    });
+    renderTokLab();
+
+    // ===========================================================
+    // 2. AUTOGRAD VALUE GRAPH MINI-LAB
+    // ===========================================================
+    const agA = document.getElementById('ag-a');
+    const agB = document.getElementById('ag-b');
+    const agSvg = document.getElementById('ag-svg');
+    const agExplain = document.getElementById('ag-explain');
+
+    function renderAutograd() {
+      const a = parseFloat(agA.value);
+      const b = parseFloat(agB.value);
+      const c = a * b;
+      const L = c + a;
+
+      // Backward pass (exact microgpt logic!)
+      const gradL = 1;
+      const gradC = 1 * gradL;
+      const gradA = (1 * gradL) + (b * gradC); // branch 1 (+1) + branch 2 (*b)
+      const gradB = a * gradC;
+
+      document.getElementById('ag-a-val').textContent = a.toFixed(1);
+      document.getElementById('ag-b-val').textContent = b.toFixed(1);
+
+      const box = (x, y, name, data, grad, accent) => `
+        <g>
+          <rect x="${x}" y="${y}" width="122" height="52" rx="9" fill="var(--card)" stroke="${accent}" stroke-width="1.8" />
+          <text x="${x + 10}" y="${y + 18}" fill="var(--foreground)" font-size="12" font-weight="700" font-family="ui-monospace, monospace">${name}</text>
+          <text x="${x + 10}" y="${y + 34}" fill="var(--muted-foreground)" font-size="12" font-family="ui-monospace, monospace">data: ${data.toFixed(1)}</text>
+          <text x="${x + 10}" y="${y + 47}" fill="${accent}" font-size="12" font-weight="700" font-family="ui-monospace, monospace">grad: ${grad.toFixed(1)}</text>
+        </g>
+      `;
+
+      agSvg.innerHTML = `
+        <!-- Edges -->
+        <path d="M 136 46 L 236 66" fill="none" stroke="var(--chart-1)" stroke-width="2" />
+        <path d="M 136 142 L 236 86" fill="none" stroke="var(--chart-2)" stroke-width="2" />
+        <path d="M 358 76 L 458 102" fill="none" stroke="var(--chart-3)" stroke-width="2" />
+        <path d="M 136 52 Q 300 170 458 118" fill="none" stroke="var(--chart-1)" stroke-width="2" stroke-dasharray="5 3" />
+
+        <!-- Edge labels -->
+        <text x="176" y="45" fill="var(--chart-1)" font-size="12" font-family="ui-monospace, monospace">×${b.toFixed(1)}</text>
+        <text x="174" y="130" fill="var(--chart-2)" font-size="12" font-family="ui-monospace, monospace">×${a.toFixed(1)}</text>
+        <text x="398" y="81" fill="var(--chart-3)" font-size="12" font-family="ui-monospace, monospace">+1</text>
+        <text x="295" y="160" text-anchor="middle" fill="var(--chart-1)" font-size="12" font-family="ui-monospace, monospace">ramo diretto (+1)</text>
+
+        <!-- Nodes -->
+        ${box(14, 20, 'a', a, gradA, 'var(--chart-1)')}
+        ${box(14, 116, 'b', b, gradB, 'var(--chart-2)')}
+        ${box(236, 50, 'c = a * b', c, gradC, 'var(--chart-3)')}
+        ${box(458, 84, 'L = c + a', L, gradL, 'var(--primary)')}
+      `;
+
+      const nudge = 0.001;
+      agExplain.innerHTML = `
+        <strong>Come leggerlo:</strong> <code class="inline">a.grad = b + 1 = ${b.toFixed(1)} + 1 = ${gradA.toFixed(1)}</code> (sommato dai due rami grazie a <code class="inline">+=</code>!). Se aumenti <code class="inline">a</code> di un pelino (<code class="inline">+0.001</code>), <code class="inline">L</code> cambia di circa <code class="inline">${(gradA * nudge >= 0 ? '+' : '')}${(gradA * nudge).toFixed(4)}</code>. Lo stesso vale per <code class="inline">b</code>: un ritocco di <code class="inline">+0.001</code> sposta <code class="inline">L</code> di <code class="inline">${(gradB * nudge >= 0 ? '+' : '')}${(gradB * nudge).toFixed(4)}</code>.
+      `;
+    }
+    agA.addEventListener('input', renderAutograd);
+    agB.addEventListener('input', renderAutograd);
+    renderAutograd();
+
+    // ===========================================================
+    // 3. PARAMETERS BREAKDOWN (EXACT 4,192)
+    // ===========================================================
+    const paramRows = [
+      { name: 'mlp_fc1 (64 × 16)', count: 1024, color: 'var(--chart-1)' },
+      { name: 'mlp_fc2 (16 × 64)', count: 1024, color: 'var(--chart-1)' },
+      { name: 'attn_wq / wk / wv / wo (4 × 16 × 16)', count: 1024, color: 'var(--chart-2)' },
+      { name: 'wte (27 × 16)', count: 432, color: 'var(--chart-3)' },
+      { name: 'lm_head (27 × 16)', count: 432, color: 'var(--chart-4)' },
+      { name: 'wpe (16 × 16)', count: 256, color: 'var(--chart-5)' },
+    ];
+    const totalParams = paramRows.reduce((s, r) => s + r.count, 0);
+    document.getElementById('params-bars').innerHTML = paramRows.map(r => {
+      const pct = ((r.count / totalParams) * 100).toFixed(1);
+      return `
+        <div class="space-y-0.5">
+          <div class="flex justify-between font-mono">
+            <span>${r.name}</span>
+            <span class="tabular-nums text-[var(--muted-foreground)]">${r.count} (${pct}%)</span>
+          </div>
+          <div class="h-2.5 rounded-full bg-[var(--card)] border border-[var(--card-border)] overflow-hidden">
+            <div class="h-full rounded-full" style="width:${pct}%; background:${r.color}"></div>
+          </div>
+        </div>
+      `;
+    }).join('') + `<div class="pt-1.5 border-t border-[var(--card-border)] flex justify-between font-mono font-bold"><span>Totale</span><span>${totalParams.toLocaleString('it-IT')} parametri</span></div>`;
+
+    // ===========================================================
+    // 4. LOSS CURVE SVG (illustrative values from Karpathy's log)
+    // ===========================================================
+    (function renderLossCurve() {
+      const pts = [
+        [0, 3.37], [20, 3.02], [50, 2.86], [100, 2.74], [200, 2.63],
+        [350, 2.54], [500, 2.48], [650, 2.44], [800, 2.40], [1000, 2.37]
+      ];
+      const mapX = s => 36 + (s / 1000) * 310;
+      const mapY = l => 18 + ((3.5 - l) / 1.3) * 108;
+      const d = pts.map(([s, l], i) => `${i === 0 ? 'M' : 'L'} ${mapX(s).toFixed(1)} ${mapY(l).toFixed(1)}`).join(' ');
+      const yRand = mapY(3.296).toFixed(1);
+      document.getElementById('loss-svg').innerHTML = `
+        <line x1="36" y1="126" x2="346" y2="126" stroke="var(--border)" stroke-width="1" />
+        <line x1="36" y1="16" x2="36" y2="126" stroke="var(--border)" stroke-width="1" />
+        <line x1="36" y1="${yRand}" x2="346" y2="${yRand}" stroke="var(--warning)" stroke-width="1.2" stroke-dasharray="4 3" />
+        <text x="342" y="${Number(yRand) - 4}" text-anchor="end" fill="var(--warning)" font-size="12" font-family="ui-monospace, monospace">caso: 3.30</text>
+        <path d="${d}" fill="none" stroke="var(--chart-1)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
+        <circle cx="${mapX(0)}" cy="${mapY(3.37)}" r="3.5" fill="var(--chart-1)" />
+        <circle cx="${mapX(1000)}" cy="${mapY(2.37)}" r="3.5" fill="var(--success)" />
+        <text x="${mapX(1000) - 4}" y="${mapY(2.37) + 15}" text-anchor="end" fill="var(--success)" font-size="12" font-weight="700" font-family="ui-monospace, monospace">~2.37</text>
+        <text x="36" y="144" fill="var(--muted-foreground)" font-size="12" font-family="ui-monospace, monospace">step 1</text>
+        <text x="346" y="144" text-anchor="end" fill="var(--muted-foreground)" font-size="12" font-family="ui-monospace, monospace">step 1000</text>
+        <text x="4" y="26" fill="var(--muted-foreground)" font-size="12" font-family="ui-monospace, monospace">3.5</text>
+        <text x="4" y="126" fill="var(--muted-foreground)" font-size="12" font-family="ui-monospace, monospace">2.2</text>
+      `;
+    })();
+
+    // Cross-Entropy Slider
+    const ceSlider = document.getElementById('ce-slider');
+    function updateCe() {
+      const p = parseFloat(ceSlider.value);
+      const loss = -Math.log(p);
+      document.getElementById('ce-prob').textContent = `${(p * 100).toFixed(1)}%`;
+      document.getElementById('ce-loss').textContent = loss.toFixed(2);
+      const msg = p > 0.85
+        ? 'Per niente sorpreso! Il modello ci ha praticamente azzeccato → loss vicina a 0.'
+        : p > 0.25
+        ? 'Sorpresa moderata: il modello ha un\'idea discreta, ma può migliorare ancora.'
+        : p > 0.03
+        ? 'Intorno al tiro a caso su 27 token (1/27 ≈ 3.7% → loss ≈ 3.30).'
+        : 'Super sorpreso! Dare probabilità quasi zero al token giusto fa schizzare la loss verso +∞.';
+      document.getElementById('ce-msg').textContent = msg;
+    }
+    ceSlider.addEventListener('input', updateCe);
+    updateCe();
+
+    // ===========================================================
+    // 5. TEMPERATURE & SIMULATED NAME SAMPLER
+    // ===========================================================
+    const pools = {
+      low: ['anna', 'karia', 'lara', 'lana', 'kana', 'aria', 'mari', 'sara', 'kara', 'lena', 'alela', 'kanna'],
+      mid: ['kamon', 'karai', 'jaire', 'vialan', 'yeran', 'areli', 'kaina', 'konna', 'keylen', 'liole', 'alerin', 'earan', 'lenne', 'anton'],
+      high: ['zqvai', 'xylon', 'kprea', 'qumvi', 'tjorl', 'vynkx', 'ezhro', 'brxan', 'lyphq', 'omkri', 'fwyra', 'dazek']
+    };
+    const mgTemp = document.getElementById('mg-temp');
+    const mgTempVal = document.getElementById('mg-temp-val');
+    const mgTempDesc = document.getElementById('mg-temp-desc');
+    const mgGenOut = document.getElementById('mg-gen-out');
+
+    function sampleNames() {
+      const T = parseFloat(mgTemp.value);
+      mgTempVal.textContent = T.toFixed(2);
+      let pool;
+      if (T <= 0.35) {
+        pool = pools.low;
+        mgTempDesc.textContent = 'Bassa temperatura: distribuzione "affilata". Il modello gioca sul sicuro e tende a ripetere sempre i pattern più comuni (vicino al greedy decoding).';
+      } else if (T <= 0.85) {
+        pool = pools.mid;
+        mgTempDesc.textContent = 'Zona ideale (0.50 è il valore usato da Karpathy): nomi nuovi, plausibili e vari — esattamente nello stile di "kamon", "karia", "vialan".';
+      } else {
+        pool = pools.high;
+        mgTempDesc.textContent = 'Alta temperatura: distribuzione "piatta". Massima varietà, ma anche token improbabili che producono nomi sempre più bizzarri.';
+      }
+      const shuffled = [...pool].sort(() => Math.random() - 0.5).slice(0, 6);
+      mgGenOut.innerHTML = shuffled.map((n, i) =>
+        `<span class="px-2.5 py-1 rounded-lg border chip-tint-${(i % 6) + 1} text-[var(--foreground)] font-semibold">${n}</span>`
+      ).join('');
+    }
+    mgTemp.addEventListener('input', sampleNames);
+    document.getElementById('mg-gen-btn').addEventListener('click', sampleNames);
+    sampleNames();
+
+    // ===========================================================
+    // 6. PROGRESSION (train0 → train5)
+    // ===========================================================
+    const progSteps = [
+      { file: 'train0.py', title: 'Tabella di conteggi bigram', desc: 'Nessuna rete neurale, nessun gradiente: conti semplicemente quanto spesso la lettera B segue la lettera A.' },
+      { file: 'train1.py', title: 'MLP + gradienti manuali + SGD', desc: 'Introduci una piccola rete neurale, calcoli le derivate a mano (numeriche e analitiche) e aggiorni i pesi con SGD.' },
+      { file: 'train2.py', title: 'Autograd (classe Value)', desc: 'Via i gradienti manuali: arriva il motore di backpropagation automatico in poche righe di Python.' },
+      { file: 'train3.py', title: 'Position embedding + 1-head attention', desc: 'Aggiungi posizioni, una singola testa di attention, RMSNorm e connessioni residuali.' },
+      { file: 'train4.py', title: 'Multi-head attention + loop sui layer', desc: 'L\'architettura GPT completa, pronta a scalare su più teste e più strati.' },
+      { file: 'train5.py', title: 'Ottimizzatore Adam (= microgpt.py)', desc: 'Sostituisci SGD con Adam e decadimento lineare del learning rate. Questo è il file finale.' }
+    ];
+    let progIdx = 5;
+    const progBtns = document.getElementById('prog-btns');
+    const progDetail = document.getElementById('prog-detail');
+    function renderProg() {
+      progBtns.innerHTML = progSteps.map((s, i) =>
+        `<button type="button" data-p="${i}" aria-pressed="${i === progIdx}" class="step-btn px-3 py-1.5 rounded-lg border font-mono text-xs cursor-pointer">${s.file}</button>`
+      ).join('');
+      progBtns.querySelectorAll('.step-btn').forEach(b => {
+        b.addEventListener('click', () => { progIdx = Number(b.dataset.p); renderProg(); });
+      });
+      const cur = progSteps[progIdx];
+      progDetail.innerHTML = `<div class="font-bold">${cur.file} — ${cur.title}</div><p class="text-xs sm:text-sm text-[var(--muted-foreground)]">${cur.desc}</p>`;
+    }
+    renderProg();
+
+    // ===========================================================
+    // 7. FAQ ACCORDION
+    // ===========================================================
+    const faqs = [
+      { q: 'Il modello "capisce" davvero qualcosa?', a: 'È una domanda filosofica, ma meccanicamente non c\'è nessuna magia. È una grande funzione matematica che mappa token di input in una probabilità sul token successivo. Durante il training i parametri vengono spostati per rendere più probabile il token giusto. Sta a te decidere se chiamarlo "comprensione", ma l\'intero meccanismo sta tutto nelle 200 righe qui sopra.' },
+      { q: 'Perché funziona?', a: 'Ha migliaia di parametri regolabili e l\'ottimizzatore li spinge un pochino a ogni step per abbassare la loss. Così i parametri finiscono per catturare le regolarità statistiche dei dati: i nomi iniziano spesso per consonante, "qu" tende a stare insieme, raramente ci sono tre consonanti di fila. Non impara regole esplicite: impara una distribuzione di probabilità che le riflette.' },
+      { q: 'Che legame ha con ChatGPT?', a: 'ChatGPT è questo identico loop centrale (predici il prossimo token, campiona, ripeti) scalato enormemente e rifinito col post-training per conversare. System prompt, tuo messaggio e sua risposta sono solo token dentro un unico documento.' },
+      { q: 'Che storia è quella delle "allucinazioni"?', a: 'Il modello pesca token da una distribuzione di probabilità. Non ha il concetto di "verità", sa solo cosa è statisticamente plausibile. microgpt che "allucina" il nome "karia" è esattamente lo stesso fenomeno di ChatGPT che afferma con totale sicurezza un fatto inventato: entrambi sono completamenti plausibili che però non sono reali.' },
+      { q: 'Perché è così lento?', a: 'Perché processa uno scalare alla volta in Python puro: ogni step richiede secondi. La stessa identica matematica su una GPU processa milioni di scalari in parallelo ed è ordini di grandezza più veloce.' },
+      { q: 'Posso fargli generare nomi migliori? E se cambio dataset?', a: 'Sì a entrambe! Addestra più a lungo (aumenta num_steps), allarga il modello (n_embd, n_layer, n_head) o dai più dati — sono le stesse identiche manopole che contano su scala gigante. E se sostituisci il file dei nomi con città, Pokémon, parole italiane o brevi poesie, imparerà a generare quelli senza cambiare una riga di codice.' }
+    ];
+    document.getElementById('faq-list').innerHTML = faqs.map((f, i) => `
+      <details class="group rounded-xl border border-[var(--border)] bg-[var(--content)] px-4 py-3" ${i === 0 ? 'open' : ''}>
+        <summary class="cursor-pointer text-sm font-semibold list-none flex items-center justify-between gap-2">
+          <span>${f.q}</span>
+          <span class="text-[var(--muted-foreground)] font-mono text-xs group-open:rotate-45 transition-transform">+</span>
+        </summary>
+        <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed pt-2 mt-2 border-t border-[var(--card-border)]">${f.a}</p>
+      </details>
+    `).join('');
+  </script>
+</body>
+</html>

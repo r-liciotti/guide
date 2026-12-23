@@ -1,0 +1,176 @@
+/* Tema condiviso per "Le mie guide tecniche" (light & dark mode) */
+:root {
+  color-scheme: light;
+  --background: #f6f8fb;
+  --content: #f0f3f8;
+  --card: #ffffff;
+  --card-border: #e5eaf2;
+  --border: #d7dfeb;
+  --foreground: #0f172a;
+  --muted-foreground: #526076;
+  --placeholder: #7d8aa0;
+  --code-foreground: #1e293b;
+  --accent: #eef2f9;
+  --secondary: #edf1f7;
+  --secondary-foreground: #1e293b;
+  --primary: #2563eb;
+  --primary-foreground: #ffffff;
+  --link: #2563eb;
+  --success: #16a34a;
+  --warning: #d97706;
+  --error: #dc2626;
+  --chart-1: #2563eb;
+  --chart-2: #7c3aed;
+  --chart-3: #0891b2;
+  --chart-4: #16a34a;
+  --chart-5: #ea580c;
+  --chart-6: #db2777;
+  --shell-bg: rgba(255, 255, 255, 0.88);
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 10px 28px -12px rgba(15, 23, 42, 0.14);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #0b1020;
+  --content: #0f172a;
+  --card: #131c31;
+  --card-border: #1f2b44;
+  --border: #263452;
+  --foreground: #edf2fb;
+  --muted-foreground: #9aa9c3;
+  --placeholder: #6d7d99;
+  --code-foreground: #e2e8f0;
+  --accent: #1b2742;
+  --secondary: #1a253d;
+  --secondary-foreground: #e2e8f0;
+  --primary: #60a5fa;
+  --primary-foreground: #081121;
+  --link: #60a5fa;
+  --success: #4ade80;
+  --warning: #fbbf24;
+  --error: #f87171;
+  --chart-1: #60a5fa;
+  --chart-2: #a78bfa;
+  --chart-3: #22d3ee;
+  --chart-4: #4ade80;
+  --chart-5: #fb923c;
+  --chart-6: #f472b6;
+  --shell-bg: rgba(15, 23, 42, 0.86);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --shadow-md: 0 14px 34px -14px rgba(0, 0, 0, 0.55);
+}
+
+html {
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background-color: var(--background);
+  color: var(--foreground);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+code, pre, kbd, samp {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  min-height: 100vh;
+}
+
+/* Barra superiore condivisa dentro le singole guide */
+.guide-shell-bar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  width: 100%;
+  background: var(--shell-bg);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+.guide-shell-inner {
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: 0.55rem 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+@media (min-width: 640px) {
+  .guide-shell-inner {
+    padding: 0.55rem 1.5rem;
+  }
+}
+
+.guide-shell-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--foreground);
+  text-decoration: none;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  padding: 0.35rem 0.65rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--border);
+  background: var(--card);
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+  white-space: nowrap;
+}
+
+.guide-shell-back:hover {
+  background: var(--accent);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.guide-shell-title {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--muted-foreground);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  display: none;
+}
+
+@media (min-width: 640px) {
+  .guide-shell-title {
+    display: block;
+  }
+}
+
+.guide-theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  height: 2rem;
+  padding: 0 0.65rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--foreground);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease;
+  white-space: nowrap;
+}
+
+.guide-theme-toggle:hover {
+  background: var(--accent);
+  border-color: var(--primary);
+}
+
+.guide-theme-toggle svg {
+  width: 0.95rem;
+  height: 0.95rem;
+  flex-shrink: 0;
+}

@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Le mie guide tecniche — Riccardo Liciotti</title>
+  <meta name="description" content="Raccolta di guide HTML interattive con simulazioni e animazioni su AI/LLM, Docker, DevOps e reti." />
+  <link rel="stylesheet" href="assets/theme.css" />
+  <script src="assets/guide-shell.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+
+    .container {
+      max-width: 64rem;
+      margin: 0 auto;
+      padding: 1.75rem 1rem 3.5rem;
+    }
+
+    @media (min-width: 640px) {
+      .container {
+        padding: 2.25rem 1.5rem 4rem;
+      }
+    }
+
+    .hero {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      padding: 1.5rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    @media (min-width: 640px) {
+      .hero {
+        padding: 1.85rem 2rem;
+      }
+    }
+
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-bottom: 0.55rem;
+    }
+
+    .eyebrow-dot {
+      width: 0.5rem;
+      height: 0.5rem;
+      border-radius: 9999px;
+      background: var(--success);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.5rem, 3vw, 2.05rem);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+    }
+
+    .hero-desc {
+      margin: 0.65rem 0 0;
+      color: var(--muted-foreground);
+      font-size: 0.95rem;
+      line-height: 1.55;
+      max-width: 40rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .gh-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      height: 2rem;
+      padding: 0 0.7rem;
+      border-radius: 0.5rem;
+      border: 1px solid var(--border);
+      background: var(--content);
+      color: var(--foreground);
+      text-decoration: none;
+      font-size: 0.75rem;
+      font-weight: 600;
+      transition: background-color 150ms ease, border-color 150ms ease;
+    }
+
+    .gh-link:hover {
+      background: var(--accent);
+      border-color: var(--primary);
+    }
+
+    .stats-row {
+      margin-top: 1.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--card-border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.25rem;
+      font-size: 0.8125rem;
+      color: var(--muted-foreground);
+    }
+
+    .stats-row strong {
+      color: var(--foreground);
+      font-weight: 700;
+    }
+
+    .controls {
+      margin-top: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    @media (min-width: 640px) {
+      .controls {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1;
+      max-width: 24rem;
+    }
+
+    .search-wrap svg {
+      position: absolute;
+      left: 0.75rem;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 1rem;
+      height: 1rem;
+      color: var(--placeholder);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 2.45rem;
+      padding: 0 0.85rem 0 2.3rem;
+      border-radius: 0.65rem;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--foreground);
+      font-size: 0.875rem;
+      outline: none;
+      transition: border-color 150ms ease, box-shadow 150ms ease;
+    }
+
+    .search-input::placeholder {
+      color: var(--placeholder);
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 18%, transparent);
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .filter-btn {
+      padding: 0.42rem 0.8rem;
+      border-radius: 9999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted-foreground);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+    }
+
+    .filter-btn:hover {
+      background: var(--accent);
+      color: var(--foreground);
+    }
+
+    .filter-btn[aria-pressed="true"] {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+
+    .grid {
+      margin-top: 1.25rem;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+
+    @media (min-width: 720px) {
+      .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 0.9rem;
+      padding: 1.25rem 1.35rem;
+      text-decoration: none;
+      color: inherit;
+      box-shadow: var(--shadow-sm);
+      transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: var(--card-accent, var(--primary));
+      opacity: 0.85;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: var(--card-accent, var(--primary));
+      box-shadow: var(--shadow-md);
+    }
+
+    .card-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.22rem 0.6rem;
+      border-radius: 9999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: color-mix(in srgb, var(--card-accent, var(--primary)) 14%, transparent);
+      color: var(--card-accent, var(--primary));
+      border: 1px solid color-mix(in srgb, var(--card-accent, var(--primary)) 32%, transparent);
+    }
+
+    .card-date {
+      font-size: 0.74rem;
+      color: var(--muted-foreground);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 750;
+      line-height: 1.3;
+      letter-spacing: -0.015em;
+      color: var(--foreground);
+    }
+
+    .card-desc {
+      margin: 0.55rem 0 0;
+      font-size: 0.86rem;
+      line-height: 1.55;
+      color: var(--muted-foreground);
+      flex: 1;
+    }
+
+    .tags {
+      margin-top: 0.9rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+    }
+
+    .tag {
+      font-size: 0.71rem;
+      font-weight: 500;
+      padding: 0.16rem 0.5rem;
+      border-radius: 0.35rem;
+      background: var(--content);
+      border: 1px solid var(--card-border);
+      color: var(--code-foreground);
+    }
+
+    .card-footer {
+      margin-top: 1rem;
+      padding-top: 0.8rem;
+      border-top: 1px solid var(--card-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--card-accent, var(--primary));
+    }
+
+    .card-footer .kind {
+      font-weight: 500;
+      color: var(--muted-foreground);
+      font-size: 0.74rem;
+    }
+
+    .arrow {
+      display: inline-block;
+      transition: transform 160ms ease;
+    }
+
+    .card:hover .arrow {
+      transform: translateX(3px);
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 2.5rem 1.25rem;
+      background: var(--card);
+      border: 1px dashed var(--border);
+      border-radius: 0.9rem;
+      color: var(--muted-foreground);
+      font-size: 0.9rem;
+    }
+
+    .empty-state button {
+      margin-top: 0.75rem;
+      padding: 0.45rem 0.9rem;
+      border-radius: 0.5rem;
+      border: 1px solid var(--border);
+      background: var(--content);
+      color: var(--foreground);
+      font-weight: 600;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .empty-state button:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    footer {
+      margin-top: 2.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--card-border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem 1rem;
+      font-size: 0.78rem;
+      color: var(--muted-foreground);
+    }
+
+    footer a {
+      color: var(--link);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body data-guide-hub>
+  <main class="container">
+    <header class="hero">
+      <div class="hero-top">
+        <div>
+          <div class="eyebrow">
+            <span class="eyebrow-dot" aria-hidden="true"></span>
+            RICCARDO LICIOTTI &middot; KNOWLEDGE BASE
+          </div>
+          <h1>Le mie guide tecniche</h1>
+          <p class="hero-desc">
+            Una raccolta navigabile di guide interattive in italiano con animazioni, simulatori e spiegazioni pratiche su AI/LLM, container, reti e sistemi.
+          </p>
+        </div>
+        <div class="hero-actions">
+          <a class="gh-link" href="https://github.com/r-liciotti/guide" target="_blank" rel="noopener noreferrer">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 .5C5.73.5.75 5.48.75 11.75c0 4.98 3.23 9.2 7.71 10.69.56.1.77-.24.77-.54 0-.27-.01-1.16-.02-2.1-3.14.68-3.8-1.33-3.8-1.33-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.69.08-.69 1.13.08 1.72 1.16 1.72 1.16 1 1.72 2.63 1.22 3.27.93.1-.72.39-1.22.71-1.5-2.51-.29-5.15-1.26-5.15-5.6 0-1.24.44-2.25 1.16-3.04-.12-.29-.5-1.44.11-3 0 0 .95-.3 3.11 1.16.9-.25 1.87-.38 2.83-.38.96 0 1.93.13 2.83.38 2.16-1.46 3.11-1.16 3.11-1.16.61 1.56.23 2.71.11 3 .72.79 1.16 1.8 1.16 3.04 0 4.35-2.65 5.31-5.17 5.59.41.35.77 1.04.77 2.1 0 1.52-.01 2.74-.01 3.11 0 .3.2.65.78.54 4.48-1.49 7.7-5.71 7.7-10.69C23.25 5.48 18.27.5 12 .5Z"/>
+            </svg>
+            GitHub
+          </a>
+          <button type="button" class="guide-theme-toggle" id="hubThemeToggle"></button>
+        </div>
+      </div>
+
+      <div class="stats-row" id="statsRow">
+        <span><strong id="statCount">—</strong> guide pubblicate</span>
+        <span><strong id="statCategories">—</strong> categorie</span>
+        <span>Ultimo aggiornamento: <strong id="statUpdated">—</strong></span>
+      </div>
+    </header>
+
+    <section class="controls" aria-label="Cerca e filtra le guide">
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"></circle>
+          <path d="m21 21-4.3-4.3"></path>
+        </svg>
+        <input
+          type="search"
+          id="searchInput"
+          class="search-input"
+          placeholder="Cerca per titolo, argomento o tag..."
+          autocomplete="off"
+        />
+      </div>
+      <div class="filters" id="categoryFilters" role="group" aria-label="Filtra per categoria"></div>
+    </section>
+
+    <section class="grid" id="guidesGrid" aria-live="polite"></section>
+
+    <footer>
+      <span>Pubblicato con GitHub Pages &middot; Ogni guida resta un file HTML autonomo in <code>guide/</code>.</span>
+      <a href="https://github.com/r-liciotti/guide#aggiungere-una-nuova-guida" target="_blank" rel="noopener noreferrer">Come aggiungere una guida →</a>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      if (window.GuideTheme) {
+        window.GuideTheme.bind(document.getElementById('hubThemeToggle'));
+      }
+
+      var state = {
+        guides: [],
+        category: 'Tutte',
+        query: '',
+      };
+
+      var grid = document.getElementById('guidesGrid');
+      var filtersEl = document.getElementById('categoryFilters');
+      var searchInput = document.getElementById('searchInput');
+
+      function formatDate(iso) {
+        if (!iso) return '—';
+        var parts = iso.split('-');
+        if (parts.length !== 3) return iso;
+        var months = ['gen', 'feb', 'mar', 'apr', 'mag', 'giu', 'lug', 'ago', 'set', 'ott', 'nov', 'dic'];
+        var m = parseInt(parts[1], 10) - 1;
+        return parseInt(parts[2], 10) + ' ' + (months[m] || parts[1]) + ' ' + parts[0];
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function renderStats() {
+        var cats = Array.from(new Set(state.guides.map(function (g) { return g.category; })));
+        var latest = state.guides
+          .map(function (g) { return g.updated || ''; })
+          .sort()
+          .pop();
+        document.getElementById('statCount').textContent = String(state.guides.length);
+        document.getElementById('statCategories').textContent = String(cats.length);
+        document.getElementById('statUpdated').textContent = formatDate(latest);
+      }
+
+      function renderFilters() {
+        var cats = ['Tutte'].concat(
+          Array.from(new Set(state.guides.map(function (g) { return g.category; })))
+        );
+        filtersEl.innerHTML = cats
+          .map(function (cat) {
+            var active = state.category === cat ? 'true' : 'false';
+            return (
+              '<button type="button" class="filter-btn" data-cat="' +
+              escapeHtml(cat) +
+              '" aria-pressed="' +
+              active +
+              '">' +
+              escapeHtml(cat) +
+              '</button>'
+            );
+          })
+          .join('');
+
+        filtersEl.querySelectorAll('.filter-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            state.category = btn.getAttribute('data-cat');
+            renderFilters();
+            renderGuides();
+          });
+        });
+      }
+
+      function matches(guide) {
+        if (state.category !== 'Tutte' && guide.category !== state.category) return false;
+        var q = state.query.trim().toLowerCase();
+        if (!q) return true;
+        var haystack = [
+          guide.title,
+          guide.description,
+          guide.category,
+          (guide.tags || []).join(' '),
+        ]
+          .join(' ')
+          .toLowerCase();
+        return haystack.includes(q);
+      }
+
+      function renderGuides() {
+        var list = state.guides
+          .filter(matches)
+          .sort(function (a, b) {
+            return (b.updated || '').localeCompare(a.updated || '');
+          });
+
+        if (list.length === 0) {
+          grid.innerHTML =
+            '<div class="empty-state">' +
+            '<p>Nessuna guida trovata per i filtri selezionati.</p>' +
+            '<button type="button" id="resetFilters">Mostra tutte le guide</button>' +
+            '</div>';
+          document.getElementById('resetFilters').addEventListener('click', function () {
+            state.category = 'Tutte';
+            state.query = '';
+            searchInput.value = '';
+            renderFilters();
+            renderGuides();
+          });
+          return;
+        }
+
+        grid.innerHTML = list
+          .map(function (g) {
+            var colorVar = 'var(--' + (g.color || 'primary') + ')';
+            var tagsHtml = (g.tags || [])
+              .map(function (t) {
+                return '<span class="tag">' + escapeHtml(t) + '</span>';
+              })
+              .join('');
+
+            return (
+              '<a class="card" href="' +
+              escapeHtml(g.file) +
+              '" style="--card-accent: ' +
+              escapeHtml(colorVar) +
+              '">' +
+              '<div class="card-meta">' +
+              '<span class="badge">' +
+              escapeHtml(g.category) +
+              '</span>' +
+              '<span class="card-date">' +
+              escapeHtml(formatDate(g.updated)) +
+              '</span>' +
+              '</div>' +
+              '<h2 class="card-title">' +
+              escapeHtml(g.title) +
+              '</h2>' +
+              '<p class="card-desc">' +
+              escapeHtml(g.description) +
+              '</p>' +
+              '<div class="tags">' +
+              tagsHtml +
+              '</div>' +
+              '<div class="card-footer">' +
+              '<span class="kind">Guida HTML interattiva</span>' +
+              '<span>Apri guida <span class="arrow" aria-hidden="true">→</span></span>' +
+              '</div>' +
+              '</a>'
+            );
+          })
+          .join('');
+      }
+
+      searchInput.addEventListener('input', function (e) {
+        state.query = e.target.value;
+        renderGuides();
+      });
+
+      fetch('guides.json')
+        .then(function (res) {
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return res.json();
+        })
+        .then(function (data) {
+          state.guides = Array.isArray(data) ? data : [];
+          renderStats();
+          renderFilters();
+          renderGuides();
+        })
+        .catch(function (err) {
+          grid.innerHTML =
+            '<div class="empty-state">' +
+            '<p>Impossibile caricare <code>guides.json</code> (' +
+            escapeHtml(err.message) +
+            '). Apri il sito tramite GitHub Pages o un server HTTP locale.</p>' +
+            '</div>';
+        });
+    })();
+  </script>
+</body>
+</html>

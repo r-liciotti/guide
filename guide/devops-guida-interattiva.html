@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Guida DevOps Interattiva: IP, Porte, Apache, Nginx e Tunnel</title>
+  <link rel="stylesheet" href="../assets/theme.css" />
+  <script src="../assets/guide-shell.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @keyframes dashFlow {
+      to {
+        stroke-dashoffset: -24;
+      }
+    }
+    .animate-flow {
+      stroke-dasharray: 6 6;
+      animation: dashFlow 0.9s linear infinite;
+    }
+    .animate-flow-fast {
+      stroke-dasharray: 6 6;
+      animation: dashFlow 0.45s linear infinite;
+    }
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); opacity: 0.7; }
+      70% { transform: scale(1.18); opacity: 0; }
+      100% { transform: scale(1.18); opacity: 0; }
+    }
+    .pulse-ring {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: pulseRing 1.8s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+    }
+    .packet-dot {
+      transition: transform 0.05s linear;
+    }
+    /* Custom scrollbar for horizontal strips */
+    .no-scrollbar::-webkit-scrollbar {
+      height: 6px;
+    }
+    .no-scrollbar::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-5xl mx-auto px-3 sm:px-6 py-5 space-y-5 min-w-0">
+
+    <!-- Header -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div class="space-y-1 min-w-0">
+          <div class="flex items-center gap-2 text-xs font-medium text-[var(--primary)]">
+            <span class="inline-block w-2 h-2 rounded-full bg-[var(--success)]"></span>
+            GUIDA VISUALE PER SISTEMISTI &amp; DEVOPS
+          </div>
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-[var(--foreground)]">
+            Come viaggia una richiesta sul Web
+          </h1>
+          <p class="text-sm text-[var(--muted-foreground)] max-w-2xl">
+            Dall'indirizzo <strong>IP</strong> alle <strong>Porte</strong>, passando per <strong>Nginx</strong>, <strong>Apache</strong> e i <strong>Tunnel</strong> cifrati: esplora ogni blocco con simulazioni animate in tempo reale.
+          </p>
+        </div>
+        <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg px-3 py-2 text-xs text-[var(--muted-foreground)] max-w-xs">
+          <span class="font-semibold text-[var(--foreground)]">L'analogia del Palazzo:</span><br />
+          <strong>IP</strong> = Via e civico &bull; <strong>Porta</strong> = Interno &bull; <strong>Nginx</strong> = Portiere &bull; <strong>Apache</strong> = Ufficio &bull; <strong>Tunnel</strong> = Passaggio segreto
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav aria-label="Sezioni della guida" class="flex items-center gap-1.5 overflow-x-auto whitespace-nowrap pb-1 no-scrollbar border-t border-[var(--card-border)] pt-3">
+        <button data-tab="overview" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer">
+          1. Il Quadro Completo
+        </button>
+        <button data-tab="ip" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer">
+          2. Indirizzi IP &amp; NAT
+        </button>
+        <button data-tab="ports" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer">
+          3. Porte &amp; Firewall
+        </button>
+        <button data-tab="webservers" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer">
+          4. Nginx vs Apache
+        </button>
+        <button data-tab="tunnel" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer">
+          5. Tunnel (SSH &amp; Reverse)
+        </button>
+      </nav>
+    </header>
+
+    <!-- ========================================================= -->
+    <!-- TAB 1: OVERVIEW                                           -->
+    <!-- ========================================================= -->
+    <section id="tab-overview" class="tab-panel space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold">Il Viaggio di una Richiesta HTTPS (End-to-End)</h2>
+            <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">
+              Premi <strong>Avvia Richiesta</strong> o clicca un blocco nello schema per capire chi fa cosa.
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="ov-play-btn" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer">
+              ▶ Avvia Richiesta
+            </button>
+            <button id="ov-reset-btn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:opacity-90 cursor-pointer">
+              Reset
+            </button>
+          </div>
+        </div>
+
+        <!-- SVG Pipeline -->
+        <div class="w-full overflow-x-auto rounded-lg bg-[var(--content)] border border-[var(--card-border)] p-3">
+          <svg id="ov-svg" viewBox="0 0 860 230" class="w-full min-w-[660px] h-auto block">
+            <!-- Connection lines -->
+            <line x1="115" y1="100" x2="215" y2="100" stroke="var(--border)" stroke-width="3" />
+            <line x1="325" y1="100" x2="415" y2="100" stroke="var(--border)" stroke-width="3" />
+            <line x1="525" y1="100" x2="615" y2="100" stroke="var(--border)" stroke-width="3" />
+            <line x1="725" y1="100" x2="775" y2="100" stroke="var(--border)" stroke-width="3" stroke-dasharray="5 4" />
+
+            <!-- Animated flow overlay -->
+            <line id="ov-line-1" x1="115" y1="100" x2="215" y2="100" stroke="var(--chart-1)" stroke-width="3" class="animate-flow" opacity="0.35" />
+            <line id="ov-line-2" x1="325" y1="100" x2="415" y2="100" stroke="var(--chart-2)" stroke-width="3" class="animate-flow" opacity="0.35" />
+            <line id="ov-line-3" x1="525" y1="100" x2="615" y2="100" stroke="var(--chart-3)" stroke-width="3" class="animate-flow" opacity="0.35" />
+
+            <!-- Step 1: Browser / DNS -->
+            <g class="ov-node cursor-pointer" data-step="0">
+              <rect x="15" y="55" width="105" height="90" rx="10" fill="var(--card)" stroke="var(--chart-1)" stroke-width="2" />
+              <text x="67" y="82" text-anchor="middle" fill="var(--foreground)" font-size="13" font-weight="700">Browser</text>
+              <text x="67" y="102" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">DNS lookup</text>
+              <text x="67" y="122" text-anchor="middle" fill="var(--chart-1)" font-size="12" font-family="monospace">app.it</text>
+            </g>
+
+            <!-- Step 2: IP + Firewall/Port -->
+            <g class="ov-node cursor-pointer" data-step="1">
+              <rect x="215" y="55" width="115" height="90" rx="10" fill="var(--card)" stroke="var(--chart-2)" stroke-width="2" />
+              <text x="272" y="82" text-anchor="middle" fill="var(--foreground)" font-size="13" font-weight="700">IP + Porta</text>
+              <text x="272" y="102" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">185.12.4.9</text>
+              <text x="272" y="122" text-anchor="middle" fill="var(--chart-2)" font-size="12" font-family="monospace">:443 (HTTPS)</text>
+            </g>
+
+            <!-- Step 3: Nginx -->
+            <g class="ov-node cursor-pointer" data-step="2">
+              <rect x="415" y="55" width="115" height="90" rx="10" fill="var(--card)" stroke="var(--success)" stroke-width="2" />
+              <text x="472" y="82" text-anchor="middle" fill="var(--foreground)" font-size="13" font-weight="700">Nginx</text>
+              <text x="472" y="102" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Reverse Proxy</text>
+              <text x="472" y="122" text-anchor="middle" fill="var(--success)" font-size="12" font-family="monospace">TLS + Smista</text>
+            </g>
+
+            <!-- Step 4: Apache / Backend -->
+            <g class="ov-node cursor-pointer" data-step="3">
+              <rect x="615" y="55" width="115" height="90" rx="10" fill="var(--card)" stroke="var(--warning)" stroke-width="2" />
+              <text x="672" y="82" text-anchor="middle" fill="var(--foreground)" font-size="13" font-weight="700">Apache / App</text>
+              <text x="672" y="102" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Logica &amp; PHP</text>
+              <text x="672" y="122" text-anchor="middle" fill="var(--warning)" font-size="12" font-family="monospace">:8080 interna</text>
+            </g>
+
+            <!-- Step 5: Tunnel (Admin / Private DB) -->
+            <g class="ov-node cursor-pointer" data-step="4">
+              <rect x="755" y="55" width="95" height="90" rx="10" fill="var(--card)" stroke="var(--chart-4)" stroke-width="2" stroke-dasharray="4 3" />
+              <text x="802" y="82" text-anchor="middle" fill="var(--foreground)" font-size="13" font-weight="700">Tunnel</text>
+              <text x="802" y="102" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Accesso DB</text>
+              <text x="802" y="122" text-anchor="middle" fill="var(--chart-4)" font-size="12" font-family="monospace">SSH :22</text>
+            </g>
+
+            <!-- Labels below -->
+            <text x="67" y="170" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">1. Chiama</text>
+            <text x="272" y="170" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">2. Trova server</text>
+            <text x="472" y="170" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">3. Accoglie</text>
+            <text x="672" y="170" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">4. Elabora</text>
+            <text x="802" y="170" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">5. Canale sicuro</text>
+
+            <!-- Moving Packet -->
+            <g id="ov-packet" visibility="hidden">
+              <circle cx="0" cy="0" r="10" fill="var(--primary)" fill-opacity="0.25" class="pulse-ring" />
+              <circle cx="0" cy="0" r="6" fill="var(--primary)" stroke="var(--background)" stroke-width="2" />
+            </g>
+
+            <!-- Status pill inside SVG -->
+            <rect x="15" y="190" width="835" height="28" rx="6" fill="var(--card)" stroke="var(--card-border)" />
+            <text id="ov-status-text" x="30" y="209" fill="var(--foreground)" font-size="12">
+              Pronto: premi "Avvia Richiesta" per seguire il pacchetto HTTP passo dopo passo.
+            </text>
+          </svg>
+        </div>
+
+        <!-- Step Detail Card -->
+        <div id="ov-detail" class="grid grid-cols-1 sm:grid-cols-5 gap-2.5">
+          <button data-step="0" class="ov-card text-left p-3 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] cursor-pointer transition-colors">
+            <div class="text-xs font-bold text-[var(--chart-1)]">1. Browser &amp; DNS</div>
+            <p class="text-xs text-[var(--muted-foreground)] mt-1">Traduce il nome leggibile <code>app.it</code> in un indirizzo numerico IP.</p>
+          </button>
+          <button data-step="1" class="ov-card text-left p-3 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] cursor-pointer transition-colors">
+            <div class="text-xs font-bold text-[var(--chart-2)]">2. IP &amp; Porta</div>
+            <p class="text-xs text-[var(--muted-foreground)] mt-1">L'IP identifica il server; la porta <code>443</code> bussa al servizio HTTPS.</p>
+          </button>
+          <button data-step="2" class="ov-card text-left p-3 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] cursor-pointer transition-colors">
+            <div class="text-xs font-bold text-[var(--success)]">3. Nginx</div>
+            <p class="text-xs text-[var(--muted-foreground)] mt-1">Decifra HTTPS, serve file statici e inoltra le chiamate dinamiche.</p>
+          </button>
+          <button data-step="3" class="ov-card text-left p-3 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] cursor-pointer transition-colors">
+            <div class="text-xs font-bold text-[var(--warning)]">4. Apache / App</div>
+            <p class="text-xs text-[var(--muted-foreground)] mt-1">Esegue il codice PHP/Python/Node su una porta privata non esposta.</p>
+          </button>
+          <button data-step="4" class="ov-card text-left p-3 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] cursor-pointer transition-colors">
+            <div class="text-xs font-bold text-[var(--chart-4)]">5. Tunnel</div>
+            <p class="text-xs text-[var(--muted-foreground)] mt-1">Permette ai DevOps di raggiungere porte private senza aprirle a Internet.</p>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 2: IP & NAT                                           -->
+    <!-- ========================================================= -->
+    <section id="tab-ip" class="tab-panel hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <!-- Left Controls & Animation -->
+        <div class="lg:col-span-2 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold">Indirizzi IP: Pubblico vs Privato (NAT)</h2>
+              <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">
+                Perché il tuo PC ha <code>192.168.1.15</code> ma il server remoto vede un altro IP?
+              </p>
+            </div>
+            <button id="ip-send-btn" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer">
+              ▶ Simula Pacchetto + NAT
+            </button>
+          </div>
+
+          <!-- Select source device -->
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="text-[var(--muted-foreground)] font-medium">Dispositivo sorgente:</span>
+            <button data-device="laptop" class="ip-dev-btn px-2.5 py-1 rounded-md border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">
+              Laptop (192.168.1.10)
+            </button>
+            <button data-device="phone" class="ip-dev-btn px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] cursor-pointer">
+              Smartphone (192.168.1.24)
+            </button>
+          </div>
+
+          <!-- Animated SVG -->
+          <div class="w-full overflow-x-auto rounded-lg bg-[var(--content)] border border-[var(--card-border)] p-3">
+            <svg id="ip-svg" viewBox="0 0 700 260" class="w-full min-w-[580px] h-auto block">
+              <!-- Private LAN box -->
+              <rect x="12" y="16" width="210" height="210" rx="12" fill="var(--card)" fill-opacity="0.5" stroke="var(--chart-1)" stroke-width="1.5" stroke-dasharray="6 4" />
+              <text x="117" y="36" text-anchor="middle" fill="var(--chart-1)" font-size="12" font-weight="700">RETE PRIVATA (LAN)</text>
+
+              <!-- Laptop -->
+              <rect id="ip-box-laptop" x="28" y="55" width="178" height="62" rx="8" fill="var(--card)" stroke="var(--primary)" stroke-width="2" />
+              <text x="117" y="80" text-anchor="middle" fill="var(--foreground)" font-size="13" font-weight="700">Laptop</text>
+              <text x="117" y="102" text-anchor="middle" fill="var(--chart-1)" font-size="12" font-family="monospace">192.168.1.10</text>
+
+              <!-- Phone -->
+              <rect id="ip-box-phone" x="28" y="140" width="178" height="62" rx="8" fill="var(--card)" stroke="var(--border)" stroke-width="1.5" />
+              <text x="117" y="165" text-anchor="middle" fill="var(--foreground)" font-size="13" font-weight="700">Smartphone</text>
+              <text x="117" y="187" text-anchor="middle" fill="var(--chart-1)" font-size="12" font-family="monospace">192.168.1.24</text>
+
+              <!-- Lines to Router -->
+              <line x1="206" y1="86" x2="290" y2="125" stroke="var(--border)" stroke-width="2.5" />
+              <line x1="206" y1="171" x2="290" y2="135" stroke="var(--border)" stroke-width="2.5" />
+
+              <!-- Router / NAT -->
+              <rect x="290" y="75" width="140" height="110" rx="12" fill="var(--card)" stroke="var(--warning)" stroke-width="2" />
+              <text x="360" y="100" text-anchor="middle" fill="var(--foreground)" font-size="13" font-weight="700">Router (NAT)</text>
+              <text x="360" y="122" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Lato interno: .1.1</text>
+              <text x="360" y="142" text-anchor="middle" fill="var(--warning)" font-size="12" font-family="monospace">Pub: 80.21.44.5</text>
+              <text id="ip-nat-badge" x="360" y="168" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Tabella NAT pronta</text>
+
+              <!-- Line to Server -->
+              <line x1="430" y1="130" x2="520" y2="130" stroke="var(--border)" stroke-width="3" />
+              <line x1="430" y1="130" x2="520" y2="130" stroke="var(--success)" stroke-width="3" class="animate-flow" opacity="0.4" />
+              <text x="475" y="116" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Internet</text>
+
+              <!-- Remote Server -->
+              <rect x="520" y="75" width="165" height="110" rx="12" fill="var(--card)" stroke="var(--success)" stroke-width="2" />
+              <text x="602" y="102" text-anchor="middle" fill="var(--foreground)" font-size="13" font-weight="700">Server Web</text>
+              <text x="602" y="124" text-anchor="middle" fill="var(--success)" font-size="12" font-family="monospace">93.184.216.34</text>
+              <text id="ip-server-seen" x="602" y="152" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Vede IP: —</text>
+
+              <!-- Animated Packet -->
+              <g id="ip-packet" visibility="hidden">
+                <rect x="-46" y="-28" width="92" height="22" rx="6" fill="var(--primary)" />
+                <text id="ip-packet-label" x="0" y="-13" text-anchor="middle" fill="var(--primary-foreground)" font-size="12" font-family="monospace">192.168.1.10</text>
+                <circle cx="0" cy="4" r="6" fill="var(--primary)" stroke="var(--background)" stroke-width="2" />
+              </g>
+
+              <!-- Status bar -->
+              <text id="ip-status" x="15" y="248" fill="var(--foreground)" font-size="12">
+                Seleziona un dispositivo e premi "Simula Pacchetto + NAT".
+              </text>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Right Theory Card -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+          <h3 class="text-sm font-bold uppercase tracking-wide text-[var(--muted-foreground)]">Concetti Chiave</h3>
+
+          <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--card-border)] space-y-1">
+            <div class="text-xs font-bold text-[var(--chart-1)]">IPv4 vs IPv6</div>
+            <p class="text-xs text-[var(--muted-foreground)]">
+              <strong>IPv4</strong> usa 4 numeri da 0 a 255 (es. <code>192.168.1.1</code>): circa 4,3 miliardi di indirizzi, ormai esauriti!
+              <strong>IPv6</strong> usa 128 bit in esadecimale (es. <code>2001:db8::1</code>): indirizzi praticamente infiniti.
+            </p>
+          </div>
+
+          <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--card-border)] space-y-1">
+            <div class="text-xs font-bold text-[var(--warning)]">IP Privati (Non instradabili)</div>
+            <p class="text-xs text-[var(--muted-foreground)]">
+              Usati dentro casa, ufficio o VPC cloud:<br />
+              <code>10.0.0.0/8</code> &bull; <code>172.16.0.0/12</code> &bull; <code>192.168.0.0/16</code>.<br />
+              Speciale: <code>127.0.0.1</code> (<strong>localhost</strong>) indica sempre "questa stessa macchina".
+            </p>
+          </div>
+
+          <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--card-border)] space-y-1">
+            <div class="text-xs font-bold text-[var(--success)]">Cos'è il NAT?</div>
+            <p class="text-xs text-[var(--muted-foreground)]">
+              Il <strong>Network Address Translation</strong> permette a decine di dispositivi privati di condividere un solo <strong>IP Pubblico</strong> verso Internet, riscrivendo il mittente al volo sul router.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 3: PORTE & FIREWALL                                   -->
+    <!-- ========================================================= -->
+    <section id="tab-ports" class="tab-panel hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold">Porte TCP/UDP &amp; Firewall: Le Porte del Server</h2>
+            <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">
+              Un singolo server (un solo IP: <code>203.0.113.10</code>) può ospitare molti programmi diversi. Ogni programma ascolta su una <strong>porta</strong> (<code>0–65535</code>).
+            </p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <!-- Interactive Port Testing -->
+          <div class="lg:col-span-2 space-y-3">
+            <div class="w-full overflow-x-auto rounded-lg bg-[var(--content)] border border-[var(--card-border)] p-3">
+              <svg id="port-svg" viewBox="0 0 680 310" class="w-full min-w-[540px] h-auto block">
+                <!-- Client -->
+                <rect x="18" y="110" width="120" height="80" rx="10" fill="var(--card)" stroke="var(--primary)" stroke-width="2" />
+                <text x="78" y="145" text-anchor="middle" fill="var(--foreground)" font-size="13" font-weight="700">Client</text>
+                <text x="78" y="167" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Invia richiesta</text>
+
+                <!-- Firewall Wall -->
+                <rect x="265" y="18" width="22" height="270" rx="6" fill="var(--warning)" fill-opacity="0.2" stroke="var(--warning)" stroke-width="2" />
+                <text x="276" y="14" text-anchor="middle" fill="var(--warning)" font-size="12" font-weight="700">FIREWALL</text>
+
+                <!-- Server Container -->
+                <rect x="330" y="18" width="330" height="270" rx="12" fill="var(--card)" stroke="var(--border)" stroke-width="2" />
+                <text x="495" y="38" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="700">Server IP: 203.0.113.10</text>
+
+                <!-- 5 Port Rows generated / styled cleanly -->
+                <!-- Y centers: 68, 118, 168, 218, 265 -->
+                <g id="port-rows"></g>
+
+                <!-- Animated packet -->
+                <circle id="port-packet" cx="0" cy="0" r="8" fill="var(--primary)" stroke="var(--background)" stroke-width="2" visibility="hidden" />
+              </svg>
+            </div>
+
+            <div id="port-log" class="px-3 py-2 rounded-lg bg-[var(--content)] border border-[var(--card-border)] text-xs font-mono text-[var(--foreground)]">
+              Clicca "Invia" su una porta a destra, oppure apri/chiudi le regole del Firewall.
+            </div>
+          </div>
+
+          <!-- Controls per port -->
+          <div class="space-y-2.5">
+            <div class="text-xs font-bold uppercase tracking-wide text-[var(--muted-foreground)]">
+              Pannello Porte &amp; Regole Firewall
+            </div>
+            <div id="port-controls" class="space-y-2"></div>
+            <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--card-border)] text-xs text-[var(--muted-foreground)]">
+              <strong>Regola d'oro DevOps:</strong> su un server pubblico esponi solo le porte indispensabili (<code>80</code>, <code>443</code>, e <code>22</code> limitata al tuo IP). Database come PostgreSQL (<code>5432</code>) devono restare chiusi verso l'esterno!
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 4: NGINX VS APACHE                                    -->
+    <!-- ========================================================= -->
+    <section id="tab-webservers" class="tab-panel hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold">Nginx vs Apache: Come gestiscono il traffico?</h2>
+            <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">
+              Entrambi sono Web Server, ma usano architetture opposte. E spesso lavorano <strong>insieme</strong>!
+            </p>
+          </div>
+          <!-- Sub-mode toggle -->
+          <div class="flex items-center gap-1.5 bg-[var(--content)] p-1 rounded-lg border border-[var(--card-border)] text-xs">
+            <button id="ws-mode-arch" class="px-2.5 py-1 rounded-md font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">
+              Architettura &amp; Carico
+            </button>
+            <button id="ws-mode-proxy" class="px-2.5 py-1 rounded-md font-semibold text-[var(--muted-foreground)] cursor-pointer">
+              Nginx Reverse Proxy
+            </button>
+          </div>
+        </div>
+
+        <!-- MODE A: Concurrency Simulator -->
+        <div id="ws-panel-arch" class="space-y-4">
+          <!-- Controls -->
+          <div class="flex flex-wrap items-center justify-between gap-4 p-3 rounded-lg bg-[var(--content)] border border-[var(--card-border)]">
+            <label class="flex items-center gap-3 text-xs font-medium min-w-0 flex-1">
+              <span class="whitespace-nowrap">Utenti simultanei:</span>
+              <input id="ws-users-slider" type="range" min="10" max="5000" step="10" value="250" class="w-full max-w-xs accent-[var(--primary)] cursor-pointer" />
+              <span id="ws-users-val" class="font-mono font-bold text-[var(--foreground)] tabular-nums whitespace-nowrap">250 req</span>
+            </label>
+            <div class="flex items-center gap-2 text-xs text-[var(--muted-foreground)]">
+              <span>Connessioni lente (Keep-Alive / Mobile)</span>
+            </div>
+          </div>
+
+          <!-- Side-by-side comparison -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Apache Card -->
+            <div class="p-4 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-3">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h3 class="text-sm font-bold text-[var(--warning)]">Apache HTTP Server</h3>
+                  <p class="text-xs text-[var(--muted-foreground)]">Modello a Processi / Thread (1 cameriere per tavolo)</p>
+                </div>
+                <span id="apache-status-badge" class="px-2 py-0.5 rounded text-xs font-semibold bg-[var(--card)] border border-[var(--border)]">OK</span>
+              </div>
+
+              <!-- Animated Visual -->
+              <svg id="apache-svg" viewBox="0 0 360 155" class="w-full h-auto rounded-lg bg-[var(--card)] border border-[var(--card-border)]">
+                <text x="12" y="20" fill="var(--muted-foreground)" font-size="12">Pool di Worker (Thread dedicati)</text>
+                <g id="apache-workers-grid"></g>
+                <text id="apache-msg" x="12" y="142" fill="var(--foreground)" font-size="12">Ogni richiesta blocca un worker finché non finisce.</text>
+              </svg>
+
+              <!-- Metrics -->
+              <div class="space-y-1.5 text-xs">
+                <div class="flex justify-between">
+                  <span class="text-[var(--muted-foreground)]">Consumo RAM stimato:</span>
+                  <span id="apache-ram" class="font-mono font-bold tabular-nums">125 MB</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-[var(--card)] overflow-hidden border border-[var(--card-border)]">
+                  <div id="apache-ram-bar" class="h-full bg-[var(--warning)] transition-all duration-200" style="width: 15%"></div>
+                </div>
+                <div class="text-xs text-[var(--muted-foreground)] pt-1">
+                  <strong>Ideale per:</strong> configurazioni per-cartella (<code>.htaccess</code>), CMS legacy (WordPress/PHP con <code>mod_php</code>), massima compatibilità moduli.
+                </div>
+              </div>
+            </div>
+
+            <!-- Nginx Card -->
+            <div class="p-4 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-3">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h3 class="text-sm font-bold text-[var(--success)]">Nginx</h3>
+                  <p class="text-xs text-[var(--muted-foreground)]">Event-Driven Asincrono (1 barista veloce con coda)</p>
+                </div>
+                <span id="nginx-status-badge" class="px-2 py-0.5 rounded text-xs font-semibold bg-[var(--card)] border border-[var(--border)]">Veloci</span>
+              </div>
+
+              <!-- Animated Visual -->
+              <svg id="nginx-svg" viewBox="0 0 360 155" class="w-full h-auto rounded-lg bg-[var(--card)] border border-[var(--card-border)]">
+                <text x="12" y="20" fill="var(--muted-foreground)" font-size="12">Event Loop non-bloccante (4 Worker)</text>
+                <!-- Event loop ring -->
+                <circle cx="240" cy="78" r="36" fill="none" stroke="var(--success)" stroke-width="4" stroke-dasharray="18 8" class="animate-flow-fast" />
+                <text x="240" y="75" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="700">Event</text>
+                <text x="240" y="91" text-anchor="middle" fill="var(--success)" font-size="12" font-weight="700">Loop</text>
+                <g id="nginx-dots"></g>
+                <text id="nginx-msg" x="12" y="142" fill="var(--foreground)" font-size="12">Gestisce migliaia di socket in attesa con pochissima RAM.</text>
+              </svg>
+
+              <!-- Metrics -->
+              <div class="space-y-1.5 text-xs">
+                <div class="flex justify-between">
+                  <span class="text-[var(--muted-foreground)]">Consumo RAM stimato:</span>
+                  <span id="nginx-ram" class="font-mono font-bold tabular-nums">18 MB</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-[var(--card)] overflow-hidden border border-[var(--card-border)]">
+                  <div id="nginx-ram-bar" class="h-full bg-[var(--success)] transition-all duration-200" style="width: 4%"></div>
+                </div>
+                <div class="text-xs text-[var(--muted-foreground)] pt-1">
+                  <strong>Ideale per:</strong> file statici ad altissimo traffico, <strong>Reverse Proxy</strong>, <strong>Load Balancer</strong>, terminazione SSL/TLS davanti ad app Node/Python/Apache.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MODE B: Nginx Reverse Proxy & Load Balancer -->
+        <div id="ws-panel-proxy" class="hidden space-y-4">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-medium text-[var(--muted-foreground)]">Invia una richiesta al dominio <code>miosito.it</code> (porta 443):</span>
+            <button data-route="static" class="proxy-req-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--content)] border border-[var(--chart-1)] text-[var(--foreground)] hover:opacity-90 cursor-pointer">
+              GET /img/logo.png
+            </button>
+            <button data-route="api" class="proxy-req-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--content)] border border-[var(--success)] text-[var(--foreground)] hover:opacity-90 cursor-pointer">
+              GET /api/ordini (Load Balance)
+            </button>
+            <button data-route="php" class="proxy-req-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--content)] border border-[var(--warning)] text-[var(--foreground)] hover:opacity-90 cursor-pointer">
+              GET /blog/ (Passa ad Apache)
+            </button>
+          </div>
+
+          <div class="w-full overflow-x-auto rounded-lg bg-[var(--content)] border border-[var(--card-border)] p-3">
+            <svg id="proxy-svg" viewBox="0 0 740 250" class="w-full min-w-[600px] h-auto block">
+              <!-- Client -->
+              <rect x="20" y="90" width="115" height="70" rx="10" fill="var(--card)" stroke="var(--primary)" stroke-width="2" />
+              <text x="77" y="122" text-anchor="middle" fill="var(--foreground)" font-size="13" font-weight="700">Utente</text>
+              <text x="77" y="142" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">HTTPS :443</text>
+
+              <!-- Line Client -> Nginx -->
+              <line x1="135" y1="125" x2="235" y2="125" stroke="var(--border)" stroke-width="3" />
+
+              <!-- Nginx Reverse Proxy -->
+              <rect x="235" y="60" width="155" height="130" rx="12" fill="var(--card)" stroke="var(--success)" stroke-width="2.5" />
+              <text x="312" y="90" text-anchor="middle" fill="var(--success)" font-size="14" font-weight="700">NGINX</text>
+              <text x="312" y="110" text-anchor="middle" fill="var(--foreground)" font-size="12">Reverse Proxy</text>
+              <text x="312" y="130" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">1. Termina SSL</text>
+              <text x="312" y="148" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">2. Legge il percorso</text>
+              <text x="312" y="166" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">3. Smista (proxy_pass)</text>
+
+              <!-- Branches -->
+              <line x1="390" y1="90" x2="510" y2="42" stroke="var(--border)" stroke-width="2" />
+              <line x1="390" y1="120" x2="510" y2="105" stroke="var(--border)" stroke-width="2" />
+              <line x1="390" y1="135" x2="510" y2="160" stroke="var(--border)" stroke-width="2" />
+              <line x1="390" y1="165" x2="510" y2="215" stroke="var(--border)" stroke-width="2" />
+
+              <!-- Target 1: Static Cache -->
+              <rect x="510" y="16" width="210" height="48" rx="8" fill="var(--card)" stroke="var(--chart-1)" stroke-width="2" />
+              <text x="615" y="37" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="700">Disco / Cache (/var/www)</text>
+              <text x="615" y="54" text-anchor="middle" fill="var(--chart-1)" font-size="12">Risponde subito Nginx!</text>
+
+              <!-- Target 2: API 1 -->
+              <rect id="proxy-api-1" x="510" y="76" width="210" height="48" rx="8" fill="var(--card)" stroke="var(--success)" stroke-width="2" />
+              <text x="615" y="97" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="700">Backend API #1 (Node)</text>
+              <text x="615" y="114" text-anchor="middle" fill="var(--success)" font-size="12" font-family="monospace">127.0.0.1:3001</text>
+
+              <!-- Target 3: API 2 -->
+              <rect id="proxy-api-2" x="510" y="134" width="210" height="48" rx="8" fill="var(--card)" stroke="var(--success)" stroke-width="2" />
+              <text x="615" y="155" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="700">Backend API #2 (Node)</text>
+              <text x="615" y="172" text-anchor="middle" fill="var(--success)" font-size="12" font-family="monospace">127.0.0.1:3002</text>
+
+              <!-- Target 4: Apache -->
+              <rect x="510" y="192" width="210" height="48" rx="8" fill="var(--card)" stroke="var(--warning)" stroke-width="2" />
+              <text x="615" y="213" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="700">Apache (WordPress/PHP)</text>
+              <text x="615" y="230" text-anchor="middle" fill="var(--warning)" font-size="12" font-family="monospace">127.0.0.1:8080</text>
+
+              <!-- Moving dot -->
+              <circle id="proxy-packet" cx="0" cy="0" r="7" fill="var(--primary)" stroke="var(--background)" stroke-width="2" visibility="hidden" />
+            </svg>
+          </div>
+
+          <div id="proxy-log" class="p-3 rounded-lg bg-[var(--content)] border border-[var(--card-border)] text-xs font-mono text-[var(--foreground)]">
+            Premi uno dei pulsanti sopra per vedere come Nginx instrada ogni URL dietro le quinte.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 5: TUNNEL                                             -->
+    <!-- ========================================================= -->
+    <section id="tab-tunnel" class="tab-panel hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold">Tunnel: Passaggi Segreti Cifrati attraverso i Firewall</h2>
+            <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">
+              Un tunnel incapsula traffico di rete (es. HTTP o Database) dentro un'altra connessione cifrata (SSH, TLS o WireGuard).
+            </p>
+          </div>
+          <button id="tun-play-btn" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer">
+            ▶ Anima Traffico nel Tunnel
+          </button>
+        </div>
+
+        <!-- Tunnel Type Selector -->
+        <div class="flex flex-wrap gap-2 text-xs">
+          <button data-tun="local" class="tun-mode-btn px-3 py-1.5 rounded-lg font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">
+            1. SSH Local Forward (Accedere a un DB privato)
+          </button>
+          <button data-tun="reverse" class="tun-mode-btn px-3 py-1.5 rounded-lg font-semibold bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)] cursor-pointer">
+            2. Reverse Tunnel / Cloudflare / ngrok (Esporre localhost)
+          </button>
+          <button data-tun="vpn" class="tun-mode-btn px-3 py-1.5 rounded-lg font-semibold bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)] cursor-pointer">
+            3. VPN WireGuard (Unire due reti)
+          </button>
+        </div>
+
+        <!-- SVG Tunnel Diagram -->
+        <div class="w-full overflow-x-auto rounded-lg bg-[var(--content)] border border-[var(--card-border)] p-3">
+          <svg id="tun-svg" viewBox="0 0 760 240" class="w-full min-w-[600px] h-auto block"></svg>
+        </div>
+
+        <!-- Command + Explanation -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div class="p-3.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)] space-y-1.5">
+            <div class="text-xs font-bold text-[var(--primary)]">Cosa succede esattamente?</div>
+            <p id="tun-desc" class="text-xs text-[var(--muted-foreground)] leading-relaxed"></p>
+          </div>
+          <div class="p-3.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)] space-y-1.5">
+            <div class="text-xs font-bold text-[var(--foreground)]">Comando / Configurazione tipica</div>
+            <pre id="tun-cmd" class="text-xs font-mono text-[var(--code-foreground)] bg-[var(--card)] border border-[var(--card-border)] rounded p-2.5 overflow-x-auto"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer Cheat-Sheet -->
+    <footer class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-wrap items-center justify-between gap-3 text-xs text-[var(--muted-foreground)]">
+      <div>
+        <strong class="text-[var(--foreground)]">Riepilogo lampo:</strong>
+        <code>IP</code> trova la macchina &rarr; <code>Porta</code> trova il servizio &rarr; <code>Nginx</code> protegge e smista &rarr; <code>Apache</code> esegue l'app &rarr; <code>Tunnel</code> collega reti chiuse in sicurezza.
+      </div>
+      <div>Guida interattiva DevOps</div>
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      // =========================================================
+      // TAB SWITCHING
+      // =========================================================
+      const tabBtns = document.querySelectorAll('.tab-btn');
+      const tabPanels = document.querySelectorAll('.tab-panel');
+
+      function setActiveTab(tabId) {
+        tabBtns.forEach((btn) => {
+          const active = btn.dataset.tab === tabId;
+          if (active) {
+            btn.className = 'tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer bg-[var(--primary)] text-[var(--primary-foreground)]';
+          } else {
+            btn.className = 'tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer bg-[var(--content)] text-[var(--muted-foreground)] border border-[var(--card-border)] hover:text-[var(--foreground)]';
+          }
+        });
+        tabPanels.forEach((panel) => {
+          panel.classList.toggle('hidden', panel.id !== 'tab-' + tabId);
+        });
+      }
+
+      tabBtns.forEach((btn) => {
+        btn.addEventListener('click', () => setActiveTab(btn.dataset.tab));
+      });
+      setActiveTab('overview');
+
+      // =========================================================
+      // UTILITY: SMOOTH ANIMATION HELPER
+      // =========================================================
+      function animatePath(points, durationMs, onStep, onDone) {
+        const start = performance.now();
+        function frame(now) {
+          const t = Math.min(1, (now - start) / durationMs);
+          const totalSegs = points.length - 1;
+          const scaled = t * totalSegs;
+          const idx = Math.min(totalSegs - 1, Math.floor(scaled));
+          const localT = scaled - idx;
+          const p0 = points[idx];
+          const p1 = points[idx + 1];
+          const x = p0.x + (p1.x - p0.x) * localT;
+          const y = p0.y + (p1.y - p0.y) * localT;
+          onStep(x, y, t, idx);
+          if (t < 1) {
+            requestAnimationFrame(frame);
+          } else if (onDone) {
+            onDone();
+          }
+        }
+        requestAnimationFrame(frame);
+      }
+
+      // =========================================================
+      // TAB 1: OVERVIEW ANIMATION
+      // =========================================================
+      const ovPacket = document.getElementById('ov-packet');
+      const ovStatus = document.getElementById('ov-status-text');
+      const ovCards = document.querySelectorAll('.ov-card');
+      const ovStepTexts = [
+        '1. Browser chiede al DNS: "Qual è l\'IP di app.it?" -> 185.12.4.9',
+        '2. Il pacchetto arriva all\'IP 185.12.4.9 sulla porta 443 (aperta dal Firewall).',
+        '3. Nginx accoglie la connessione HTTPS, decifra il TLS e la passa al backend.',
+        '4. Apache / App elabora la pagina dinamica su porta locale 8080 e risponde!',
+        '5. (Opzionale DevOps) Un tunnel SSH cifrato collega il team alla porta privata.'
+      ];
+      let ovAnimating = false;
+
+      function highlightOvStep(idx) {
+        ovCards.forEach((c) => {
+          const match = Number(c.dataset.step) === idx;
+          c.style.borderColor = match ? 'var(--primary)' : 'var(--border)';
+        });
+        ovStatus.textContent = ovStepTexts[idx] || '';
+      }
+
+      document.querySelectorAll('.ov-node, .ov-card').forEach((el) => {
+        el.addEventListener('click', () => {
+          highlightOvStep(Number(el.dataset.step));
+        });
+      });
+
+      document.getElementById('ov-play-btn').addEventListener('click', () => {
+        if (ovAnimating) return;
+        ovAnimating = true;
+        ovPacket.setAttribute('visibility', 'visible');
+        const pts = [
+          { x: 67, y: 100 },
+          { x: 272, y: 100 },
+          { x: 472, y: 100 },
+          { x: 672, y: 100 }
+        ];
+        animatePath(
+          pts,
+          3200,
+          (x, y, t, seg) => {
+            ovPacket.setAttribute('transform', `translate(${x}, ${y})`);
+            highlightOvStep(Math.min(3, seg));
+          },
+          () => {
+            ovStatus.textContent = 'Risposta 200 OK consegnata al Browser tramite Nginx sulla porta 443!';
+            setTimeout(() => {
+              ovAnimating = false;
+            }, 300);
+          }
+        );
+      });
+
+      document.getElementById('ov-reset-btn').addEventListener('click', () => {
+        ovPacket.setAttribute('visibility', 'hidden');
+        ovCards.forEach((c) => (c.style.borderColor = 'var(--border)'));
+        ovStatus.textContent = 'Pronto: premi "Avvia Richiesta" per seguire il pacchetto HTTP passo dopo passo.';
+      });
+
+      // =========================================================
+      // TAB 2: IP & NAT
+      // =========================================================
+      let ipSelectedDevice = 'laptop';
+      const ipDevBtns = document.querySelectorAll('.ip-dev-btn');
+      const ipPacket = document.getElementById('ip-packet');
+      const ipPacketLabel = document.getElementById('ip-packet-label');
+      const ipNatBadge = document.getElementById('ip-nat-badge');
+      const ipServerSeen = document.getElementById('ip-server-seen');
+      const ipStatus = document.getElementById('ip-status');
+      let ipAnimating = false;
+
+      ipDevBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          ipSelectedDevice = btn.dataset.device;
+          ipDevBtns.forEach((b) => {
+            const active = b.dataset.device === ipSelectedDevice;
+            b.className = active
+              ? 'ip-dev-btn px-2.5 py-1 rounded-md border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer'
+              : 'ip-dev-btn px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] cursor-pointer';
+          });
+          document.getElementById('ip-box-laptop').setAttribute('stroke', ipSelectedDevice === 'laptop' ? 'var(--primary)' : 'var(--border)');
+          document.getElementById('ip-box-phone').setAttribute('stroke', ipSelectedDevice === 'phone' ? 'var(--primary)' : 'var(--border)');
+        });
+      });
+
+      document.getElementById('ip-send-btn').addEventListener('click', () => {
+        if (ipAnimating) return;
+        ipAnimating = true;
+        const privIp = ipSelectedDevice === 'laptop' ? '192.168.1.10' : '192.168.1.24';
+        const startY = ipSelectedDevice === 'laptop' ? 86 : 171;
+        ipPacket.setAttribute('visibility', 'visible');
+        ipPacketLabel.textContent = privIp;
+        ipNatBadge.textContent = 'Traduzione NAT...';
+        ipServerSeen.textContent = 'Vede IP: —';
+        ipStatus.textContent = `Il dispositivo (${privIp}) invia un pacchetto privato al router locale...`;
+
+        animatePath(
+          [
+            { x: 117, y: startY },
+            { x: 360, y: 130 },
+            { x: 602, y: 130 }
+          ],
+          2400,
+          (x, y, t, seg) => {
+            ipPacket.setAttribute('transform', `translate(${x}, ${y})`);
+            if (seg >= 1) {
+              ipPacketLabel.textContent = '80.21.44.5';
+              ipNatBadge.textContent = `${privIp} -> .44.5`;
+              ipStatus.textContent = 'Il Router NAT sostituisce l\'IP privato con l\'IP Pubblico 80.21.44.5!';
+            }
+          },
+          () => {
+            ipServerSeen.textContent = 'Vede IP: 80.21.44.5';
+            ipStatus.textContent = `Completato! Il Server conosce solo 80.21.44.5; il Router sa a quale IP privato restituire la risposta.`;
+            ipAnimating = false;
+          }
+        );
+      });
+
+      // =========================================================
+      // TAB 3: PORTS & FIREWALL
+      // =========================================================
+      const portsData = [
+        { port: 22, name: 'SSH (Terminale)', color: 'var(--chart-4)', open: true },
+        { port: 80, name: 'HTTP (Web non cifrato)', color: 'var(--chart-1)', open: true },
+        { port: 443, name: 'HTTPS (Web cifrato TLS)', color: 'var(--success)', open: true },
+        { port: 3000, name: 'App Node.js dev', color: 'var(--warning)', open: false },
+        { port: 5432, name: 'PostgreSQL DB', color: 'var(--error)', open: false }
+      ];
+
+      const portRowsSvg = document.getElementById('port-rows');
+      const portControlsDiv = document.getElementById('port-controls');
+      const portPacket = document.getElementById('port-packet');
+      const portLog = document.getElementById('port-log');
+      let portAnimating = false;
+
+      function renderPorts() {
+        portRowsSvg.innerHTML = '';
+        portControlsDiv.innerHTML = '';
+
+        portsData.forEach((p, i) => {
+          const y = 68 + i * 50;
+          // SVG row
+          const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+          const statusColor = p.open ? 'var(--success)' : 'var(--error)';
+          const gateText = p.open ? 'APERTA' : 'BLOCCATA';
+
+          g.innerHTML = `
+            <line x1="138" y1="150" x2="265" y2="${y}" stroke="var(--border)" stroke-width="1.5" stroke-dasharray="4 3" />
+            <line x1="287" y1="${y}" x2="345" y2="${y}" stroke="${statusColor}" stroke-width="2" opacity="${p.open ? '0.8' : '0.25'}" />
+            <circle cx="276" cy="${y}" r="8" fill="${statusColor}" />
+            <rect x="345" y="${y - 18}" width="300" height="36" rx="7" fill="var(--content)" stroke="${p.open ? p.color : 'var(--border)'}" stroke-width="1.5" />
+            <text x="360" y="${y + 4}" fill="var(--foreground)" font-size="12" font-family="monospace" font-weight="700">:${p.port}</text>
+            <text x="415" y="${y + 4}" fill="var(--muted-foreground)" font-size="12">${p.name}</text>
+            <text x="633" y="${y + 4}" text-anchor="end" fill="${statusColor}" font-size="12" font-weight="700">${gateText}</text>
+          `;
+          portRowsSvg.appendChild(g);
+
+          // Control row
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between gap-2 p-2.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)] text-xs';
+          row.innerHTML = `
+            <div class="min-w-0">
+              <div class="font-mono font-bold text-[var(--foreground)]">:${p.port} <span class="font-sans font-normal text-[var(--muted-foreground)]">${p.name}</span></div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button data-idx="${i}" class="port-toggle px-2 py-1 rounded border text-xs font-semibold cursor-pointer ${p.open ? 'border-[var(--success)] text-[var(--success)] bg-[var(--card)]' : 'border-[var(--error)] text-[var(--error)] bg-[var(--card)]'}">
+                ${p.open ? 'Aperta' : 'Chiusa'}
+              </button>
+              <button data-idx="${i}" class="port-test px-2.5 py-1 rounded bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer hover:opacity-90">
+                Invia
+              </button>
+            </div>
+          `;
+          portControlsDiv.appendChild(row);
+        });
+
+        document.querySelectorAll('.port-toggle').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.dataset.idx);
+            portsData[idx].open = !portsData[idx].open;
+            renderPorts();
+          });
+        });
+
+        document.querySelectorAll('.port-test').forEach((btn) => {
+          btn.addEventListener('click', () => testPort(Number(btn.dataset.idx)));
+        });
+      }
+
+      function testPort(idx) {
+        if (portAnimating) return;
+        portAnimating = true;
+        const p = portsData[idx];
+        const y = 68 + idx * 50;
+        portPacket.setAttribute('visibility', 'visible');
+        portPacket.setAttribute('fill', p.open ? 'var(--success)' : 'var(--error)');
+        portLog.textContent = `Invio pacchetto TCP a 203.0.113.10:${p.port} (${p.name})...`;
+
+        const pts = p.open
+          ? [{ x: 138, y: 150 }, { x: 276, y }, { x: 380, y }]
+          : [{ x: 138, y: 150 }, { x: 265, y }, { x: 220, y: y + 18 }];
+
+        animatePath(
+          pts,
+          1000,
+          (x, yPos) => {
+            portPacket.setAttribute('transform', `translate(${x}, ${yPos})`);
+          },
+          () => {
+            if (p.open) {
+              portLog.textContent = `CONNESSO: Il Firewall lascia passare :${p.port} -> Il servizio "${p.name}" risponde!`;
+            } else {
+              portLog.textContent = `BLOCCATO: Il Firewall droppa il pacchetto diretto alla porta :${p.port} (${p.name} è protetto).`;
+            }
+            portAnimating = false;
+          }
+        );
+      }
+      renderPorts();
+
+      // =========================================================
+      // TAB 4: APACHE VS NGINX + REVERSE PROXY
+      // =========================================================
+      const wsModeArchBtn = document.getElementById('ws-mode-arch');
+      const wsModeProxyBtn = document.getElementById('ws-mode-proxy');
+      const wsPanelArch = document.getElementById('ws-panel-arch');
+      const wsPanelProxy = document.getElementById('ws-panel-proxy');
+
+      function switchWsMode(mode) {
+        const isArch = mode === 'arch';
+        wsPanelArch.classList.toggle('hidden', !isArch);
+        wsPanelProxy.classList.toggle('hidden', isArch);
+        wsModeArchBtn.className = isArch
+          ? 'px-2.5 py-1 rounded-md font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer'
+          : 'px-2.5 py-1 rounded-md font-semibold text-[var(--muted-foreground)] cursor-pointer';
+        wsModeProxyBtn.className = !isArch
+          ? 'px-2.5 py-1 rounded-md font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer'
+          : 'px-2.5 py-1 rounded-md font-semibold text-[var(--muted-foreground)] cursor-pointer';
+      }
+      wsModeArchBtn.addEventListener('click', () => switchWsMode('arch'));
+      wsModeProxyBtn.addEventListener('click', () => switchWsMode('proxy'));
+
+      // Concurrency Simulator
+      const slider = document.getElementById('ws-users-slider');
+      const usersVal = document.getElementById('ws-users-val');
+      const apacheGrid = document.getElementById('apache-workers-grid');
+      const apacheRamEl = document.getElementById('apache-ram');
+      const apacheRamBar = document.getElementById('apache-ram-bar');
+      const apacheBadge = document.getElementById('apache-status-badge');
+      const apacheMsg = document.getElementById('apache-msg');
+
+      const nginxDots = document.getElementById('nginx-dots');
+      const nginxRamEl = document.getElementById('nginx-ram');
+      const nginxRamBar = document.getElementById('nginx-ram-bar');
+      const nginxBadge = document.getElementById('nginx-status-badge');
+      const nginxMsg = document.getElementById('nginx-msg');
+
+      function updateWebServerSim() {
+        const users = Number(slider.value);
+        usersVal.textContent = users + ' req';
+
+        // Apache: 40 visual slots representing MaxRequestWorkers
+        const totalSlots = 36;
+        const usedRatio = Math.min(1, users / 1500);
+        const activeSlots = Math.max(1, Math.round(usedRatio * totalSlots));
+        apacheGrid.innerHTML = '';
+        for (let i = 0; i < totalSlots; i++) {
+          const col = i % 12;
+          const row = Math.floor(i / 12);
+          const x = 14 + col * 28;
+          const y = 34 + row * 28;
+          const busy = i < activeSlots;
+          const overloaded = users > 1500;
+          const fill = busy ? (overloaded ? 'var(--error)' : 'var(--warning)') : 'var(--content)';
+          const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+          rect.setAttribute('x', x);
+          rect.setAttribute('y', y);
+          rect.setAttribute('width', '22');
+          rect.setAttribute('height', '22');
+          rect.setAttribute('rx', '4');
+          rect.setAttribute('fill', fill);
+          rect.setAttribute('stroke', 'var(--border)');
+          apacheGrid.appendChild(rect);
+        }
+
+        const apacheRam = Math.min(4096, Math.round(60 + users * 1.4));
+        const apachePct = Math.min(100, Math.round((apacheRam / 4096) * 100));
+        apacheRamEl.textContent = apacheRam + ' MB';
+        apacheRamBar.style.width = apachePct + '%';
+        if (users > 1500) {
+          apacheBadge.textContent = 'Coda / Saturato!';
+          apacheBadge.style.color = 'var(--error)';
+          apacheRamBar.style.background = 'var(--error)';
+          apacheMsg.textContent = 'Worker esauriti! Le nuove richieste restano in coda.';
+        } else {
+          apacheBadge.textContent = 'Stabile';
+          apacheBadge.style.color = 'var(--warning)';
+          apacheRamBar.style.background = 'var(--warning)';
+          apacheMsg.textContent = `1 worker allocato per connessione (${activeSlots}/${totalSlots} slot visibili).`;
+        }
+
+        // Nginx: few workers + async dots
+        const nginxRam = Math.round(14 + users * 0.035);
+        const nginxPct = Math.min(100, Math.round((nginxRam / 4096) * 100));
+        nginxRamEl.textContent = nginxRam + ' MB';
+        nginxRamBar.style.width = Math.max(3, nginxPct) + '%';
+        nginxBadge.textContent = 'Fluido';
+        nginxBadge.style.color = 'var(--success)';
+        nginxMsg.textContent = `4 worker event-driven gestiscono tutte le ${users} connessioni!`;
+
+        nginxDots.innerHTML = '';
+        const dotCount = Math.min(35, Math.max(3, Math.round(users / 140)));
+        for (let i = 0; i < dotCount; i++) {
+          const cx = 20 + (i % 7) * 20;
+          const cy = 42 + Math.floor(i / 7) * 17;
+          const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          c.setAttribute('cx', cx);
+          c.setAttribute('cy', cy);
+          c.setAttribute('r', '5');
+          c.setAttribute('fill', 'var(--success)');
+          c.setAttribute('opacity', '0.85');
+          nginxDots.appendChild(c);
+        }
+      }
+      slider.addEventListener('input', updateWebServerSim);
+      updateWebServerSim();
+
+      // Reverse Proxy Animation
+      let apiToggle = 0;
+      let proxyAnimating = false;
+      const proxyPacket = document.getElementById('proxy-packet');
+      const proxyLog = document.getElementById('proxy-log');
+
+      document.querySelectorAll('.proxy-req-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (proxyAnimating) return;
+          proxyAnimating = true;
+          const route = btn.dataset.route;
+          let targetY = 40;
+          let color = 'var(--chart-1)';
+          let msg = '';
+
+          if (route === 'static') {
+            targetY = 40;
+            color = 'var(--chart-1)';
+            msg = 'Nginx legge /img/logo.png e lo serve direttamente dal disco senza disturbare Node o Apache!';
+          } else if (route === 'api') {
+            apiToggle = (apiToggle + 1) % 2;
+            targetY = apiToggle === 1 ? 100 : 158;
+            color = 'var(--success)';
+            msg = `Load Balancing Round-Robin: Nginx inoltra /api/ordini a Backend API #${apiToggle === 1 ? '1 (:3001)' : '2 (:3002)'}.`;
+          } else {
+            targetY = 216;
+            color = 'var(--warning)';
+            msg = 'Architettura classica: Nginx gestisce HTTPS (:443) e passa /blog/ ad Apache in locale (:8080).';
+          }
+
+          proxyPacket.setAttribute('visibility', 'visible');
+          proxyPacket.setAttribute('fill', color);
+          proxyLog.textContent = 'Richiesta in ingresso verso Nginx (:443)...';
+
+          animatePath(
+            [
+              { x: 77, y: 125 },
+              { x: 312, y: 125 },
+              { x: 510, y: targetY }
+            ],
+            1200,
+            (x, y) => {
+              proxyPacket.setAttribute('transform', `translate(${x}, ${y})`);
+            },
+            () => {
+              proxyLog.textContent = msg;
+              proxyAnimating = false;
+            }
+          );
+        });
+      });
+
+      // =========================================================
+      // TAB 5: TUNNELS
+      // =========================================================
+      const tunSvg = document.getElementById('tun-svg');
+      const tunDesc = document.getElementById('tun-desc');
+      const tunCmd = document.getElementById('tun-cmd');
+      const tunBtns = document.querySelectorAll('.tun-mode-btn');
+      let currentTunMode = 'local';
+      let tunAnimating = false;
+
+      const tunConfigs = {
+        local: {
+          desc: 'Il Database (porta 5432) è chiuso al pubblico dietro un Firewall. Tu apri un tunnel SSH verso il Bastion/Server (:22) mappando la tua porta locale 5432: ora il tuo client DB si collega a localhost:5432 e viaggia cifrato dentro SSH.',
+          cmd: 'ssh -L 5432:localhost:5432 utente@server-pubblico.it\n# Poi dal tuo PC ti connetti a: localhost:5432',
+          draw: () => `
+            <rect x="20" y="65" width="145" height="100" rx="10" fill="var(--card)" stroke="var(--primary)" stroke-width="2"/>
+            <text x="92" y="98" text-anchor="middle" fill="var(--foreground)" font-size="13" font-weight="700">Il tuo PC</text>
+            <text x="92" y="120" text-anchor="middle" fill="var(--primary)" font-size="12" font-family="monospace">localhost:5432</text>
+            <text x="92" y="142" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Client DB</text>
+
+            <rect x="260" y="25" width="22" height="185" rx="6" fill="var(--error)" fill-opacity="0.2" stroke="var(--error)" stroke-width="2"/>
+            <text x="271" y="18" text-anchor="middle" fill="var(--error)" font-size="12" font-weight="700">FIREWALL (:5432 chiusa)</text>
+
+            <!-- Tunnel pipe -->
+            <rect x="165" y="92" width="275" height="46" rx="22" fill="var(--chart-4)" fill-opacity="0.16" stroke="var(--chart-4)" stroke-width="2.5" stroke-dasharray="6 4"/>
+            <text x="302" y="84" text-anchor="middle" fill="var(--chart-4)" font-size="12" font-weight="700">TUNNEL SSH CIFRATO (:22)</text>
+
+            <rect x="440" y="65" width="135" height="100" rx="10" fill="var(--card)" stroke="var(--chart-4)" stroke-width="2"/>
+            <text x="507" y="98" text-anchor="middle" fill="var(--foreground)" font-size="13" font-weight="700">Server SSH</text>
+            <text x="507" y="120" text-anchor="middle" fill="var(--chart-4)" font-size="12" font-family="monospace">Porta :22</text>
+            <text x="507" y="142" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Bastion</text>
+
+            <line x1="575" y1="115" x2="620" y2="115" stroke="var(--success)" stroke-width="3"/>
+
+            <rect x="620" y="65" width="125" height="100" rx="10" fill="var(--card)" stroke="var(--success)" stroke-width="2"/>
+            <text x="682" y="98" text-anchor="middle" fill="var(--foreground)" font-size="13" font-weight="700">Postgres DB</text>
+            <text x="682" y="120" text-anchor="middle" fill="var(--success)" font-size="12" font-family="monospace">127.0.0.1:5432</text>
+            <text x="682" y="142" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Solo locale!</text>
+
+            <circle id="tun-packet" cx="0" cy="0" r="8" fill="var(--chart-4)" stroke="var(--background)" stroke-width="2" visibility="hidden"/>
+          `,
+          pts: [{ x: 92, y: 115 }, { x: 507, y: 115 }, { x: 682, y: 115 }]
+        },
+        reverse: {
+          desc: 'La tua app gira su localhost:3000 dietro il router di casa (nessun IP pubblico!). La tua macchina apre un tunnel IN USCITA verso un server pubblico (es. Cloudflare / ngrok / VPS). Chi visita l\'URL pubblico viene instradato dentro quel tunnel fino a te!',
+          cmd: 'ssh -R 80:localhost:3000 utente@server-pubblico.it\n# Oppure con Cloudflare Tunnel:\ncloudflared tunnel --url http://localhost:3000',
+          draw: () => `
+            <rect x="18" y="65" width="135" height="100" rx="10" fill="var(--card)" stroke="var(--primary)" stroke-width="2"/>
+            <text x="85" y="98" text-anchor="middle" fill="var(--foreground)" font-size="13" font-weight="700">Utente Web</text>
+            <text x="85" y="120" text-anchor="middle" fill="var(--primary)" font-size="12">Visita URL</text>
+            <text x="85" y="142" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">HTTPS :443</text>
+
+            <line x1="153" y1="115" x2="215" y2="115" stroke="var(--primary)" stroke-width="3"/>
+
+            <rect x="215" y="65" width="150" height="100" rx="10" fill="var(--card)" stroke="var(--success)" stroke-width="2"/>
+            <text x="290" y="98" text-anchor="middle" fill="var(--foreground)" font-size="13" font-weight="700">Relay Pubblico</text>
+            <text x="290" y="120" text-anchor="middle" fill="var(--success)" font-size="12">VPS / Cloudflare</text>
+            <text x="290" y="142" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Ha IP pubblico</text>
+
+            <!-- Reverse Tunnel Pipe -->
+            <rect x="365" y="92" width="235" height="46" rx="22" fill="var(--warning)" fill-opacity="0.16" stroke="var(--warning)" stroke-width="2.5" stroke-dasharray="6 4"/>
+            <text x="482" y="84" text-anchor="middle" fill="var(--warning)" font-size="12" font-weight="700">REVERSE TUNNEL (aperto in uscita)</text>
+
+            <rect x="470" y="25" width="22" height="185" rx="6" fill="var(--error)" fill-opacity="0.2" stroke="var(--error)" stroke-width="2"/>
+            <text x="481" y="18" text-anchor="middle" fill="var(--error)" font-size="12" font-weight="700">NAT CASA (blocca ingressi)</text>
+
+            <rect x="600" y="65" width="142" height="100" rx="10" fill="var(--card)" stroke="var(--warning)" stroke-width="2"/>
+            <text x="671" y="98" text-anchor="middle" fill="var(--foreground)" font-size="13" font-weight="700">Il tuo PC</text>
+            <text x="671" y="120" text-anchor="middle" fill="var(--warning)" font-size="12" font-family="monospace">localhost:3000</text>
+            <text x="671" y="142" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">App locale</text>
+
+            <circle id="tun-packet" cx="0" cy="0" r="8" fill="var(--warning)" stroke="var(--background)" stroke-width="2" visibility="hidden"/>
+          `,
+          pts: [{ x: 85, y: 115 }, { x: 290, y: 115 }, { x: 671, y: 115 }]
+        },
+        vpn: {
+          desc: 'Una VPN (come WireGuard) crea un\'interfaccia di rete virtuale (es. 10.8.0.2) sul tuo dispositivo e lo collega direttamente alla rete privata aziendale o cloud attraverso Internet in modo trasparente per tutte le app.',
+          cmd: '[Interface] Address = 10.8.0.2/24\n[Peer] Endpoint = vpn.azienda.it:51820 (UDP)\nAllowedIPs = 10.0.0.0/16',
+          draw: () => `
+            <rect x="20" y="65" width="150" height="100" rx="10" fill="var(--card)" stroke="var(--chart-1)" stroke-width="2"/>
+            <text x="95" y="98" text-anchor="middle" fill="var(--foreground)" font-size="13" font-weight="700">Smart Working</text>
+            <text x="95" y="120" text-anchor="middle" fill="var(--chart-1)" font-size="12" font-family="monospace">wg0: 10.8.0.2</text>
+            <text x="95" y="142" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Client VPN</text>
+
+            <rect x="170" y="92" width="380" height="46" rx="22" fill="var(--success)" fill-opacity="0.16" stroke="var(--success)" stroke-width="2.5" stroke-dasharray="6 4"/>
+            <text x="360" y="84" text-anchor="middle" fill="var(--success)" font-size="12" font-weight="700">TUNNEL WIREGUARD CIFRATO (UDP :51820)</text>
+            <text x="360" y="119" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Attraversa Internet pubblico in totale sicurezza</text>
+
+            <rect x="550" y="55" width="190" height="120" rx="12" fill="var(--card)" stroke="var(--success)" stroke-width="2"/>
+            <text x="645" y="85" text-anchor="middle" fill="var(--foreground)" font-size="13" font-weight="700">Rete Privata Cloud</text>
+            <text x="645" y="108" text-anchor="middle" fill="var(--success)" font-size="12" font-family="monospace">10.0.0.0/16</text>
+            <text x="645" y="130" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Server, DB, Dashboard</text>
+            <text x="645" y="150" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">interne accessibili</text>
+
+            <circle id="tun-packet" cx="0" cy="0" r="8" fill="var(--success)" stroke="var(--background)" stroke-width="2" visibility="hidden"/>
+          `,
+          pts: [{ x: 95, y: 115 }, { x: 360, y: 115 }, { x: 645, y: 115 }]
+        }
+      };
+
+      function renderTunnel() {
+        const cfg = tunConfigs[currentTunMode];
+        tunSvg.innerHTML = cfg.draw();
+        tunDesc.textContent = cfg.desc;
+        tunCmd.textContent = cfg.cmd;
+        tunBtns.forEach((b) => {
+          const active = b.dataset.tun === currentTunMode;
+          b.className = active
+            ? 'tun-mode-btn px-3 py-1.5 rounded-lg font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer'
+            : 'tun-mode-btn px-3 py-1.5 rounded-lg font-semibold bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)] cursor-pointer';
+        });
+      }
+
+      tunBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          currentTunMode = btn.dataset.tun;
+          tunAnimating = false;
+          renderTunnel();
+        });
+      });
+
+      document.getElementById('tun-play-btn').addEventListener('click', () => {
+        if (tunAnimating) return;
+        tunAnimating = true;
+        const pkt = document.getElementById('tun-packet');
+        const cfg = tunConfigs[currentTunMode];
+        pkt.setAttribute('visibility', 'visible');
+        animatePath(
+          cfg.pts,
+          1500,
+          (x, y) => pkt.setAttribute('transform', `translate(${x}, ${y})`),
+          () => {
+            tunAnimating = false;
+          }
+        );
+      });
+
+      renderTunnel();
+    })();
+  </script>
+</body>
+</html>

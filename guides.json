@@ -1,5 +1,16 @@
 [
   {
+    "slug": "guida-looped-transformers",
+    "file": "guide/guida-looped-transformers.html",
+    "title": "Looped Transformers: più profondità senza più VRAM",
+    "description": "Guida interattiva ispirata a Maarten Grootendorst (22 dic 2026): architettura Prelude/Core/Coda, ragionamento latente ed early exit, punti fissi su Canvas 2D e Rank-64 Gate, calcolatore KV Cache (Inkling 2 Mini, GLM-5.4, MoR, Dory1.0-4B), pipeline di training, quiz e glossario.",
+    "category": "AI & LLM",
+    "color": "chart-5",
+    "updated": "2026-12-23",
+    "tags": ["Looped Transformers", "KV Cache", "Latent Reasoning", "Inkling", "GLM-5.4"],
+    "featured": true
+  },
+  {
     "slug": "guida-microgpt-karpathy",
     "file": "guide/guida-microgpt-karpathy.html",
     "title": "microgpt: un GPT intero ridotto all'osso",

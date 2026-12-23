@@ -1,0 +1,1431 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Guida Interattiva ai Looped Transformers</title>
+  <link rel="stylesheet" href="../assets/theme.css" />
+  <script src="../assets/guide-shell.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    html {
+      scroll-behavior: smooth;
+    }
+    body {
+      background-color: var(--background);
+      color: var(--foreground);
+      font-size: 14px;
+      line-height: 1.55;
+    }
+    .soft-primary {
+      background-color: color-mix(in srgb, var(--primary) 13%, transparent);
+      border-color: color-mix(in srgb, var(--primary) 35%, transparent);
+    }
+    .soft-success {
+      background-color: color-mix(in srgb, var(--success) 13%, transparent);
+      border-color: color-mix(in srgb, var(--success) 35%, transparent);
+    }
+    .soft-warning {
+      background-color: color-mix(in srgb, var(--warning) 13%, transparent);
+      border-color: color-mix(in srgb, var(--warning) 35%, transparent);
+    }
+    .soft-error {
+      background-color: color-mix(in srgb, var(--error) 12%, transparent);
+      border-color: color-mix(in srgb, var(--error) 35%, transparent);
+    }
+    .soft-c1 {
+      background-color: color-mix(in srgb, var(--chart-1) 14%, transparent);
+      border-color: color-mix(in srgb, var(--chart-1) 40%, transparent);
+    }
+    .soft-c2 {
+      background-color: color-mix(in srgb, var(--chart-2) 14%, transparent);
+      border-color: color-mix(in srgb, var(--chart-2) 40%, transparent);
+    }
+    .soft-c3 {
+      background-color: color-mix(in srgb, var(--chart-3) 14%, transparent);
+      border-color: color-mix(in srgb, var(--chart-3) 40%, transparent);
+    }
+    .soft-c4 {
+      background-color: color-mix(in srgb, var(--chart-4) 14%, transparent);
+      border-color: color-mix(in srgb, var(--chart-4) 40%, transparent);
+    }
+    .soft-c5 {
+      background-color: color-mix(in srgb, var(--chart-5) 14%, transparent);
+      border-color: color-mix(in srgb, var(--chart-5) 40%, transparent);
+    }
+    .tab-btn {
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .tab-btn[aria-selected="true"] {
+      background-color: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+    .tab-btn[aria-selected="false"] {
+      background-color: var(--card);
+      color: var(--muted-foreground);
+      border-color: var(--border);
+    }
+    .tab-btn[aria-selected="false"]:hover {
+      color: var(--foreground);
+      background-color: var(--content);
+    }
+    .pill-btn[data-active="true"] {
+      background-color: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+    .pill-btn[data-active="false"] {
+      background-color: var(--content);
+      color: var(--foreground);
+      border-color: var(--border);
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    input[type="range"] {
+      accent-color: var(--primary);
+    }
+    svg text {
+      font-size: 12px;
+      fill: var(--foreground);
+    }
+  </style>
+</head>
+<body class="antialiased m-0 p-0">
+  <div class="max-w-6xl mx-auto px-3 sm:px-6 py-5 sm:py-7 space-y-5 min-w-0">
+
+    <!-- HEADER -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-6 space-y-4">
+      <div class="flex flex-wrap items-start justify-between gap-4">
+        <div class="space-y-2 min-w-0 flex-1">
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="px-2.5 py-0.5 rounded-full border soft-primary text-[var(--primary)] font-medium">Guida Interattiva</span>
+            <span class="text-[var(--muted-foreground)]">Basata su <em>A Visual Guide to Looped Transformers</em> di Maarten Grootendorst · 22 dic 2026</span>
+          </div>
+          <h1 class="text-xl sm:text-3xl font-bold tracking-tight text-[var(--foreground)]">
+            Looped Transformers: più profondità senza più VRAM
+          </h1>
+          <p class="text-sm text-[var(--muted-foreground)] max-w-3xl">
+            Invece di impilare decine di layer unici (che saturano la VRAM) o generare catene di pensiero lunghissime, i <strong>Looped Transformers</strong> riutilizzano lo stesso blocco centrale di decoder più volte sullo stesso token. Esplora interattivamente come funzionano <strong>Inkling 2 Mini</strong> e <strong>GLM-5.4</strong>.
+          </p>
+        </div>
+        <div class="flex flex-col gap-2 shrink-0 text-xs">
+          <a href="https://newsletter.maartengrootendorst.com/p/a-visual-guide-to-looped-transformers" target="_blank" rel="noopener noreferrer"
+             class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--link)] hover:underline">
+            Articolo originale ↗
+          </a>
+          <div id="progressBadge" class="px-3 py-1.5 rounded-lg border border-[var(--card-border)] bg-[var(--background)] text-[var(--muted-foreground)] text-center tabular-nums">
+            Sezioni viste: 1 / 6
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 Scaling Laws compact strip -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 border-t border-[var(--card-border)] text-xs">
+        <div class="rounded-xl border border-[var(--card-border)] bg-[var(--background)] p-3 flex items-start gap-2.5">
+          <span class="w-6 h-6 rounded-lg soft-c1 border flex items-center justify-center font-bold text-[var(--foreground)] shrink-0">1</span>
+          <div>
+            <div class="font-semibold text-[var(--foreground)]">Scaling dei parametri</div>
+            <div class="text-[var(--muted-foreground)]">Più layer e pesi unici → più conoscenza, ma più VRAM richiesta.</div>
+          </div>
+        </div>
+        <div class="rounded-xl border border-[var(--card-border)] bg-[var(--background)] p-3 flex items-start gap-2.5">
+          <span class="w-6 h-6 rounded-lg soft-c2 border flex items-center justify-center font-bold text-[var(--foreground)] shrink-0">2</span>
+          <div>
+            <div class="font-semibold text-[var(--foreground)]">Scaling del reasoning (CoT)</div>
+            <div class="text-[var(--muted-foreground)]">Più token di ragionamento generati prima della risposta finale.</div>
+          </div>
+        </div>
+        <div class="rounded-xl border soft-primary p-3 flex items-start gap-2.5">
+          <span class="w-6 h-6 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center font-bold shrink-0">3</span>
+          <div>
+            <div class="font-semibold text-[var(--foreground)]">Looping verticale (nuovo)</div>
+            <div class="text-[var(--muted-foreground)]">Rieseguire lo stesso <em>Core</em> più volte → più profondità a parità di VRAM.</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- NAVIGATION TABS -->
+    <nav aria-label="Sezioni della guida" class="sticky top-[51px] z-20 bg-[var(--background)] py-2 border-b border-[var(--card-border)]">
+      <div id="tabBar" class="flex gap-2 overflow-x-auto no-scrollbar whitespace-nowrap pb-0.5">
+        <button class="tab-btn px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-medium shrink-0" data-tab="architettura" aria-selected="true">1. Architettura</button>
+        <button class="tab-btn px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-medium shrink-0" data-tab="latente" aria-selected="false">2. Ragionamento Latente</button>
+        <button class="tab-btn px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-medium shrink-0" data-tab="loop" aria-selected="false">3. Stabilizzare il Loop</button>
+        <button class="tab-btn px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-medium shrink-0" data-tab="kv" aria-selected="false">4. KV Cache &amp; Memoria</button>
+        <button class="tab-btn px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-medium shrink-0" data-tab="training" aria-selected="false">5. Training &amp; Blueprint</button>
+        <button class="tab-btn px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-medium shrink-0" data-tab="quiz" aria-selected="false">6. Quiz &amp; Riferimenti</button>
+      </div>
+    </nav>
+
+    <!-- MAIN CONTENT PANELS -->
+    <main class="space-y-5 min-w-0">
+
+      <!-- ==================== TAB 1: ARCHITETTURA ==================== -->
+      <section data-panel="architettura" class="space-y-5">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="space-y-1 max-w-2xl">
+              <h2 class="text-lg sm:text-xl font-bold">Cos'è un Looped Transformer?</h2>
+              <p class="text-sm text-[var(--muted-foreground)]">
+                In un Transformer <em>decoder-only</em> standard, ogni decoder ha i propri pesi unici e viene eseguito <strong>una sola volta</strong>. Un Looped Transformer divide lo stesso stack in tre stadi: <strong>Prelude</strong> (codifica iniziale, 1×), <strong>Core</strong> (raffinamento ripetuto <em>R</em>× con pesi condivisi) e <strong>Coda</strong> (predizione del token successivo, 1×).
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-1.5 text-xs">
+              <button class="pill-btn px-2.5 py-1.5 rounded-lg border font-medium" data-preset="example" data-active="true">Esempio articolo (2/4/2 ×3)</button>
+              <button class="pill-btn px-2.5 py-1.5 rounded-lg border font-medium" data-preset="inkling" data-active="false">Inkling 2 Mini (6/12/6 ×3)</button>
+              <button class="pill-btn px-2.5 py-1.5 rounded-lg border font-medium" data-preset="glm" data-active="false">GLM-5.4 (50*/28 ×2)</button>
+            </div>
+          </div>
+
+          <!-- Controls -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 bg-[var(--background)] border border-[var(--card-border)] rounded-xl p-3.5 text-xs">
+            <label class="space-y-1">
+              <span class="flex justify-between font-medium"><span>Prelude (1×)</span><span id="valPrelude" class="font-mono tabular-nums">2 layer</span></span>
+              <input id="slPrelude" type="range" min="1" max="30" value="2" class="w-full" />
+            </label>
+            <label class="space-y-1">
+              <span class="flex justify-between font-medium"><span>Core (condiviso)</span><span id="valCore" class="font-mono tabular-nums">4 layer</span></span>
+              <input id="slCore" type="range" min="2" max="28" value="4" class="w-full" />
+            </label>
+            <label class="space-y-1">
+              <span class="flex justify-between font-medium"><span>Coda (1×)</span><span id="valCoda" class="font-mono tabular-nums">2 layer</span></span>
+              <input id="slCoda" type="range" min="1" max="30" value="2" class="w-full" />
+            </label>
+            <label class="space-y-1">
+              <span class="flex justify-between font-medium"><span>Numero di loop (R)</span><span id="valLoops" class="font-mono tabular-nums text-[var(--primary)]">3×</span></span>
+              <input id="slLoops" type="range" min="1" max="6" value="3" class="w-full" />
+            </label>
+          </div>
+          <p id="glmPresetNote" class="hidden text-xs text-[var(--muted-foreground)] bg-[var(--content)] border border-[var(--card-border)] rounded-lg px-3 py-2">
+            Nota su <strong>GLM-5.4</strong>: l'articolo riporta 78 layer totali in VRAM con 28 layer centrali (Core) eseguiti 2× per arrivare a 106 layer effettivi. I restanti 50 layer sono ripartiti tra Prelude e Coda (la suddivisione esatta non è specificata nel diagramma originale, qui mostrata 25/25 a scopo illustrativo).
+          </p>
+
+          <!-- KPI strip -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+            <div class="rounded-xl border border-[var(--card-border)] bg-[var(--background)] p-3">
+              <div class="text-[var(--muted-foreground)]">Layer in VRAM (unici)</div>
+              <div id="kpiStored" class="text-xl font-bold tabular-nums mt-0.5">8</div>
+              <div class="text-[var(--muted-foreground)]">Prelude + Core + Coda</div>
+            </div>
+            <div class="rounded-xl border soft-primary p-3">
+              <div class="text-[var(--muted-foreground)]">Layer effettivi</div>
+              <div id="kpiEffective" class="text-xl font-bold tabular-nums text-[var(--primary)] mt-0.5">16</div>
+              <div id="kpiEffFormula" class="text-[var(--muted-foreground)] font-mono">2 + 4×3 + 2</div>
+            </div>
+            <div class="rounded-xl border border-[var(--card-border)] bg-[var(--background)] p-3">
+              <div class="text-[var(--muted-foreground)]">Fattore profondità / VRAM</div>
+              <div id="kpiRatio" class="text-xl font-bold tabular-nums mt-0.5">2.00×</div>
+              <div class="text-[var(--muted-foreground)]">Più iterazioni per peso</div>
+            </div>
+            <div class="rounded-xl border border-[var(--card-border)] bg-[var(--background)] p-3">
+              <div class="text-[var(--muted-foreground)]">Compute relativo (vs 1×)</div>
+              <div id="kpiCompute" class="text-xl font-bold tabular-nums mt-0.5">2.00×</div>
+              <div class="text-[var(--muted-foreground)]">Non è gratis in FLOPs!</div>
+            </div>
+          </div>
+
+          <!-- Interactive Rolled / Unrolled SVG -->
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="font-medium text-[var(--foreground)]">Flusso di un singolo forward pass (i pesi del Core restano fissi, evolve lo stato nascosto h₀ → h<sub>R</sub>)</span>
+            <div class="flex gap-1.5">
+              <button id="viewBothBtn" class="pill-btn px-2.5 py-1 rounded-lg border" data-active="true">Arrotolato + Srotolato</button>
+              <button id="viewCompareStdBtn" class="pill-btn px-2.5 py-1 rounded-lg border" data-active="false">Confronta con Standard</button>
+            </div>
+          </div>
+          <div id="archSvgWrap" class="w-full overflow-x-auto rounded-xl border border-[var(--card-border)] bg-[var(--background)] p-3"></div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+            <div class="rounded-lg border soft-c1 p-2.5"><strong>Prelude</strong>: codifica le informazioni in ingresso dal prompt. Eseguito una sola volta.</div>
+            <div class="rounded-lg border soft-c2 p-2.5"><strong>Core (×R)</strong>: raffina ripetutamente gli stati nascosti. I pesi sono condivisi e fissi ad ogni giro.</div>
+            <div class="rounded-lg border soft-c3 p-2.5"><strong>Coda</strong>: trasforma lo stato raffinato nella predizione del prossimo token. Eseguita una sola volta.</div>
+          </div>
+        </div>
+
+        <!-- RNN vs Looped + VRAM vs FLOPs -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-3 min-w-0">
+            <h3 class="text-base font-bold">RNN vs Looped Transformer</h3>
+            <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">
+              Entrambi riutilizzano i pesi, ma su assi ortogonali: una <strong>RNN</strong> ricorre <em>orizzontalmente</em> nel tempo (un token dopo l'altro). Un <strong>Looped Transformer</strong> processa tutti i token <em>in parallelo</em> con la self-attention, ma ricorre <em>verticalmente</em> nella profondità dei decoder.
+            </p>
+            <div class="overflow-x-auto rounded-xl border border-[var(--card-border)] bg-[var(--background)] p-3">
+              <svg viewBox="0 0 460 190" class="w-full min-w-[380px] h-auto" role="img" aria-label="Confronto tra ricorrenza orizzontale RNN e ricorrenza verticale Looped Transformer">
+                <!-- RNN side -->
+                <rect x="8" y="8" width="212" height="174" rx="10" fill="none" stroke="var(--card-border)" />
+                <text x="114" y="29" text-anchor="middle" font-weight="700">RNN (Orizzontale)</text>
+                <text x="114" y="46" text-anchor="middle" style="fill: var(--muted-foreground);">Un token alla volta nel tempo</text>
+                <g>
+                  <rect x="26" y="72" width="44" height="36" rx="7" fill="color-mix(in srgb, var(--chart-3) 20%, transparent)" stroke="var(--chart-3)" />
+                  <text x="48" y="94" text-anchor="middle" font-weight="600">Cell</text>
+                  <rect x="92" y="72" width="44" height="36" rx="7" fill="color-mix(in srgb, var(--chart-3) 20%, transparent)" stroke="var(--chart-3)" />
+                  <text x="114" y="94" text-anchor="middle" font-weight="600">Cell</text>
+                  <rect x="158" y="72" width="44" height="36" rx="7" fill="color-mix(in srgb, var(--chart-3) 20%, transparent)" stroke="var(--chart-3)" />
+                  <text x="180" y="94" text-anchor="middle" font-weight="600">Cell</text>
+                  <path d="M70 90 L90 90" stroke="var(--foreground)" stroke-width="2" />
+                  <path d="M86 86 L91 90 L86 94" fill="none" stroke="var(--foreground)" stroke-width="1.8" />
+                  <path d="M136 90 L156 90" stroke="var(--foreground)" stroke-width="2" />
+                  <path d="M152 86 L157 90 L152 94" fill="none" stroke="var(--foreground)" stroke-width="1.8" />
+                  <text x="48" y="138" text-anchor="middle" style="fill: var(--muted-foreground);">t₁</text>
+                  <text x="114" y="138" text-anchor="middle" style="fill: var(--muted-foreground);">t₂</text>
+                  <text x="180" y="138" text-anchor="middle" style="fill: var(--muted-foreground);">t₃</text>
+                  <path d="M48 122 L48 110" stroke="var(--muted-foreground)" stroke-width="1.5" />
+                  <path d="M114 122 L114 110" stroke="var(--muted-foreground)" stroke-width="1.5" />
+                  <path d="M180 122 L180 110" stroke="var(--muted-foreground)" stroke-width="1.5" />
+                  <text x="114" y="164" text-anchor="middle" style="fill: var(--chart-3);" font-weight="600">→ Sequenziale</text>
+                </g>
+                <!-- Looped side -->
+                <rect x="240" y="8" width="212" height="174" rx="10" fill="none" stroke="var(--card-border)" />
+                <text x="346" y="29" text-anchor="middle" font-weight="700">Looped (Verticale)</text>
+                <text x="346" y="46" text-anchor="middle" style="fill: var(--muted-foreground);">Token in parallelo, loop nei layer</text>
+                <g>
+                  <rect x="276" y="120" width="140" height="24" rx="6" fill="color-mix(in srgb, var(--chart-1) 20%, transparent)" stroke="var(--chart-1)" />
+                  <text x="346" y="136" text-anchor="middle">Loop 1 (Core W)</text>
+                  <rect x="276" y="88" width="140" height="24" rx="6" fill="color-mix(in srgb, var(--chart-1) 20%, transparent)" stroke="var(--chart-1)" />
+                  <text x="346" y="104" text-anchor="middle">Loop 2 (Core W)</text>
+                  <rect x="276" y="56" width="140" height="24" rx="6" fill="color-mix(in srgb, var(--chart-1) 20%, transparent)" stroke="var(--chart-1)" />
+                  <text x="346" y="72" text-anchor="middle">Loop 3 (Core W)</text>
+                  <path d="M424 132 C442 132 442 68 424 68" fill="none" stroke="var(--primary)" stroke-width="2" />
+                  <path d="M428 64 L422 68 L428 72" fill="none" stroke="var(--primary)" stroke-width="1.8" />
+                  <text x="302" y="164" text-anchor="middle" style="fill: var(--muted-foreground);">t₁</text>
+                  <text x="346" y="164" text-anchor="middle" style="fill: var(--muted-foreground);">t₂</text>
+                  <text x="390" y="164" text-anchor="middle" style="fill: var(--muted-foreground);">t₃</text>
+                  <text x="260" y="104" text-anchor="middle" style="fill: var(--primary);" font-weight="700">↑</text>
+                </g>
+              </svg>
+            </div>
+          </div>
+
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-3 min-w-0">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-base font-bold">Il compromesso: non è un pasto gratis</h3>
+              <div class="flex gap-1.5 text-xs">
+                <button class="pill-btn px-2.5 py-1 rounded-lg border font-medium" data-budget="vram" data-active="true">VRAM fissa</button>
+                <button class="pill-btn px-2.5 py-1 rounded-lg border font-medium" data-budget="flops" data-active="false">FLOPs fissi</button>
+              </div>
+            </div>
+            <div id="budgetCard" class="rounded-xl border soft-success p-4 space-y-2.5 text-sm"></div>
+            <div class="text-xs text-[var(--muted-foreground)] bg-[var(--background)] border border-[var(--card-border)] rounded-xl p-3">
+              <strong>Perché tenere non-ciclici Prelude e Coda?</strong> Secondo Ekbote et al. (2026) citato nell'articolo, lasciare gli strati esterni non ripetuti offre il miglior compromesso tra velocità e qualità.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: RAGIONAMENTO LATENTE ==================== -->
+      <section data-panel="latente" class="hidden space-y-5">
+        <!-- 3 ways to scale reasoning -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-6 space-y-4">
+          <div class="space-y-1">
+            <h2 class="text-lg sm:text-xl font-bold">Tre modi per scalare il ragionamento</h2>
+            <p class="text-sm text-[var(--muted-foreground)]">
+              A differenza della Chain-of-Thought (più token generati) e dei metodi in spazio latente continuo come <strong>Coconut</strong> (vettori nascosti passati come nuovi input embedding), i Looped Transformers <strong>mantengono fissa la lunghezza della sequenza</strong> e iterano verticalmente dentro un singolo passo.
+            </p>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs sm:text-sm">
+            <div class="rounded-xl border border-[var(--card-border)] bg-[var(--background)] p-4 space-y-2">
+              <div class="font-bold text-[var(--foreground)]">Chain-of-Thought (CoT)</div>
+              <div class="flex flex-wrap gap-1 font-mono text-xs">
+                <span class="px-2 py-0.5 rounded bg-[var(--content)] border border-[var(--border)]">Penso</span>
+                <span class="px-2 py-0.5 rounded bg-[var(--content)] border border-[var(--border)]">che</span>
+                <span class="px-2 py-0.5 rounded bg-[var(--content)] border border-[var(--border)]">17×20</span>
+                <span class="px-2 py-0.5 rounded bg-[var(--content)] border border-[var(--border)]">=340</span>
+                <span class="px-2 py-0.5 rounded soft-c1 border">→ 408</span>
+              </div>
+              <p class="text-xs text-[var(--muted-foreground)]">Scala generando più <strong>token espliciti</strong> prima della risposta finale. Sequenza più lunga.</p>
+            </div>
+            <div class="rounded-xl border border-[var(--card-border)] bg-[var(--background)] p-4 space-y-2">
+              <div class="font-bold text-[var(--foreground)]">Latent Space (es. Coconut)</div>
+              <div class="flex flex-wrap gap-1 font-mono text-xs">
+                <span class="px-2 py-0.5 rounded soft-c4 border">[h₁]</span>
+                <span class="px-2 py-0.5 rounded soft-c4 border">[h₂]</span>
+                <span class="px-2 py-0.5 rounded soft-c4 border">[h₃]</span>
+                <span class="px-2 py-0.5 rounded soft-c1 border">→ 408</span>
+              </div>
+              <p class="text-xs text-[var(--muted-foreground)]">Scala usando <strong>vettori continui</strong> re-inseriti come input embedding successivi al posto del testo.</p>
+            </div>
+            <div class="rounded-xl border soft-primary p-4 space-y-2">
+              <div class="font-bold text-[var(--primary)]">Looped Transformer</div>
+              <div class="flex flex-wrap gap-1 font-mono text-xs items-center">
+                <span class="px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)]">x</span>
+                <span>→</span>
+                <span class="px-2 py-0.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)]">Core ×R</span>
+                <span>→</span>
+                <span class="px-2 py-0.5 rounded soft-c1 border">408</span>
+              </div>
+              <p class="text-xs text-[var(--muted-foreground)]">Scala spendendo più <strong>compute verticale</strong> sullo stesso token senza allungare la sequenza.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Iterative refinement simulator -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="space-y-1 max-w-2xl">
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="text-base sm:text-lg font-bold">Raffinamento Iterativo della Distribuzione</h3>
+                <span class="text-xs px-2 py-0.5 rounded-full border border-[var(--card-border)] bg-[var(--background)] text-[var(--muted-foreground)]">Simulazione illustrativa</span>
+              </div>
+              <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">
+                La ricerca (Giannou et al. 2023, Yang et al. 2023, Fan et al. 2024) mostra che ogni loop si comporta come un algoritmo di <strong>raffinamento iterativo</strong>: attention e FFN ripesano il contesto e concentrano sempre più probabilità sul token corretto.
+              </p>
+            </div>
+            <div class="flex items-center gap-2 text-xs">
+              <button id="playRefineBtn" class="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-medium">▶ Anima</button>
+              <span class="font-mono tabular-nums px-2.5 py-1.5 rounded-lg border border-[var(--card-border)] bg-[var(--background)]" id="refineStepLabel">Loop 1 / 5</span>
+            </div>
+          </div>
+          <label class="block text-xs space-y-1">
+            <span class="flex justify-between text-[var(--muted-foreground)]"><span>Trascina per osservare l'evoluzione da <strong>h₀</strong> (Loop 1) a <strong>h₅</strong> (Loop 5)</span><span>Prompt: "Se A &gt; B e B &gt; C, il più piccolo è →"</span></span>
+            <input id="slRefine" type="range" min="1" max="5" value="1" class="w-full" />
+          </label>
+          <div id="refineBars" class="space-y-2.5 bg-[var(--background)] border border-[var(--card-border)] rounded-xl p-4"></div>
+          <div id="refineNote" class="text-xs text-[var(--muted-foreground)]"></div>
+        </div>
+
+        <!-- Knowledge vs Manipulation + Test-time compute -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-3 min-w-0">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-base font-bold">Conoscenza vs Manipolazione</h3>
+              <span class="text-xs px-2 py-0.5 rounded-full border border-[var(--card-border)] bg-[var(--background)] text-[var(--muted-foreground)]">Andamento qualitativo</span>
+            </div>
+            <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">
+              Il looping <strong>non aumenta il numero di parametri</strong>, quindi non aggiunge fatti memorizzati. Benchmark di puro richiamo chiuso (come <em>SimpleQA</em>) restano piatti, mentre i compiti che richiedono di <strong>manipolare</strong> la conoscenza migliorano sensibilmente.
+            </p>
+            <div class="rounded-xl border border-[var(--card-border)] bg-[var(--background)] p-3 overflow-x-auto">
+              <svg viewBox="0 0 420 200" class="w-full min-w-[320px] h-auto" role="img" aria-label="Grafico qualitativo: recall fattuale piatto vs manipolazione multi-step in crescita con i loop">
+                <!-- Axes -->
+                <line x1="48" y1="160" x2="395" y2="160" stroke="var(--border)" stroke-width="1.5" />
+                <line x1="48" y1="24" x2="48" y2="160" stroke="var(--border)" stroke-width="1.5" />
+                <!-- Gridlines -->
+                <line x1="48" y1="120" x2="395" y2="120" stroke="var(--card-border)" stroke-dasharray="4 4" />
+                <line x1="48" y1="80" x2="395" y2="80" stroke="var(--card-border)" stroke-dasharray="4 4" />
+                <line x1="48" y1="40" x2="395" y2="40" stroke="var(--card-border)" stroke-dasharray="4 4" />
+                <!-- Labels -->
+                <text x="220" y="185" text-anchor="middle" style="fill: var(--muted-foreground);">Numero di loop (R)</text>
+                <text x="18" y="92" text-anchor="middle" transform="rotate(-90 18 92)" style="fill: var(--muted-foreground);">Performance</text>
+                <text x="72" y="175" text-anchor="middle" style="fill: var(--muted-foreground);">1</text>
+                <text x="165" y="175" text-anchor="middle" style="fill: var(--muted-foreground);">2</text>
+                <text x="260" y="175" text-anchor="middle" style="fill: var(--muted-foreground);">3</text>
+                <text x="355" y="175" text-anchor="middle" style="fill: var(--muted-foreground);">4+</text>
+                <!-- Manipulation curve -->
+                <path d="M72 132 C125 98, 210 66, 355 44" fill="none" stroke="var(--chart-1)" stroke-width="3" />
+                <circle cx="72" cy="132" r="4" fill="var(--chart-1)" />
+                <circle cx="165" cy="84" r="4" fill="var(--chart-1)" />
+                <circle cx="260" cy="58" r="4" fill="var(--chart-1)" />
+                <circle cx="355" cy="44" r="4" fill="var(--chart-1)" />
+                <text x="235" y="37" style="fill: var(--chart-1);" font-weight="700">Manipolazione multi-step</text>
+                <!-- Recall curve (flat) -->
+                <path d="M72 114 L165 113 L260 112 L355 112" fill="none" stroke="var(--muted-foreground)" stroke-width="2.5" stroke-dasharray="6 4" />
+                <circle cx="72" cy="114" r="3.5" fill="var(--muted-foreground)" />
+                <circle cx="165" cy="113" r="3.5" fill="var(--muted-foreground)" />
+                <circle cx="260" cy="112" r="3.5" fill="var(--muted-foreground)" />
+                <circle cx="355" cy="112" r="3.5" fill="var(--muted-foreground)" />
+                <text x="215" y="132" style="fill: var(--muted-foreground);" font-weight="600">Recall fattuale (es. SimpleQA)</text>
+              </svg>
+            </div>
+          </div>
+
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-3 min-w-0">
+            <h3 class="text-base font-bold">Test-Time Compute &amp; Early Exit</h3>
+            <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">
+              Con lo stesso checkpoint congelato in VRAM (es. 24 layer con Core da 12), puoi decidere a inferenza quante volte iterare per scalare da <strong>24 a 60 layer effettivi</strong> senza cambiare peso sul disco.
+            </p>
+            <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-xl p-3 space-y-2 text-xs">
+              <div class="flex justify-between font-medium">
+                <span>Checkpoint congelato: 6 Prelude + 12 Core + 6 Coda</span>
+                <span id="ttcLayers" class="font-mono text-[var(--primary)] tabular-nums">48 layer effettivi</span>
+              </div>
+              <input id="slTtc" type="range" min="1" max="4" value="3" class="w-full" />
+              <div class="flex justify-between text-[var(--muted-foreground)]">
+                <span>1× (24)</span><span>2× (36)</span><span>3× (48)</span><span>4× (60)</span>
+              </div>
+              <div id="ttcBar" class="w-full h-3 rounded-full bg-[var(--content)] overflow-hidden border border-[var(--card-border)]">
+                <div id="ttcFill" class="h-full bg-[var(--primary)] transition-all duration-200" style="width: 80%"></div>
+              </div>
+            </div>
+
+            <div class="pt-1 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span class="font-semibold">Early Exit dinamico per token (ACT, Ouro, MoR)</span>
+                <label class="flex items-center gap-1.5 text-[var(--muted-foreground)]">
+                  Soglia confidenza:
+                  <input id="slExit" type="range" min="50" max="95" value="80" class="w-24" />
+                  <span id="valExit" class="font-mono text-[var(--foreground)] tabular-nums">80%</span>
+                </label>
+              </div>
+              <div id="earlyExitTokens" class="flex flex-wrap gap-2"></div>
+              <p class="text-xs text-[var(--muted-foreground)]">Parole ovvie come “il” o “è” escono presto; i token difficili continuano a ciclare nel Core.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: STABILIZZARE IL LOOP ==================== -->
+      <section data-panel="loop" class="hidden space-y-5">
+        <!-- Fixed point / Divergence Canvas -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="space-y-1 max-w-2xl">
+              <div class="flex flex-wrap items-center gap-2">
+                <h2 class="text-lg sm:text-xl font-bold">Perché il looping naïve esplode (e come si stabilizza)</h2>
+                <span class="text-xs px-2 py-0.5 rounded-full border border-[var(--card-border)] bg-[var(--background)] text-[var(--muted-foreground)]">Visualizzazione concettuale</span>
+              </div>
+              <p class="text-sm text-[var(--muted-foreground)]">
+                Collegare direttamente l'output di uno stack di decoder al suo input causa <strong>esplosione delle attivazioni</strong> e deriva fuori distribuzione. Ispirati ai <em>Deep Equilibrium Models</em> (Bai et al. 2019), anchoring e gating spingono lo stato nascosto verso un <strong>punto fisso stabile</strong> dove gli aggiornamenti si riducono quasi a zero.
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-1.5 text-xs">
+              <button class="pill-btn px-2.5 py-1.5 rounded-lg border font-medium" data-traj="naive" data-active="false">Naïve (diverge)</button>
+              <button class="pill-btn px-2.5 py-1.5 rounded-lg border font-medium" data-traj="anchor" data-active="false">Prelude Anchor</button>
+              <button class="pill-btn px-2.5 py-1.5 rounded-lg border font-medium" data-traj="inkling" data-active="true">Inkling 2 Mini</button>
+              <button class="pill-btn px-2.5 py-1.5 rounded-lg border font-medium" data-traj="glm" data-active="false">GLM-5.4</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-center">
+            <div class="lg:col-span-2 rounded-xl border border-[var(--card-border)] bg-[var(--background)] p-2.5">
+              <canvas id="trajCanvas" width="640" height="300" class="w-full h-auto block"></canvas>
+            </div>
+            <div class="space-y-3 text-xs sm:text-sm">
+              <div id="trajInfo" class="rounded-xl border border-[var(--card-border)] bg-[var(--background)] p-4 space-y-2"></div>
+              <label class="block space-y-1 text-xs">
+                <span class="flex justify-between font-medium"><span>Iterazione loop (t)</span><span id="valTrajStep" class="font-mono tabular-nums text-[var(--primary)]">t = 8</span></span>
+                <input id="slTrajStep" type="range" min="1" max="8" value="8" class="w-full" />
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Block AttnRes + Rank-64 Gate Lab -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-3 min-w-0">
+            <h3 class="text-base font-bold">Block Attention Residuals (Block AttnRes)</h3>
+            <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">
+              In un Transformer classico le residual connection sommano tutto con peso uguale (<code>+</code>), diluendo gli output iniziali nei layer profondi. Con <strong>Block AttnRes</strong> (Kimi Team et al. 2026), invece, un vettore <em>query</em> appreso calcola pesi <strong>softmax</strong> per token sugli output dei <em>blocchi</em> precedenti, decidendo quanta informazione conservare.
+            </p>
+            <div class="overflow-x-auto rounded-xl border border-[var(--card-border)] bg-[var(--background)] p-3">
+              <svg viewBox="0 0 420 175" class="w-full min-w-[330px] h-auto" role="img" aria-label="Residual addition standard vs Block Attention Residuals">
+                <rect x="8" y="8" width="194" height="159" rx="10" fill="none" stroke="var(--card-border)" />
+                <text x="105" y="29" text-anchor="middle" font-weight="700">Residual Standard (+)</text>
+                <rect x="28" y="48" width="52" height="24" rx="5" fill="var(--content)" stroke="var(--border)" />
+                <text x="54" y="64" text-anchor="middle">h₁</text>
+                <rect x="28" y="84" width="52" height="24" rx="5" fill="var(--content)" stroke="var(--border)" />
+                <text x="54" y="100" text-anchor="middle">h₂</text>
+                <rect x="28" y="120" width="52" height="24" rx="5" fill="var(--content)" stroke="var(--border)" />
+                <text x="54" y="136" text-anchor="middle">h₃</text>
+                <circle cx="145" cy="96" r="18" fill="var(--content)" stroke="var(--border)" stroke-width="1.5" />
+                <text x="145" y="101" text-anchor="middle" font-weight="700">+</text>
+                <path d="M80 60 L130 88" stroke="var(--muted-foreground)" stroke-width="1.5" />
+                <path d="M80 96 L127 96" stroke="var(--muted-foreground)" stroke-width="1.5" />
+                <path d="M80 132 L130 104" stroke="var(--muted-foreground)" stroke-width="1.5" />
+                <text x="145" y="142" text-anchor="middle" style="fill: var(--muted-foreground);">Pesi uguali</text>
+
+                <rect x="218" y="8" width="194" height="159" rx="10" fill="none" stroke="var(--card-border)" />
+                <text x="315" y="29" text-anchor="middle" font-weight="700">Block AttnRes</text>
+                <rect x="234" y="48" width="56" height="24" rx="5" fill="color-mix(in srgb, var(--chart-1) 18%, transparent)" stroke="var(--chart-1)" />
+                <text x="262" y="64" text-anchor="middle">Blk 1</text>
+                <rect x="234" y="84" width="56" height="24" rx="5" fill="color-mix(in srgb, var(--chart-2) 18%, transparent)" stroke="var(--chart-2)" />
+                <text x="262" y="100" text-anchor="middle">Blk 2</text>
+                <rect x="234" y="120" width="56" height="24" rx="5" fill="color-mix(in srgb, var(--chart-3) 18%, transparent)" stroke="var(--chart-3)" />
+                <text x="262" y="136" text-anchor="middle">Blk 3</text>
+                <rect x="330" y="76" width="66" height="40" rx="8" fill="color-mix(in srgb, var(--primary) 16%, transparent)" stroke="var(--primary)" />
+                <text x="363" y="94" text-anchor="middle" font-weight="700">softmax</text>
+                <text x="363" y="109" text-anchor="middle" style="fill: var(--muted-foreground);">per token</text>
+                <path d="M290 60 L330 85" stroke="var(--chart-1)" stroke-width="2.5" />
+                <path d="M290 96 L330 96" stroke="var(--chart-2)" stroke-width="1.2" />
+                <path d="M290 132 L330 107" stroke="var(--chart-3)" stroke-width="3.2" />
+                <text x="310" y="63" text-anchor="middle" style="fill: var(--chart-1);">0.35</text>
+                <text x="310" y="92" text-anchor="middle" style="fill: var(--chart-2);">0.10</text>
+                <text x="310" y="136" text-anchor="middle" style="fill: var(--chart-3);">0.55</text>
+              </svg>
+            </div>
+            <div class="rounded-lg border soft-c4 p-3 text-xs space-y-1">
+              <strong>Perché 4 gate separati (Q, K, V e MoE) in Inkling 2 Mini?</strong>
+              <p class="text-[var(--muted-foreground)]">Se il router MoE vedesse uno stato identico a ogni loop, sceglierebbe sempre gli <strong>stessi esperti</strong>. Un gate dedicato per la Mixture of Experts cambia l'input del router tra un giro e l'altro, attivando esperti diversi!</p>
+            </div>
+          </div>
+
+          <!-- Interactive Rank-64 Gate Lab -->
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-3 min-w-0">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-base font-bold">Laboratorio Rank-64 Gate</h3>
+              <span class="font-mono text-xs px-2 py-0.5 rounded bg-[var(--content)] border border-[var(--card-border)]">(1 − f)·x + g·m</span>
+            </div>
+            <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">
+              Ogni gate comprime lo stato corrente (<strong>x</strong>) e gli output salvati dal loop precedente (<strong>m</strong>) in rango 64 per produrre <strong>f</strong> e <strong>g</strong>. All'inizio dell'addestramento <strong>f = 0, g = 0</strong> (gate chiuso = <code>x</code> puro) per evitare <em>activation shock</em>.
+            </p>
+            <div class="flex flex-wrap gap-1.5 text-xs">
+              <button class="pill-btn px-2.5 py-1 rounded-lg border" data-gate="init" data-active="true">Inizio training (0, 0)</button>
+              <button class="pill-btn px-2.5 py-1 rounded-lg border" data-gate="mid" data-active="false">Metà (0.35, 0.40)</button>
+              <button class="pill-btn px-2.5 py-1 rounded-lg border" data-gate="open" data-active="false">Aperto (0.60, 0.75)</button>
+            </div>
+            <div class="grid grid-cols-2 gap-3 text-xs bg-[var(--background)] border border-[var(--card-border)] rounded-xl p-3">
+              <label class="space-y-1">
+                <span class="flex justify-between font-medium"><span>f (dimentica x)</span><span id="valF" class="font-mono tabular-nums">0.00</span></span>
+                <input id="slF" type="range" min="0" max="100" value="0" class="w-full" />
+              </label>
+              <label class="space-y-1">
+                <span class="flex justify-between font-medium"><span>g (apri su m)</span><span id="valG" class="font-mono tabular-nums">0.00</span></span>
+                <input id="slG" type="range" min="0" max="100" value="0" class="w-full" />
+              </label>
+            </div>
+            <div id="gateChannels" class="space-y-2 bg-[var(--background)] border border-[var(--card-border)] rounded-xl p-3"></div>
+            <div id="gateSummary" class="text-xs font-mono text-[var(--muted-foreground)]"></div>
+          </div>
+        </div>
+
+        <!-- Side-by-side comparison cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs sm:text-sm">
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-2">
+            <div class="font-bold text-[var(--foreground)]">1. Prelude Anchor (2025)</div>
+            <div class="text-xs text-[var(--muted-foreground)]">Geiping et al.</div>
+            <p class="text-xs text-[var(--muted-foreground)]">Re-inietta semplicemente l'output del Prelude all'inizio di ogni loop per mantenere gli stati ancorati al prompt. Efficace su modelli piccoli, ma lascia ancora un certo “shock” tra i loop.</p>
+          </div>
+          <div class="bg-[var(--card)] border soft-primary rounded-2xl p-4 space-y-2">
+            <div class="font-bold text-[var(--primary)]">2. Inkling 2 Mini</div>
+            <div class="text-xs text-[var(--muted-foreground)]">Prelude restart + Block AttnRes</div>
+            <p class="text-xs text-[var(--muted-foreground)]">Ripartire dal Prelude a ogni loop, ma passa lateralmente gli output salvati tramite Block AttnRes dentro <strong>4 gate rank-64</strong> distinti (Q, K, V, MoE) inizializzati a zero.</p>
+          </div>
+          <div class="bg-[var(--card)] border soft-c2 rounded-2xl p-4 space-y-2">
+            <div class="font-bold text-[var(--foreground)]">3. GLM-5.4</div>
+            <div class="text-xs text-[var(--muted-foreground)]">Per-Token Update Gates</div>
+            <p class="text-xs text-[var(--muted-foreground)]">Niente restart dal Prelude: usa piccoli <strong>gate di aggiornamento per token</strong> che scrivono in modo conservativo nel Loop 1 e si aprono maggiormente sui token difficili nel Loop 2.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: KV CACHE ==================== -->
+      <section data-panel="kv" class="hidden space-y-5">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-6 space-y-4">
+          <div class="space-y-1 max-w-3xl">
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 class="text-lg sm:text-xl font-bold">Il collo di bottiglia della KV Cache (su 1M di token!)</h2>
+              <span class="text-xs px-2 py-0.5 rounded-full border border-[var(--card-border)] bg-[var(--background)] text-[var(--muted-foreground)]">Modello proporzionale illustrativo</span>
+            </div>
+            <p class="text-sm text-[var(--muted-foreground)]">
+              In un Looped Transformer lo stato nascosto cambia ad ogni giro, quindi ogni loop genera <strong>Key e Value diversi</strong>. Sia Inkling 2 Mini sia GLM-5.4 supportano contesti fino a <strong>1 milione di token</strong>: triplicare una KV cache globale su 1M di token sarebbe proibitivo!
+            </p>
+          </div>
+
+          <!-- Controls -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-[var(--background)] border border-[var(--card-border)] rounded-xl p-3.5 text-xs">
+            <label class="space-y-1">
+              <span class="flex justify-between font-medium"><span>Contesto (token)</span><span id="valCtx" class="font-mono tabular-nums text-[var(--primary)]">1M</span></span>
+              <input id="slCtx" type="range" min="0" max="3" value="3" class="w-full" />
+              <div class="flex justify-between text-[var(--muted-foreground)]"><span>4K</span><span>32K</span><span>128K</span><span>1M</span></div>
+            </label>
+            <label class="space-y-1">
+              <span class="flex justify-between font-medium"><span>Loop del Core (R)</span><span id="valKvLoops" class="font-mono tabular-nums text-[var(--primary)]">3×</span></span>
+              <input id="slKvLoops" type="range" min="1" max="4" value="3" class="w-full" />
+              <div class="flex justify-between text-[var(--muted-foreground)]"><span>1×</span><span>2×</span><span>3×</span><span>4×</span></div>
+            </label>
+            <label class="space-y-1">
+              <span class="flex justify-between font-medium"><span>Token instradati in MoR</span><span id="valMorPct" class="font-mono tabular-nums">25%</span></span>
+              <input id="slMorPct" type="range" min="10" max="80" value="25" class="w-full" />
+              <div class="flex justify-between text-[var(--muted-foreground)]"><span>10%</span><span>45%</span><span>80%</span></div>
+            </label>
+          </div>
+
+          <!-- Comparison bars -->
+          <div id="kvBars" class="space-y-3"></div>
+          <p class="text-xs text-[var(--muted-foreground)]">
+            *Valori normalizzati rispetto a <code>1.00×</code> = cache globale piena di 1 solo pass del Core al contesto selezionato (window locale = 1.024 token; per Inkling 2 Mini rapporto 10 locali / 2 globali = 16,7% globali per loop; per GLM-5.4 cache globale MLA+DSA di Loop 1 riusata nei loop successivi + window locale per loop; per MoR cache piena per Loop 1 + slot solo per la quota di token difficili; per Dory1.0-4B solo la cache dell'ultimo loop).
+          </p>
+        </div>
+
+        <!-- Deep-dive cards for Inkling 2 Mini & GLM-5.4 KV strategies -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-3">
+            <h3 class="text-base font-bold">Inkling 2 Mini: Attenzione ibrida 5:1</h3>
+            <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">
+              Mantiene cache KV <strong>separate per ogni loop</strong>, ma le rende sostenibili usando in ogni blocco da 6 layer <strong>5 layer locali</strong> (sliding window da 1.024 token) e solo <strong>1 layer globale</strong>. Su 12 layer di Core: 10 locali + 2 globali per loop.
+            </p>
+            <div class="flex flex-wrap gap-1.5 text-xs font-mono">
+              <span class="px-2 py-1 rounded border soft-c2">L1 Local 1K</span>
+              <span class="px-2 py-1 rounded border soft-c2">L2 Local 1K</span>
+              <span class="px-2 py-1 rounded border soft-c2">L3 Local 1K</span>
+              <span class="px-2 py-1 rounded border soft-c2">L4 Local 1K</span>
+              <span class="px-2 py-1 rounded border soft-c2">L5 Local 1K</span>
+              <span class="px-2 py-1 rounded border soft-c4 font-bold">L6 Global</span>
+            </div>
+            <div class="text-xs text-[var(--muted-foreground)]">Schema ripetuto 2 volte nel Core da 12 layer (10 Local + 2 Global per giro).</div>
+          </div>
+
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-3">
+            <h3 class="text-base font-bold">GLM-5.4: Riuso Loop 1 (MLA + DSA) + finestra locale</h3>
+            <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">
+              Con 28 layer nel Core, duplicare la cache globale costerebbe troppo. Nel <strong>Loop 2</strong> GLM-5.4 <strong>riusa direttamente</strong> la cache KV compressa (MLA) e gli indici esatti della DeepSeek Sparse Attention (DSA) del Loop 1 (evitando di ri-indicizzare), e scrive solo una <strong>piccola sliding window locale</strong> per i token recenti.
+            </p>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <div class="rounded-lg border soft-c1 p-2.5"><strong>Loop 1</strong><br/>Scrive KV globale MLA + indici DSA</div>
+              <div class="rounded-lg border soft-c2 p-2.5"><strong>Loop 2</strong><br/>Legge Loop 1 + scrive solo window locale</div>
+            </div>
+            <div class="text-xs text-[var(--muted-foreground)]">La finestra locale è decisiva: riusare solo Loop 1 peggiorerebbe la qualità sui token vicini; aggiungere la window recupera quasi tutto il calo (Ekbote et al. 2026).</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 5: TRAINING & BLUEPRINT ==================== -->
+      <section data-panel="training" class="hidden space-y-5">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="space-y-1">
+              <h2 class="text-lg sm:text-xl font-bold">Come si addestra un Looped Transformer?</h2>
+              <p class="text-sm text-[var(--muted-foreground)]">I due modelli seguono filosofie opposte: <strong>Inkling 2 Mini</strong> è pre-addestrato da zero, mentre <strong>GLM-5.4</strong> adatta un checkpoint già addestrato.</p>
+            </div>
+            <div class="flex gap-1.5 text-xs">
+              <button class="pill-btn px-3 py-1.5 rounded-lg border font-medium" data-train="inkling" data-active="true">Inkling 2 Mini (da zero)</button>
+              <button class="pill-btn px-3 py-1.5 rounded-lg border font-medium" data-train="glm" data-active="false">GLM-5.4 (continued)</button>
+            </div>
+          </div>
+          <div id="trainPipeline" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+          <div id="trainDetail" class="rounded-xl border border-[var(--card-border)] bg-[var(--background)] p-4 text-xs sm:text-sm"></div>
+        </div>
+
+        <!-- Complete Blueprints Comparison -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-6 space-y-4">
+          <h3 class="text-base sm:text-lg font-bold">Blueprint completi a confronto</h3>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <!-- Inkling 2 Mini Blueprint -->
+            <div class="rounded-2xl border soft-primary p-4 space-y-3 bg-[var(--background)]">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="text-lg font-bold">Inkling 2 Mini</div>
+                  <div class="text-xs text-[var(--muted-foreground)]">Thinking Machines Lab · ~26B A3B · <strong>Open-weight</strong></div>
+                </div>
+                <span class="text-xs px-2.5 py-1 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold">24 → 48 layer</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2 text-xs">
+                <div class="rounded-lg border border-[var(--card-border)] bg-[var(--card)] p-2.5 space-y-1">
+                  <div class="font-semibold">Stack (con loop)</div>
+                  <div class="px-2 py-1 rounded bg-[var(--content)] text-center">6× Prelude</div>
+                  <div class="px-2 py-1 rounded soft-c1 border text-center font-medium">12× Core (Loop 1)</div>
+                  <div class="px-2 py-1 rounded soft-c1 border text-center font-medium">12× Core (Loop 2)</div>
+                  <div class="px-2 py-1 rounded soft-c1 border text-center font-medium">12× Core (Loop 3)</div>
+                  <div class="px-2 py-1 rounded bg-[var(--content)] text-center">6× Coda</div>
+                </div>
+                <div class="rounded-lg border border-[var(--card-border)] bg-[var(--card)] p-2.5 flex flex-col justify-between space-y-2">
+                  <div>
+                    <div class="font-semibold">Fratello non-looped</div>
+                    <div class="text-[var(--muted-foreground)] mt-1"><strong>Inkling 2 Small</strong> (~600B parametri, 48 layer memorizzati).</div>
+                  </div>
+                  <div class="space-y-1 text-[var(--muted-foreground)]">
+                    <div>• Attenzione: 5 Local (1K) : 1 Global</div>
+                    <div>• Crossing: Prelude restart + Block AttnRes + 4× Rank-64 gates</div>
+                    <div>• KV Cache: per-loop</div>
+                    <div>• Contesto: 1M token</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- GLM-5.4 Blueprint -->
+            <div class="rounded-2xl border soft-c2 p-4 space-y-3 bg-[var(--background)]">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="text-lg font-bold">GLM-5.4</div>
+                  <div class="text-xs text-[var(--muted-foreground)]">Z.ai · ~750B A40B · Pesi non ancora rilasciati</div>
+                </div>
+                <span class="text-xs px-2.5 py-1 rounded-full bg-[var(--card)] border border-[var(--border)] font-semibold">78 → 106 layer</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2 text-xs">
+                <div class="rounded-lg border border-[var(--card-border)] bg-[var(--card)] p-2.5 space-y-1">
+                  <div class="font-semibold">Stack (con loop)</div>
+                  <div class="px-2 py-2 rounded bg-[var(--content)] text-center">Prelude</div>
+                  <div class="px-2 py-2 rounded soft-c2 border text-center font-medium">28× Core (Loop 1)</div>
+                  <div class="px-2 py-2 rounded soft-c2 border text-center font-medium">28× Core (Loop 2)</div>
+                  <div class="px-2 py-2 rounded bg-[var(--content)] text-center">Coda</div>
+                  <div class="text-[var(--muted-foreground)] text-center pt-0.5">50 non-looped totali</div>
+                </div>
+                <div class="rounded-lg border border-[var(--card-border)] bg-[var(--card)] p-2.5 flex flex-col justify-between space-y-2">
+                  <div>
+                    <div class="font-semibold">Base di partenza</div>
+                    <div class="text-[var(--muted-foreground)] mt-1"><strong>GLM-5 Base</strong> (78 layer memorizzati, 78 effettivi).</div>
+                  </div>
+                  <div class="space-y-1 text-[var(--muted-foreground)]">
+                    <div>• Attenzione: MLA + DSA (sparse)</div>
+                    <div>• Crossing: Per-Token Update Gates</div>
+                    <div>• KV Cache: riuso globale Loop 1 + window locale</div>
+                    <div>• Contesto: 1M token</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Summary table -->
+          <div class="overflow-x-auto rounded-xl border border-[var(--card-border)]">
+            <table class="w-full text-xs text-left min-w-[560px]">
+              <thead class="bg-[var(--content)] border-b border-[var(--card-border)]">
+                <tr>
+                  <th class="p-3 font-semibold">Caratteristica</th>
+                  <th class="p-3 font-semibold">Inkling 2 Mini</th>
+                  <th class="p-3 font-semibold">GLM-5.4</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-[var(--card-border)]">
+                <tr><td class="p-3 text-[var(--muted-foreground)]">Dimensione / Attivi</td><td class="p-3 font-mono">~26B / 3B (A3B)</td><td class="p-3 font-mono">~750B / 40B (A40B)</td></tr>
+                <tr><td class="p-3 text-[var(--muted-foreground)]">Layer in VRAM → Effettivi</td><td class="p-3 font-mono">24 → 48 (Core 12×3)</td><td class="p-3 font-mono">78 → 106 (Core 28×2)</td></tr>
+                <tr><td class="p-3 text-[var(--muted-foreground)]">Meccanismo di loop</td><td class="p-3">Prelude restart + Block AttnRes + 4× Rank-64 gates</td><td class="p-3">Per-Token Update Gates</td></tr>
+                <tr><td class="p-3 text-[var(--muted-foreground)]">Strategia KV Cache (1M)</td><td class="p-3">Per-loop ibrida (5 Local 1K : 1 Global)</td><td class="p-3">Riuso MLA+DSA Loop 1 + Local window</td></tr>
+                <tr><td class="p-3 text-[var(--muted-foreground)]">Training</td><td class="p-3">Da zero → prune 384→128 esperti → 1T distill → SFT+RL</td><td class="p-3">Continued training da GLM-5 Base</td></tr>
+                <tr><td class="p-3 text-[var(--muted-foreground)]">Rilascio pesi</td><td class="p-3 text-[var(--success)] font-medium">Open-weight</td><td class="p-3 text-[var(--muted-foreground)]">Non ancora open-weight</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 6: QUIZ & RIFERIMENTI ==================== -->
+      <section data-panel="quiz" class="hidden space-y-5">
+        <!-- Quiz -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-lg sm:text-xl font-bold">Verifica quanto hai capito</h2>
+              <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">6 domande veloci basate sui punti chiave dell'articolo.</p>
+            </div>
+            <div class="flex items-center gap-2 text-xs">
+              <span id="quizScore" class="px-3 py-1.5 rounded-lg border border-[var(--card-border)] bg-[var(--background)] font-mono tabular-nums">Punteggio: 0 / 6</span>
+              <button id="quizReset" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:underline">Ricomincia</button>
+            </div>
+          </div>
+          <div id="quizList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </div>
+
+        <!-- Glossary -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-6 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-base sm:text-lg font-bold">Glossario rapido</h3>
+            <input id="glossSearch" type="search" placeholder="Cerca termine..." class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs w-full sm:w-56" />
+          </div>
+          <div id="glossGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs"></div>
+        </div>
+
+        <!-- References -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-6 space-y-3">
+          <h3 class="text-base sm:text-lg font-bold">I 14 riferimenti dell'articolo originale</h3>
+          <ol id="refList" class="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs list-decimal list-inside text-[var(--muted-foreground)]"></ol>
+        </div>
+      </section>
+
+    </main>
+
+    <footer class="text-center text-xs text-[var(--muted-foreground)] py-3 border-t border-[var(--card-border)]">
+      Guida interattiva in italiano sintetizzata da
+      <a href="https://newsletter.maartengrootendorst.com/p/a-visual-guide-to-looped-transformers" target="_blank" rel="noopener noreferrer" class="text-[var(--link)] hover:underline">A Visual Guide to Looped Transformers</a>
+      (Maarten Grootendorst, 22 dicembre 2026) · Vedi anche
+      <a href="https://newsletter.maartengrootendorst.com/p/a-visual-guide-to-reasoning-llms" target="_blank" rel="noopener noreferrer" class="text-[var(--link)] hover:underline">A Visual Guide to Reasoning LLMs</a>.
+    </footer>
+  </div>
+
+  <script>
+    // ---------- TAB NAVIGATION & PROGRESS ----------
+    const visitedTabs = new Set(['architettura']);
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const panels = document.querySelectorAll('[data-panel]');
+
+    function switchTab(name) {
+      visitedTabs.add(name);
+      tabBtns.forEach(b => b.setAttribute('aria-selected', b.dataset.tab === name ? 'true' : 'false'));
+      panels.forEach(p => p.classList.toggle('hidden', p.dataset.panel !== name));
+      document.getElementById('progressBadge').textContent = `Sezioni viste: ${visitedTabs.size} / 6`;
+      if (name === 'loop') drawTrajectory();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    tabBtns.forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+    // ---------- TAB 1: ARCHITECTURE SIMULATOR ----------
+    const slPrelude = document.getElementById('slPrelude');
+    const slCore = document.getElementById('slCore');
+    const slCoda = document.getElementById('slCoda');
+    const slLoops = document.getElementById('slLoops');
+    const presetBtns = document.querySelectorAll('[data-preset]');
+    let archCompareStd = false;
+
+    const presets = {
+      example: { p: 2, c: 4, d: 2, r: 3, note: false },
+      inkling: { p: 6, c: 12, d: 6, r: 3, note: false },
+      glm: { p: 25, c: 28, d: 25, r: 2, note: true }
+    };
+
+    function renderArch() {
+      const p = +slPrelude.value, c = +slCore.value, d = +slCoda.value, r = +slLoops.value;
+      const stored = p + c + d;
+      const eff = p + c * r + d;
+      document.getElementById('valPrelude').textContent = `${p} layer`;
+      document.getElementById('valCore').textContent = `${c} layer`;
+      document.getElementById('valCoda').textContent = `${d} layer`;
+      document.getElementById('valLoops').textContent = `${r}×`;
+      document.getElementById('kpiStored').textContent = stored;
+      document.getElementById('kpiEffective').textContent = eff;
+      document.getElementById('kpiEffFormula').textContent = `${p} + ${c}×${r} + ${d}`;
+      const ratio = eff / stored;
+      document.getElementById('kpiRatio').textContent = `${ratio.toFixed(2)}×`;
+      document.getElementById('kpiCompute').textContent = `${ratio.toFixed(2)}×`;
+
+      // Build SVG
+      const coreBlocks = Array.from({ length: r }, (_, i) => {
+        const x = 148 + i * 96;
+        return `
+          <rect x="${x}" y="42" width="84" height="58" rx="9" fill="color-mix(in srgb, var(--chart-2) 18%, transparent)" stroke="var(--chart-2)" stroke-width="1.6"/>
+          <text x="${x + 42}" y="66" text-anchor="middle" font-weight="700">Core ×${i + 1}</text>
+          <text x="${x + 42}" y="84" text-anchor="middle" style="fill: var(--muted-foreground);">${c}L (fissi)</text>
+          <path d="M${x + 84} 71 L${x + 95} 71" stroke="var(--foreground)" stroke-width="1.6"/>
+        `;
+      }).join('');
+      const endX = 148 + r * 96;
+      const totalW = Math.max(540, endX + 115);
+
+      let extraRow = '';
+      let svgH = 142;
+      if (archCompareStd) {
+        svgH = 228;
+        const stdW = endX + 92 - 24;
+        extraRow = `
+          <text x="24" y="138" font-weight="700" style="fill: var(--muted-foreground);">Equivalente Transformer Standard (${eff} layer unici = ${ratio.toFixed(2)}× VRAM)</text>
+          <rect x="24" y="150" width="${stdW}" height="52" rx="9" fill="color-mix(in srgb, var(--chart-3) 14%, transparent)" stroke="var(--chart-3)" stroke-dasharray="5 3"/>
+          <text x="${24 + stdW / 2}" y="173" text-anchor="middle" font-weight="600">${eff} Decoder con pesi TUTTI diversi (nessun riuso)</text>
+          <text x="${24 + stdW / 2}" y="191" text-anchor="middle" style="fill: var(--muted-foreground);">Stessi FLOPs, ma occupa ${(eff / stored).toFixed(2)}× più memoria parametri</text>
+        `;
+      } else {
+        extraRow = `
+          <text x="24" y="128" style="fill: var(--muted-foreground);">h₀ (input codificato)</text>
+          <text x="${148 + r * 48}" y="128" text-anchor="middle" style="fill: var(--primary);" font-weight="600">↻ I pesi del Core restano identici · Lo stato nascosto evolve h₀ → h${r}</text>
+        `;
+      }
+
+      document.getElementById('archSvgWrap').innerHTML = `
+        <svg viewBox="0 0 ${totalW} ${svgH}" class="w-full min-w-[520px] h-auto" role="img" aria-label="Schema srotolato Prelude Core Coda">
+          <text x="24" y="24" font-weight="700">Looped (${stored} in VRAM → ${eff} effettivi)</text>
+          <rect x="24" y="42" width="110" height="58" rx="9" fill="color-mix(in srgb, var(--chart-1) 18%, transparent)" stroke="var(--chart-1)" stroke-width="1.6"/>
+          <text x="79" y="66" text-anchor="middle" font-weight="700">Prelude</text>
+          <text x="79" y="84" text-anchor="middle" style="fill: var(--muted-foreground);">${p}L · 1×</text>
+          <path d="M134 71 L147 71" stroke="var(--foreground)" stroke-width="1.6"/>
+          ${coreBlocks}
+          <rect x="${endX}" y="42" width="96" height="58" rx="9" fill="color-mix(in srgb, var(--chart-3) 18%, transparent)" stroke="var(--chart-3)" stroke-width="1.6"/>
+          <text x="${endX + 48}" y="66" text-anchor="middle" font-weight="700">Coda</text>
+          <text x="${endX + 48}" y="84" text-anchor="middle" style="fill: var(--muted-foreground);">${d}L · 1×</text>
+          ${extraRow}
+        </svg>`;
+    }
+
+    presetBtns.forEach(btn => btn.addEventListener('click', () => {
+      const cfg = presets[btn.dataset.preset];
+      slPrelude.value = cfg.p; slCore.value = cfg.c; slCoda.value = cfg.d; slLoops.value = cfg.r;
+      presetBtns.forEach(b => b.dataset.active = b === btn ? 'true' : 'false');
+      document.getElementById('glmPresetNote').classList.toggle('hidden', !cfg.note);
+      renderArch();
+    }));
+    [slPrelude, slCore, slCoda, slLoops].forEach(s => s.addEventListener('input', () => {
+      presetBtns.forEach(b => b.dataset.active = 'false');
+      document.getElementById('glmPresetNote').classList.add('hidden');
+      renderArch();
+    }));
+    document.getElementById('viewBothBtn').addEventListener('click', (e) => {
+      archCompareStd = false;
+      e.target.dataset.active = 'true';
+      document.getElementById('viewCompareStdBtn').dataset.active = 'false';
+      renderArch();
+    });
+    document.getElementById('viewCompareStdBtn').addEventListener('click', (e) => {
+      archCompareStd = true;
+      e.target.dataset.active = 'true';
+      document.getElementById('viewBothBtn').dataset.active = 'false';
+      renderArch();
+    });
+
+    // Budget toggle
+    const budgetBtns = document.querySelectorAll('[data-budget]');
+    const budgetCard = document.getElementById('budgetCard');
+    function renderBudget(mode) {
+      budgetBtns.forEach(b => b.dataset.active = b.dataset.budget === mode ? 'true' : 'false');
+      if (mode === 'vram') {
+        budgetCard.className = 'rounded-xl border soft-success p-4 space-y-2 text-sm';
+        budgetCard.innerHTML = `
+          <div class="font-bold text-[var(--success)]">Vince il Looped Transformer ✓</div>
+          <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">Quando la memoria GPU è il collo di bottiglia, non puoi aggiungere altri decoder unici. Rieseguire i layer salvati ti regala maggiore profondità sequenziale e prestazioni superiori restando nello stesso budget di VRAM.</p>`;
+      } else {
+        budgetCard.className = 'rounded-xl border soft-warning p-4 space-y-2 text-sm';
+        budgetCard.innerHTML = `
+          <div class="font-bold text-[var(--warning)]">Tende a vincere il Transformer Standard</div>
+          <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">A parità di compute (FLOPs), un modello standard fa lo stesso numero di passi ma possiede <strong>molti più parametri unici</strong> rispetto a un modello looped (che riutilizza sempre lo stesso Core). Quindi sfrutta meglio la capacità di memoria.</p>`;
+      }
+    }
+    budgetBtns.forEach(b => b.addEventListener('click', () => renderBudget(b.dataset.budget)));
+
+    // ---------- TAB 2: LATENT REASONING ----------
+    const refineData = [
+      { probs: [['C', 32], ['B', 28], ['A', 24], ['?', 16]], note: 'Loop 1: la distribuzione è ancora piatta e sparsa. Il modello ha bassa confidenza sulla relazione transitiva.' },
+      { probs: [['C', 49], ['B', 25], ['A', 17], ['?', 9]],  note: 'Loop 2: self-attention e FFN ripesano il contesto (A > B e B > C); il token C inizia a staccarsi.' },
+      { probs: [['C', 67], ['B', 17], ['A', 11], ['?', 5]],  note: 'Loop 3: raffinamento nitido. L’incertezza scende drasticamente senza aver generato alcun token extra.' },
+      { probs: [['C', 83], ['B', 10], ['A', 5],  ['?', 2]],  note: 'Loop 4: alta confidenza sulla risposta corretta grazie alla profondità verticale aggiuntiva.' },
+      { probs: [['C', 92], ['B', 5],  ['A', 2],  ['?', 1]],  note: 'Loop 5: convergenza quasi completa. Ulteriori loop producono variazioni sempre più piccole.' }
+    ];
+    const slRefine = document.getElementById('slRefine');
+    let refineTimer = null;
+
+    function renderRefine() {
+      const idx = +slRefine.value - 1;
+      document.getElementById('refineStepLabel').textContent = `Loop ${idx + 1} / 5`;
+      document.getElementById('refineBars').innerHTML = refineData[idx].probs.map(([tok, pct], i) => `
+        <div class="flex items-center gap-3 text-xs">
+          <span class="w-12 font-mono font-bold text-center py-1 rounded border ${i === 0 ? 'soft-primary text-[var(--primary)]' : 'bg-[var(--card)] border-[var(--border)]'}">"${tok}"</span>
+          <div class="flex-1 h-5 rounded-lg bg-[var(--content)] overflow-hidden border border-[var(--card-border)]">
+            <div class="h-full transition-all duration-300" style="width:${pct}%; background:${i === 0 ? 'var(--primary)' : 'var(--chart-3)'}; opacity:${i === 0 ? 1 : 0.65}"></div>
+          </div>
+          <span class="w-10 text-right font-mono tabular-nums font-semibold">${pct}%</span>
+        </div>`).join('');
+      document.getElementById('refineNote').textContent = refineData[idx].note;
+    }
+    slRefine.addEventListener('input', renderRefine);
+    document.getElementById('playRefineBtn').addEventListener('click', (e) => {
+      if (refineTimer) {
+        clearInterval(refineTimer); refineTimer = null;
+        e.target.textContent = '▶ Anima';
+        return;
+      }
+      e.target.textContent = '⏸ Pausa';
+      refineTimer = setInterval(() => {
+        slRefine.value = (+slRefine.value % 5) + 1;
+        renderRefine();
+      }, 950);
+    });
+
+    // Test-Time Compute slider
+    const slTtc = document.getElementById('slTtc');
+    function renderTtc() {
+      const r = +slTtc.value;
+      const eff = 12 + r * 12;
+      document.getElementById('ttcLayers').textContent = `${eff} layer effettivi (invariata la VRAM)`;
+      document.getElementById('ttcFill').style.width = `${(eff / 60) * 100}%`;
+    }
+    slTtc.addEventListener('input', renderTtc);
+
+    // Early Exit tokens
+    const exitTokens = [
+      { tok: 'Il', c: [92, 97, 99, 99] },
+      { tok: 'risultato', c: [86, 94, 98, 99] },
+      { tok: 'di', c: [95, 98, 99, 99] },
+      { tok: '17×24', c: [42, 65, 83, 94] },
+      { tok: 'modulo', c: [58, 76, 89, 96] },
+      { tok: '13', c: [31, 54, 74, 88] },
+      { tok: 'è', c: [88, 95, 98, 99] }
+    ];
+    const slExit = document.getElementById('slExit');
+    function renderEarlyExit() {
+      const thr = +slExit.value;
+      document.getElementById('valExit').textContent = `${thr}%`;
+      document.getElementById('earlyExitTokens').innerHTML = exitTokens.map(t => {
+        let exitLoop = 4;
+        for (let i = 0; i < 4; i++) { if (t.c[i] >= thr) { exitLoop = i + 1; break; } }
+        const cls = exitLoop === 1 ? 'soft-success' : exitLoop === 2 ? 'soft-c2' : exitLoop === 3 ? 'soft-warning' : 'soft-error';
+        return `<div class="rounded-lg border ${cls} px-2.5 py-1.5 text-xs">
+          <div class="font-mono font-bold text-center">${t.tok}</div>
+          <div class="text-[var(--muted-foreground)] text-center">Loop ${exitLoop} (${t.c[exitLoop - 1]}%)</div>
+        </div>`;
+      }).join('');
+    }
+    slExit.addEventListener('input', renderEarlyExit);
+
+    // ---------- TAB 3: STABILIZATION CANVAS & RANK-64 LAB ----------
+    let trajMode = 'inkling';
+    const trajInfoMap = {
+      naive: {
+        title: 'Loop Naïve (senza regolazione)',
+        cls: 'text-[var(--error)]',
+        desc: 'Le attivazioni si sommano e amplificano a ogni giro finché lo stato nascosto esce completamente dalla distribuzione di training.'
+      },
+      anchor: {
+        title: 'Prelude Anchor (Geiping et al. 2025)',
+        cls: 'text-[var(--chart-3)]',
+        desc: 'Re-iniettando l’output del Prelude a ogni giro, la traiettoria resta legata al prompt e non esplode, pur con oscillazioni nei primi passi.'
+      },
+      inkling: {
+        title: 'Inkling 2 Mini (Block AttnRes + Rank-64 Gates)',
+        cls: 'text-[var(--primary)]',
+        desc: 'Ogni loop riparte dal Prelude e integra gli output salvati del giro precedente tramite 4 gate graduali: converge morbidamente al punto fisso.'
+      },
+      glm: {
+        title: 'GLM-5.4 (Per-Token Update Gates)',
+        cls: 'text-[var(--chart-2)]',
+        desc: 'Aggiornamenti piccoli e controllati nel Loop 1, più ampi sui token complessi nel Loop 2: converge senza restart dal Prelude.'
+      }
+    };
+
+    function getCssVar(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || '#888';
+    }
+
+    function drawTrajectory() {
+      const canvas = document.getElementById('trajCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width, H = canvas.height;
+      const step = +document.getElementById('slTrajStep').value;
+      document.getElementById('valTrajStep').textContent = `t = ${step}`;
+
+      const fg = getCssVar('--foreground');
+      const muted = getCssVar('--muted-foreground');
+      const cardBorder = getCssVar('--card-border');
+      const primary = getCssVar('--primary');
+      const err = getCssVar('--error');
+      const c2 = getCssVar('--chart-2');
+      const c3 = getCssVar('--chart-3');
+      const success = getCssVar('--success');
+
+      ctx.clearRect(0, 0, W, H);
+      // subtle coordinate grid
+      ctx.strokeStyle = cardBorder;
+      ctx.lineWidth = 1;
+      for (let x = 40; x < W; x += 60) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+      for (let y = 30; y < H; y += 60) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+
+      const cx = W * 0.56, cy = H * 0.48;
+      // Fixed-point target zone
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, 42, 0, Math.PI * 2);
+      ctx.globalAlpha = 0.12;
+      ctx.fillStyle = success;
+      ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.setLineDash([5, 4]);
+      ctx.strokeStyle = success;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.font = '12px sans-serif';
+      ctx.fillStyle = success;
+      ctx.textAlign = 'center';
+      ctx.fillText('Punto fisso (stabile)', cx, cy + 58);
+
+      // Build trajectories
+      const pts = [];
+      let color = primary;
+      if (trajMode === 'naive') {
+        color = err;
+        for (let t = 0; t <= step; t++) {
+          const ang = 2.6 - t * 0.72;
+          const rad = 28 * Math.pow(1.36, t);
+          pts.push([cx - 120 + Math.cos(ang) * rad * 0.9, cy + Math.sin(ang) * rad * 0.52]);
+        }
+      } else if (trajMode === 'anchor') {
+        color = c3;
+        for (let t = 0; t <= step; t++) {
+          const ang = 2.9 - t * 0.95;
+          const rad = 165 * Math.pow(0.74, t) + 12 * (t % 2 === 0 ? 1 : -1);
+          pts.push([cx + Math.cos(ang) * rad * 1.1, cy + Math.sin(ang) * rad * 0.68]);
+        }
+      } else if (trajMode === 'inkling') {
+        color = primary;
+        for (let t = 0; t <= step; t++) {
+          const ang = 3.0 - t * 0.75;
+          const rad = 195 * Math.pow(0.62, t);
+          pts.push([cx + Math.cos(ang) * rad * 1.12, cy + Math.sin(ang) * rad * 0.62]);
+        }
+      } else {
+        color = c2;
+        for (let t = 0; t <= step; t++) {
+          const f = t <= 1 ? 0.14 : 1 - Math.pow(0.54, t - 0.7);
+          const x = 90 + (cx - 90) * f;
+          const y = 215 + (cy - 215) * f - Math.sin(t * 0.8) * 18 * (1 - f);
+          pts.push([x, y]);
+        }
+      }
+
+      // Draw line
+      ctx.beginPath();
+      pts.forEach(([x, y], i) => i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y));
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      // Draw points
+      pts.forEach(([x, y], i) => {
+        ctx.beginPath();
+        ctx.arc(x, y, i === pts.length - 1 ? 7 : 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = i === 0 ? fg : color;
+        ctx.fill();
+        ctx.fillStyle = i === 0 ? fg : muted;
+        ctx.textAlign = 'center';
+        ctx.fillText(i === 0 ? 'h₀' : `h${i}`, x, y - 12);
+      });
+
+      const info = trajInfoMap[trajMode];
+      document.getElementById('trajInfo').innerHTML = `
+        <div class="font-bold ${info.cls}">${info.title}</div>
+        <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">${info.desc}</p>`;
+    }
+
+    document.querySelectorAll('[data-traj]').forEach(btn => btn.addEventListener('click', () => {
+      trajMode = btn.dataset.traj;
+      document.querySelectorAll('[data-traj]').forEach(b => b.dataset.active = b === btn ? 'true' : 'false');
+      drawTrajectory();
+    }));
+    document.getElementById('slTrajStep').addEventListener('input', drawTrajectory);
+    window.addEventListener('themechange', drawTrajectory);
+
+    // Rank-64 Gate Lab
+    const xVec = [0.85, 0.40, 0.72, 0.25];
+    const mVec = [0.20, 0.90, 0.30, 0.88];
+    const slF = document.getElementById('slF');
+    const slG = document.getElementById('slG');
+    const gateBtns = document.querySelectorAll('[data-gate]');
+    const gateNames = ['Q (Query)', 'K (Key)', 'V (Value)', 'MoE Router'];
+
+    function renderGate() {
+      const f = +slF.value / 100, g = +slG.value / 100;
+      document.getElementById('valF').textContent = f.toFixed(2);
+      document.getElementById('valG').textContent = g.toFixed(2);
+      document.getElementById('gateChannels').innerHTML = gateNames.map((name, i) => {
+        const out = (1 - f) * xVec[i] + g * mVec[i];
+        const w = Math.min(100, Math.max(0, out * 75));
+        return `<div class="space-y-1 text-xs">
+          <div class="flex justify-between">
+            <span class="font-medium">${name}</span>
+            <span class="font-mono tabular-nums text-[var(--muted-foreground)]">x=${xVec[i].toFixed(2)} · m=${mVec[i].toFixed(2)} → <strong class="text-[var(--foreground)]">${out.toFixed(2)}</strong></span>
+          </div>
+          <div class="h-3 rounded bg-[var(--content)] overflow-hidden border border-[var(--card-border)]">
+            <div class="h-full bg-[var(--primary)] transition-all duration-150" style="width:${w}%"></div>
+          </div>
+        </div>`;
+      }).join('');
+      const msg = (f === 0 && g === 0)
+        ? 'Gate chiuso: output = 1·x + 0·m = x (nessuno shock a inizio training!).'
+        : `Miscela attiva: ${(1 - f).toFixed(2)}·x + ${g.toFixed(2)}·m (i loop condividono stato progressivamente).`;
+      document.getElementById('gateSummary').textContent = msg;
+    }
+    [slF, slG].forEach(s => s.addEventListener('input', () => {
+      gateBtns.forEach(b => b.dataset.active = 'false');
+      renderGate();
+    }));
+    gateBtns.forEach(b => b.addEventListener('click', () => {
+      const presetsGate = { init: [0, 0], mid: [35, 40], open: [60, 75] };
+      [slF.value, slG.value] = presetsGate[b.dataset.gate];
+      gateBtns.forEach(x => x.dataset.active = x === b ? 'true' : 'false');
+      renderGate();
+    }));
+
+    // ---------- TAB 4: KV CACHE CALCULATOR ----------
+    const ctxOpts = [
+      { label: '4K', tokens: 4096 },
+      { label: '32K', tokens: 32768 },
+      { label: '128K', tokens: 131072 },
+      { label: '1M', tokens: 1000000 }
+    ];
+    const slCtx = document.getElementById('slCtx');
+    const slKvLoops = document.getElementById('slKvLoops');
+    const slMorPct = document.getElementById('slMorPct');
+
+    function renderKv() {
+      const ctx = ctxOpts[+slCtx.value];
+      const R = +slKvLoops.value;
+      const morFrac = +slMorPct.value / 100;
+      const winRatio = Math.min(1, 1024 / ctx.tokens);
+      document.getElementById('valCtx').textContent = ctx.label;
+      document.getElementById('valKvLoops').textContent = `${R}×`;
+      document.getElementById('valMorPct').textContent = `${Math.round(morFrac * 100)}%`;
+
+      // Normalized relative to 1 full single-pass Core global cache
+      const rows = [
+        { name: 'Naïve (Full KV per loop)', val: R, color: 'var(--error)', desc: `${R}× cache globali complete.` },
+        { name: 'Mixture-of-Recursions (MoR)', val: 1 + (R - 1) * morFrac, color: 'var(--chart-3)', desc: `Loop 1 piena + ${Math.round(morFrac * 100)}% token nei loop successivi.` },
+        { name: 'GLM-5.4 (Riuso MLA+DSA + window)', val: 1 + (R - 1) * winRatio, color: 'var(--chart-2)', desc: `Loop 1 globale riusata + local window (1.024 tok) per giro extra.` },
+        { name: 'NVIDIA Dory1.0-4B (solo ultimo loop)', val: 1, color: 'var(--success)', desc: 'Mantiene solo l’ultimo loop: memoria piatta.' },
+        { name: 'Inkling 2 Mini (5:1 local:global per loop)', val: R * ((2 / 12) * 1 + (10 / 12) * winRatio), color: 'var(--primary)', desc: '2/12 globali + 10/12 local window per ciascun loop.' }
+      ];
+      const maxV = Math.max(R, 1);
+
+      document.getElementById('kvBars').innerHTML = rows.map(r => `
+        <div class="rounded-xl border border-[var(--card-border)] bg-[var(--background)] p-3 space-y-1.5 text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-semibold text-[var(--foreground)]">${r.name}</span>
+            <span class="font-mono font-bold tabular-nums">${r.val.toFixed(2)}×</span>
+          </div>
+          <div class="h-4 rounded-lg bg-[var(--content)] overflow-hidden border border-[var(--card-border)]">
+            <div class="h-full transition-all duration-200" style="width:${Math.max(4, (r.val / maxV) * 100)}%; background:${r.color}"></div>
+          </div>
+          <div class="text-[var(--muted-foreground)]">${r.desc}</div>
+        </div>`).join('');
+    }
+    [slCtx, slKvLoops, slMorPct].forEach(s => s.addEventListener('input', renderKv));
+
+    // ---------- TAB 5: TRAINING PIPELINE ----------
+    const pipelines = {
+      inkling: [
+        { step: '1. Zero-Init Gates', desc: 'I 4 gate rank-64 partono chiusi (f=0, g=0) così il modello pre-addestrato da zero non subisce shock iniziali tra un loop e l’altro.' },
+        { step: '2. Pruning Esperti', desc: 'Dopo il pre-training vengono potati 2/3 degli esperti MoE (da 384 a 128) per ottenere un modello più piccolo e veloce.' },
+        { step: '3. Distillazione (1T)', desc: 'Per recuperare il pruning, Inkling 2 Mini viene distillato per 1 trilione di token dal modello teacher.' },
+        { step: '4. SFT + RL', desc: 'Post-training classico con Supervised Fine-Tuning e Reinforcement Learning per raffinare comportamento e ragionamento.' }
+      ],
+      glm: [
+        { step: '1. GLM-5 Base (78L)', desc: 'Nessun pre-training looped da zero: si parte da un checkpoint GLM-5 già addestrato (78 layer), evitando costi enormi.' },
+        { step: '2. Selezione Core (28L)', desc: 'Si scelgono i 28 layer centrali da ripetere 2 volte. I layer effettivi passano da 78 a 106 senza aggiungere pesi in VRAM.' },
+        { step: '3. Update Gates', desc: 'Si aggiungono i Per-Token Update Gates per controllare l’ampiezza dell’aggiornamento nel passaggio da Loop 1 a Loop 2.' },
+        { step: '4. Continued Training', desc: 'Addestramento continuato leggero: il looping amplifica le capacità di manipolazione sopra la conoscenza già acquisita.' }
+      ]
+    };
+    let currentTrain = 'inkling';
+    let currentTrainStep = 0;
+
+    function renderTrain() {
+      const list = pipelines[currentTrain];
+      document.getElementById('trainPipeline').innerHTML = list.map((it, i) => `
+        <button data-tstep="${i}" class="text-left rounded-xl border p-3.5 transition ${i === currentTrainStep ? 'soft-primary' : 'bg-[var(--background)] border-[var(--card-border)] hover:bg-[var(--content)]'}">
+          <div class="text-xs font-mono text-[var(--muted-foreground)]">Fase ${i + 1}</div>
+          <div class="font-bold text-sm mt-0.5">${it.step.replace(/^\d+\.\s*/, '')}</div>
+        </button>`).join('');
+      document.getElementById('trainDetail').innerHTML = `<strong>${list[currentTrainStep].step}:</strong> <span class="text-[var(--muted-foreground)]">${list[currentTrainStep].desc}</span>`;
+      document.querySelectorAll('[data-tstep]').forEach(b => b.addEventListener('click', () => {
+        currentTrainStep = +b.dataset.tstep;
+        renderTrain();
+      }));
+    }
+    document.querySelectorAll('[data-train]').forEach(b => b.addEventListener('click', () => {
+      currentTrain = b.dataset.train; currentTrainStep = 0;
+      document.querySelectorAll('[data-train]').forEach(x => x.dataset.active = x === b ? 'true' : 'false');
+      renderTrain();
+    }));
+
+    // ---------- TAB 6: QUIZ, GLOSSARY, REFERENCES ----------
+    const quizData = [
+      {
+        q: 'In quale scenario un Looped Transformer vince tipicamente rispetto a un Transformer standard?',
+        opts: ['Quando la VRAM è il collo di bottiglia (VRAM fissa)', 'Quando il compute (FLOPs) è fisso e la VRAM è illimitata', 'Quando serve memorizzare molti più fatti chiusi'],
+        ans: 0,
+        exp: 'Il looping riutilizza gli stessi decoder in VRAM: aumenta la profondità senza aumentare i pesi salvati, ma richiede comunque più FLOPs.'
+      },
+      {
+        q: 'Quale tipo di task beneficia di più dall’aumento dei loop?',
+        opts: ['Richiamo puro di fatti memorizzati (SimpleQA)', 'Manipolazione e ragionamento multi-step', 'Riduzione della dimensione del vocabolario'],
+        ans: 1,
+        exp: 'I loop non aggiungono parametri (quindi nessuna nuova conoscenza), ma raffinano e manipolano meglio le rappresentazioni già apprese.'
+      },
+      {
+        q: 'Perché Inkling 2 Mini usa un gate rank-64 separato per la Mixture of Experts?',
+        opts: ['Per comprimere i token di input', 'Per evitare che il router attivi sempre gli stessi esperti in ogni loop', 'Per eliminare la self-attention locale'],
+        ans: 1,
+        exp: 'Senza un gate dedicato, input simili tra i loop spingerebbero il router MoE a selezionare sempre gli stessi esperti.'
+      },
+      {
+        q: 'Perché i gate rank-64 di Inkling 2 Mini sono inizializzati a f=0 e g=0?',
+        opts: ['Per dimezzare il contesto a 512K token', 'Per far partire il gate chiuso ed evitare activation shock', 'Per saltare la fase di Coda'],
+        ans: 1,
+        exp: 'Con f=0, g=0 la formula (1−f)x + gm restituisce x puro. Il modello apre gradualmente i gate durante il training.'
+      },
+      {
+        q: 'Come contiene la KV Cache su 1M di token GLM-5.4?',
+        opts: ['Elimina tutte le cache precedenti (solo ultimo loop)', 'Riusa cache globale MLA e indici DSA di Loop 1 + scrive una window locale', 'Usa 10 layer locali e 2 globali per ogni loop'],
+        ans: 1,
+        exp: 'GLM-5.4 evita di duplicare i 28 layer globali: riusa Loop 1 e aggiorna solo i token recenti con una sliding window locale.'
+      },
+      {
+        q: 'Quanti layer ha in VRAM e quanti sono effettivi in GLM-5.4?',
+        opts: ['24 in VRAM → 48 effettivi', '48 in VRAM → 96 effettivi', '78 in VRAM → 106 effettivi'],
+        ans: 2,
+        exp: 'GLM-5.4 parte da GLM-5 Base (78 layer) e cicla 2× i 28 layer centrali: 78 + 28 = 106 layer effettivi.'
+      }
+    ];
+    let quizAnswers = {};
+
+    function renderQuiz() {
+      const correct = quizData.filter((q, i) => quizAnswers[i] === q.ans).length;
+      document.getElementById('quizScore').textContent = `Punteggio: ${correct} / ${quizData.length}`;
+      document.getElementById('quizList').innerHTML = quizData.map((q, qi) => {
+        const picked = quizAnswers[qi];
+        return `<div class="rounded-xl border border-[var(--card-border)] bg-[var(--background)] p-4 space-y-2.5 text-xs">
+          <div class="font-semibold text-sm text-[var(--foreground)]">${qi + 1}. ${q.q}</div>
+          <div class="space-y-1.5">
+            ${q.opts.map((opt, oi) => {
+              let cls = 'border-[var(--border)] bg-[var(--card)] hover:bg-[var(--content)]';
+              if (picked !== undefined) {
+                if (oi === q.ans) cls = 'soft-success font-medium';
+                else if (oi === picked) cls = 'soft-error';
+              }
+              return `<button data-q="${qi}" data-o="${oi}" class="w-full text-left px-3 py-2 rounded-lg border transition ${cls}">${opt}</button>`;
+            }).join('')}
+          </div>
+          ${picked !== undefined ? `<div class="pt-1 text-[var(--muted-foreground)]">${picked === q.ans ? '✅' : '❌'} ${q.exp}</div>` : ''}
+        </div>`;
+      }).join('');
+      document.querySelectorAll('[data-q]').forEach(btn => btn.addEventListener('click', () => {
+        const qi = +btn.dataset.q;
+        if (quizAnswers[qi] !== undefined) return;
+        quizAnswers[qi] = +btn.dataset.o;
+        renderQuiz();
+      }));
+    }
+    document.getElementById('quizReset').addEventListener('click', () => { quizAnswers = {}; renderQuiz(); });
+
+    // Glossary
+    const glossary = [
+      ['Prelude / Core / Coda', 'Tre stadi del Looped Transformer: codifica iniziale (1×), blocco centrale ripetuto (R×) e testa di uscita (1×).'],
+      ['Latent Reasoning', 'Ragionare iterando negli stati nascosti interni invece di generare lunghi token testuali espliciti.'],
+      ['Prelude Anchor', 'Tecnica (Geiping et al. 2025) che re-inietta l’output del Prelude a ogni loop per evitare divergenze.'],
+      ['Block AttnRes', 'Attention Residuals a blocchi: pesi softmax per token sugli output dei blocchi precedenti invece di somma uguale.'],
+      ['Rank-64 Gate', 'Gate a basso rango di Inkling 2 Mini che miscela (1−f)x + gm partendo chiuso (f=0, g=0).'],
+      ['Per-Token Update Gate', 'Gate di GLM-5.4 che regola quanto aggiornare lo stato nascosto di ciascun token in ogni loop.'],
+      ['MLA & DSA', 'Multi-head Latent Attention (cache compressa) + DeepSeek Sparse Attention (indici sparsi riusati nel Loop 2).'],
+      ['Mixture-of-Recursions (MoR)', 'Router dinamico che alloca loop profondi e slot KV solo ai token più complessi.'],
+      ['Dory1.0-4B', 'Modello NVIDIA che trattiene solo la KV cache dell’ultimo loop mantenendo la memoria piatta.'],
+      ['Deep Equilibrium Models', 'Modelli che interpretano la profondità come iterazioni verso un punto fisso stabile.']
+    ];
+    function renderGloss(filter = '') {
+      const f = filter.trim().toLowerCase();
+      document.getElementById('glossGrid').innerHTML = glossary
+        .filter(([t, d]) => !f || t.toLowerCase().includes(f) || d.toLowerCase().includes(f))
+        .map(([t, d]) => `<div class="rounded-xl border border-[var(--card-border)] bg-[var(--background)] p-3 space-y-1">
+          <div class="font-bold text-[var(--foreground)]">${t}</div>
+          <div class="text-[var(--muted-foreground)]">${d}</div>
+        </div>`).join('');
+    }
+    document.getElementById('glossSearch').addEventListener('input', (e) => renderGloss(e.target.value));
+
+    // References (14 exact footnotes)
+    const refs = [
+      ['Thinking Machines Lab — "Inkling 2 Mini" (2026)', 'https://thinkingmachines.ai/news/inkling-2-mini/'],
+      ['Z.ai — "GLM-5.4: Toward Generalized Coding with Our First Loop Transformer" (2026)', 'https://www.z.ai/blog/glm-5-4'],
+      ['Ekbote et al. — "How to Loop Your Transformer" (arXiv:2610.40325)', 'https://arxiv.org/abs/2610.40325'],
+      ['Hao et al. — "Training LLMs to Reason in a Continuous Latent Space" / Coconut (arXiv:2412.06769)', 'https://arxiv.org/abs/2412.06769'],
+      ['Giannou et al. — "Looped Transformers as Programmable Computers" (arXiv:2301.13196)', 'https://arxiv.org/abs/2301.13196'],
+      ['Yang et al. — "Looped Transformers are Better at Learning Learning Algorithms" (arXiv:2311.12424)', 'https://arxiv.org/abs/2311.12424'],
+      ['Fan et al. — "Looped Transformers for Length Generalization" (arXiv:2409.15647)', 'https://arxiv.org/abs/2409.15647'],
+      ['Graves — "Adaptive Computation Time for RNNs" (arXiv:1603.08983)', 'https://arxiv.org/abs/1603.08983'],
+      ['Zhu et al. — "Scaling Latent Reasoning via Looped Language Models" / Ouro (arXiv:2510.25741)', 'https://arxiv.org/abs/2510.25741'],
+      ['Bae et al. — "Mixture-of-Recursions" / MoR (arXiv:2507.10524)', 'https://arxiv.org/abs/2507.10524'],
+      ['Geiping et al. — "Scaling up Test-Time Compute with Latent Reasoning" (arXiv:2502.05171)', 'https://arxiv.org/abs/2502.05171'],
+      ['Kimi Team et al. — "Attention Residuals" (arXiv:2603.15031)', 'https://arxiv.org/abs/2603.15031'],
+      ['Bai, Kolter, Koltun — "Deep Equilibrium Models" (arXiv:1909.01377)', 'https://arxiv.org/abs/1909.01377'],
+      ['Fishman et al. — "Dory1.0-4B: A Looped Normalized-GPT" (arXiv:2611.03998)', 'https://arxiv.org/abs/2611.03998']
+    ];
+    document.getElementById('refList').innerHTML = refs.map(([txt, url]) =>
+      `<li><a href="${url}" target="_blank" rel="noopener noreferrer" class="text-[var(--link)] hover:underline">${txt}</a></li>`
+    ).join('');
+
+    // ---------- INITIAL RENDER ----------
+    renderArch();
+    renderBudget('vram');
+    renderRefine();
+    renderTtc();
+    renderEarlyExit();
+    drawTrajectory();
+    new MutationObserver(() => drawTrajectory()).observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme']
+    });
+    renderGate();
+    renderKv();
+    renderTrain();
+    renderQuiz();
+    renderGloss();
+  </script>
+</body>
+</html>
